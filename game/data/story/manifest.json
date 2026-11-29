@@ -1,7 +1,13 @@
 {
   "cases": [
     "anubis",
+    "ash",
+    "clara",
+    "luca",
     "orpheus",
+    "vera",
+    "victor",
+    "ward",
     "wukong"
   ],
   "endings": "res://data/story/endings.json",

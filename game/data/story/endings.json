@@ -1,6 +1,12 @@
 {
   "endings": [
     {
+      "id": "true_ending",
+      "if": "world.orpheus_reunion",
+      "priority": 40.0,
+      "requires_all_true_names": true
+    },
+    {
       "epilogue": [],
       "id": "anubis",
       "if": "world.anubis_result != \"\"",

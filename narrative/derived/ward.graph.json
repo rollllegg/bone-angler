@@ -1,0 +1,249 @@
+{
+  "id": "ward",
+  "title": "沃德",
+  "queue_name": "忘了自己为何守誓的人",
+  "entry": "arrival",
+  "initial_choices": "inspect",
+  "fee": 60,
+  "portrait": {
+    "default": "ward"
+  },
+  "speakers": {
+    "来客": {
+      "name": "守誓者",
+      "name_if": [
+        {
+          "if": "named",
+          "name": "沃德"
+        }
+      ]
+    },
+    "旧称": {
+      "name": "守誓者"
+    }
+  },
+  "treatment": {
+    "initial": [0, 5, 10],
+    "minimum": [7, 7, 7],
+    "maximum": [9, 9, 9],
+    "named_bypass": true,
+    "soul_template": 9,
+    "reference_route": [
+      "medicine_01",
+      "medicine_06",
+      "medicine_07",
+      "medicine_08"
+    ]
+  },
+  "potion": {
+    "node": "potion.react"
+  },
+  "callout": {
+    "answer": "WARD",
+    "button": "ward.callout.button.1",
+    "success": "identify",
+    "failure": "callout.fail",
+    "time_limit": 20
+  },
+  "state": {
+    "flags": {
+      "named": {
+        "type": "bool",
+        "default": false
+      },
+      "callout.done": {
+        "type": "bool",
+        "default": false
+      },
+      "dose.fed": {
+        "type": "bool",
+        "default": false
+      },
+      "clue.rope": {
+        "type": "bool",
+        "default": false
+      },
+      "clue.arms": {
+        "type": "bool",
+        "default": false
+      }
+    }
+  },
+  "nodes": [
+    {
+      "id": "arrival",
+      "steps": [
+        {
+          "text": "ward.arrival.1",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "inspect",
+      "choices": [
+        {
+          "id": "rope",
+          "text": "ward.choice.rope",
+          "locked_if": "clue.rope",
+          "locked_text": "ward.choice.rope.locked",
+          "set": [
+            "clue.rope = true"
+          ],
+          "next": "inspect.rope",
+          "hotspot": {
+            "rects": [
+              [21, 35, 7, 12]
+            ]
+          }
+        },
+        {
+          "id": "arms",
+          "text": "ward.choice.arms",
+          "locked_if": "clue.arms",
+          "locked_text": "ward.choice.arms.locked",
+          "set": [
+            "clue.arms = true"
+          ],
+          "next": "inspect.arms",
+          "hotspot": {
+            "rects": [
+              [9, 45, 8, 9],
+              [32, 45, 8, 9]
+            ]
+          }
+        },
+        {
+          "id": "admit",
+          "kind": "accept",
+          "text": "ward.choice.admit",
+          "next": "admit"
+        }
+      ]
+    },
+    {
+      "id": "inspect.rope",
+      "steps": [
+        {
+          "text": "ward.inspect.rope.1",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "inspect.arms",
+      "steps": [
+        {
+          "text": "ward.inspect.arms.1",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "potion.react",
+      "steps": [
+        {
+          "text": "ward.potion.react.1",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "callout.fail",
+      "steps": [
+        {
+          "text": "ward.callout.fail.1",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "identify",
+      "set": [
+        "named = true",
+        "clue.rope = false",
+        "clue.arms = false"
+      ],
+      "steps": [
+        {
+          "text": "ward.identify.1",
+          "speaker": "旧称"
+        },
+        {
+          "text": "ward.identify.2",
+          "speaker": "来客"
+        },
+        {
+          "text": "ward.identify.3",
+          "speaker": "来客"
+        },
+        {
+          "text": "ward.identify.4",
+          "speaker": "来客"
+        },
+        {
+          "text": "ward.identify.5",
+          "speaker": "来客"
+        },
+        {
+          "text": "ward.identify.6",
+          "speaker": "来客"
+        },
+        {
+          "text": "ward.identify.7",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "admit",
+      "branch": [
+        {
+          "if": "named",
+          "next": "end.named"
+        },
+        {
+          "next": "end.normal"
+        }
+      ]
+    },
+    {
+      "id": "end.normal",
+      "outcome": "admitted.normal"
+    },
+    {
+      "id": "end.named",
+      "outcome": "admitted.named"
+    }
+  ],
+  "outcomes": {
+    "admitted.normal": {
+      "result": "release",
+      "ledger": {
+        "who": "忘了自己为何守誓的人",
+        "result": "已放行",
+        "note": "ward.ledger.normal.1"
+      },
+      "aftermath": [
+        "ward.end.admitted.normal.1"
+      ]
+    },
+    "admitted.named": {
+      "result": "release",
+      "ledger": {
+        "who": "沃德",
+        "result": "已放行",
+        "note": "ward.ledger.named.1"
+      },
+      "aftermath": [
+        "ward.end.admitted.named.1"
+      ]
+    }
+  }
+}

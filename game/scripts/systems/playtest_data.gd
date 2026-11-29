@@ -50,7 +50,7 @@ const LEGACY_BAIT_MAPS := {
 	16: [0, 0, 0, 0, 1, 2, 3, 3, 2, 1, 2, 3, 1, 1, 4, 0],
 }
 const VARIANT_CHANCE := 0.20
-const BITE_MIN := 3.0
+const BITE_MIN := 5.0
 const BITE_MODE := 5.0
 const BITE_MAX := 8.0
 const STARTING_COINS := 40
@@ -87,7 +87,7 @@ const STAT_COLORS := [Color("4eb8f7"), Color("f05b73"), Color("f2bc46")]
 const TRAVEL := [0.80, 0.68, 0.56]
 const NORMAL_HALF_WINDOW := [0.30, 0.23, 0.18]
 const PERFECT_HALF_WINDOW := [0.12, 0.09, 0.07]
-const PROGRESS := [[3, 4, 5], [5, 6, 8], [6, 8, 10]]
+const PROGRESS := [[5, 6, 7], [6, 7, 9], [8, 9, 10]]
 const PREPARATION := 0.30
 const ROUND_GAP := 0.12
 const FISH_TIME := 20.0
@@ -150,7 +150,7 @@ const SOULS := [
 # Start with cases that have simple shallow-water solutions.
 const SOUL_ORDER := [
 	1, 2, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 8, 0,
-	5, 3, 23, 6, 24, 7, 25, 10, 26, 11, 27, 28, 29, 4, 9,
+	23, 6, 24, 7, 25, 26, 11, 27, 28, 29, 4,
 ]
 const LEGACY_POTION_NAMES := {"potion_01": "启明药", "potion_02": "通情药", "potion_03": "明志药", "potion_04": "锐志药", "potion_05": "澄心药", "potion_07": "锐思药", "potion_29": "清执药", "potion_30": "淡情药", "potion_31": "回情药", "potion_32": "明识药", "potion_33": "碑铭药", "potion_08": "暖心药", "potion_09": "共鸣药", "potion_10": "柔韧药", "potion_11": "感性药", "potion_13": "博识药", "potion_34": "忘忧药", "potion_35": "平情药", "potion_36": "忆情药", "potion_37": "知情药", "potion_38": "怀识药", "potion_14": "定志药", "potion_15": "决心药", "potion_16": "归心药", "potion_18": "稳识药", "potion_39": "息念药", "potion_40": "静志药", "potion_41": "余响药", "potion_42": "坚识药", "potion_43": "守碑药", "potion_19": "铁志药", "potion_20": "渡厄药", "potion_22": "明断药", "potion_44": "冷志药", "potion_45": "断情药", "potion_46": "残志药", "potion_47": "砺志药", "potion_48": "刻志药", "potion_23": "浓情药", "potion_25": "慧情药", "potion_49": "释念药", "potion_50": "缓情药", "potion_51": "返情药", "potion_52": "通魂药", "potion_53": "渡忆药", "potion_28": "极识药", "potion_54": "寒识药", "potion_55": "绝情药", "potion_56": "离执药", "potion_57": "洞识药", "potion_58": "碑悟药", "potion_59": "寂念药", "potion_60": "淡念药", "potion_61": "空响药", "potion_62": "澄识药", "potion_63": "卸执药", "potion_64": "忘情药", "potion_65": "息响药", "potion_66": "冷思药", "potion_67": "淡铭药", "potion_68": "叠响药", "potion_69": "映响药", "potion_70": "碑响药", "potion_71": "明镜药", "potion_72": "照铭药", "potion_73": "双碑药", "potion_74": "清识药", "potion_75": "温情药", "potion_76": "缓志药", "potion_77": "敛锋药", "potion_78": "栖情药", "potion_79": "三息药", "potion_80": "宁情药", "potion_81": "寂响药", "potion_82": "静识药", "potion_83": "息碑药", "potion_84": "澄骨药", "potion_85": "息志药"}
 

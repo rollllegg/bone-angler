@@ -1,0 +1,276 @@
+{
+  "callout": {
+    "answer": "ASH",
+    "button": "ash.callout.button.1",
+    "failure": "callout.fail",
+    "success": "identify",
+    "time_limit": 20.0
+  },
+  "entry": "arrival",
+  "fee": 60.0,
+  "id": "ash",
+  "initial_choices": "inspect",
+  "nodes": [
+    {
+      "id": "arrival",
+      "next": "inspect",
+      "steps": [
+        {
+          "speaker": "来客",
+          "text": "ash.arrival.1"
+        },
+        {
+          "text": "ash.arrival.2"
+        }
+      ]
+    },
+    {
+      "choices": [
+        {
+          "hotspot": {
+            "rects": [
+              [
+                26.0,
+                33.0,
+                8.0,
+                7.0
+              ],
+              [
+                17.0,
+                40.0,
+                13.0,
+                9.0
+              ]
+            ]
+          },
+          "id": "flute",
+          "locked_if": "clue.flute",
+          "locked_text": "ash.choice.flute.locked",
+          "next": "inspect.flute",
+          "set": [
+            "clue.flute = true"
+          ],
+          "text": "ash.choice.flute"
+        },
+        {
+          "hotspot": {
+            "rects": [
+              [
+                30.0,
+                43.0,
+                8.0,
+                9.0
+              ]
+            ]
+          },
+          "id": "whistle",
+          "locked_if": "clue.whistle",
+          "locked_text": "ash.choice.whistle.locked",
+          "next": "inspect.whistle",
+          "set": [
+            "clue.whistle = true"
+          ],
+          "text": "ash.choice.whistle"
+        },
+        {
+          "id": "admit",
+          "kind": "accept",
+          "next": "admit",
+          "text": "ash.choice.admit"
+        }
+      ],
+      "id": "inspect"
+    },
+    {
+      "id": "inspect.flute",
+      "next": "inspect",
+      "steps": [
+        {
+          "speaker": "来客",
+          "text": "ash.inspect.flute.1"
+        }
+      ]
+    },
+    {
+      "id": "inspect.whistle",
+      "next": "inspect",
+      "steps": [
+        {
+          "speaker": "来客",
+          "text": "ash.inspect.whistle.1"
+        }
+      ]
+    },
+    {
+      "id": "potion.react",
+      "next": "inspect",
+      "steps": [
+        {
+          "speaker": "来客",
+          "text": "ash.potion.react.1"
+        }
+      ]
+    },
+    {
+      "id": "callout.fail",
+      "next": "inspect",
+      "steps": [
+        {
+          "speaker": "来客",
+          "text": "ash.callout.fail.1"
+        }
+      ]
+    },
+    {
+      "id": "identify",
+      "next": "inspect",
+      "set": [
+        "named = true",
+        "clue.flute = false",
+        "clue.whistle = false"
+      ],
+      "steps": [
+        {
+          "speaker": "旧称",
+          "text": "ash.identify.1"
+        },
+        {
+          "speaker": "来客",
+          "text": "ash.identify.2"
+        },
+        {
+          "speaker": "来客",
+          "text": "ash.identify.3"
+        },
+        {
+          "speaker": "来客",
+          "text": "ash.identify.4"
+        },
+        {
+          "speaker": "来客",
+          "text": "ash.identify.5"
+        },
+        {
+          "speaker": "来客",
+          "text": "ash.identify.6"
+        },
+        {
+          "speaker": "来客",
+          "text": "ash.identify.7"
+        }
+      ]
+    },
+    {
+      "branch": [
+        {
+          "if": "named",
+          "next": "end.named"
+        },
+        {
+          "next": "end.normal"
+        }
+      ],
+      "id": "admit"
+    },
+    {
+      "id": "end.normal",
+      "outcome": "admitted.normal"
+    },
+    {
+      "id": "end.named",
+      "outcome": "admitted.named"
+    }
+  ],
+  "outcomes": {
+    "admitted.named": {
+      "aftermath": [
+        "ash.end.admitted.named.1"
+      ],
+      "ledger": {
+        "note": "ash.ledger.named.1",
+        "result": "已放行",
+        "who": "艾什"
+      },
+      "result": "release"
+    },
+    "admitted.normal": {
+      "aftermath": [
+        "ash.end.admitted.normal.1"
+      ],
+      "ledger": {
+        "note": "ash.ledger.normal.1",
+        "result": "已放行",
+        "who": "听见挽歌便止不住哭的乐师"
+      },
+      "result": "release"
+    }
+  },
+  "portrait": {
+    "default": "ash"
+  },
+  "potion": {
+    "node": "potion.react"
+  },
+  "queue_name": "听见挽歌便止不住哭的乐师",
+  "speakers": {
+    "旧称": {
+      "name": "乐师"
+    },
+    "来客": {
+      "name": "乐师",
+      "name_if": [
+        {
+          "if": "named",
+          "name": "艾什"
+        }
+      ]
+    }
+  },
+  "state": {
+    "flags": {
+      "callout.done": {
+        "default": false,
+        "type": "bool"
+      },
+      "clue.flute": {
+        "default": false,
+        "type": "bool"
+      },
+      "clue.whistle": {
+        "default": false,
+        "type": "bool"
+      },
+      "dose.fed": {
+        "default": false,
+        "type": "bool"
+      },
+      "named": {
+        "default": false,
+        "type": "bool"
+      }
+    }
+  },
+  "title": "艾什",
+  "treatment": {
+    "initial": [
+      8.0,
+      10.0,
+      8.0
+    ],
+    "maximum": [
+      9.0,
+      9.0,
+      9.0
+    ],
+    "minimum": [
+      7.0,
+      7.0,
+      7.0
+    ],
+    "named_bypass": true,
+    "reference_route": [
+      "medicine_05"
+    ],
+    "soul_template": 3.0
+  }
+}

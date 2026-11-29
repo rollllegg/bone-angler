@@ -44,8 +44,8 @@ const TUTORIAL_TIPS := {
 	"tip_day2_upper": "今日要求有属性上限。超标时可用静鳍鳅、泪纹鲦或墨眼鳉炼出的负向药剂调回区间。",
 	"tip_market_supply": "按 Q / E 前往市场补饵或升级钓组。握柄耐久归零后，可在市场临修或整修。",
 	"tip_concentrate": "获得了「浓缩的灵魂」。到炼药台的「强化成品」，可将一剂药的任一属性微调 ±1。",
-	"tip_story_guest": "特殊来客没有常规属性判定。留意对话，可端药或点击右侧按钮呼唤真名，再决定放行或拒绝。",
-	"tip_codex": "按 Tab 暂停并打开「冥河图鉴」，可查鱼种分布、原液产物概率与已发现的成品药。",
+	"tip_story_guest": "点击立绘上的可疑处调查。留意对话中的名字，可以用右下角的按钮呼唤真名。",
+	"tip_codex": "按 Tab 暂停并打开「冥河图鉴」，可查鱼种分布、已发现的成品药和对应的材料鱼种。",
 }
 # Mouth positions measured in each original texture before rotation.
 const FISH_MOUTH_PIXELS := {
@@ -182,6 +182,7 @@ var _payout_notice: Label
 var _dose_scroll: ScrollContainer
 var _dose_list: VBoxContainer
 var _dose_buttons: Array[Button] = []
+var _dose_list_state: Array = []
 var _dose_empty: Label
 var _selected_dose: Variant = null
 var _dose_preview: Label
@@ -310,7 +311,8 @@ func _ready() -> void:
 	_update_activation()
 	_refresh_shared()
 	_refresh_river()
-	if STORY_LAB_ARG in OS.get_cmdline_user_args():
+	if STORY_LAB_ARG in OS.get_cmdline_user_args() and not get_tree().has_meta("story_lab_started"):
+		get_tree().set_meta("story_lab_started", true)
 		_start_story_lab.call_deferred()
 
 
@@ -926,14 +928,6 @@ func _on_story_lab_reset_input(event: InputEvent) -> void:
 func _story_lab_select_guest() -> void:
 	if session.souls.is_empty():
 		return
-	for soul in session.souls:
-		if soul.has("story_case"):
-			shop.select_guest(int(soul.id))
-			return
-	for soul in session.souls:
-		if int(soul.case_id) == Data.DROWNED_LYRE_PLAYER:
-			shop.select_guest(int(soul.id))
-			return
 	shop.select_guest(int(session.souls[0].id))
 
 
@@ -1199,6 +1193,10 @@ func load_progress(slot: int) -> bool:
 		var pending = saved_report.get("pending", {})
 		session.pending_day_report = pending if pending is Dictionary else {}
 		session.awaiting_day_report = bool(saved_report.get("awaiting", false))
+		if session.awaiting_day_report and session.day == Session.DAY_COUNT:
+			session.pending_day_report["day"] = session.day
+			session.pending_day_report["final"] = session.is_complete()
+			session.pending_day_report["resume"] = not session.is_complete()
 	if from_v15 and schedule.get("awaiting_next_day", false) and session.day < Session.DAY_COUNT and session.souls.is_empty() and not session.awaiting_day_report:
 		session._open_day(session.day + 1)
 		session.spawn_remaining = Data.ARRIVAL_MIN
@@ -1292,21 +1290,23 @@ func _show_location(value: String, from_input: bool = false) -> void:
 
 
 func _update_activation() -> void:
+	var ending := _ending_screen.is_active()
+	var playing := started and not ending
 	_menu.visible = not started
-	_hud.visible = started
-	_river_image.visible = started and current_location == "River"
-	_shop_image.visible = started and current_location != "River"
+	_hud.visible = playing
+	_river_image.visible = playing and current_location == "River"
+	_shop_image.visible = ending or (playing and current_location != "River")
 	_river_ui.visible = _river_image.visible
-	_shop_ui.visible = started and current_location == "Shop"
-	alchemy.visible = started and current_location == "Alchemy"
-	market.visible = started and current_location == "Market"
+	_shop_ui.visible = playing and current_location == "Shop"
+	alchemy.visible = playing and current_location == "Alchemy"
+	market.visible = playing and current_location == "Market"
 	river.active = _river_image.visible
 	river.paused = session.is_time_suspended()
 	shop.active = _shop_ui.visible
 	qte.set_at_river(river.active)
 	_river_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if river.active else SubViewport.UPDATE_DISABLED
 	_shop_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if _shop_image.visible else SubViewport.UPDATE_DISABLED
-	_pause_banner.visible = started and session.paused
+	_pause_banner.visible = playing and session.paused
 	_summary.visible = not session.paused
 	_previous_location_button.disabled = session.paused
 	_next_location_button.disabled = session.paused
@@ -1507,7 +1507,7 @@ func _move_rig_grid_cursor(code: Key) -> void:
 
 
 func _set_paused(value: bool, open_codex: bool = false) -> void:
-	if not started or session.paused == value:
+	if not started or _ending_screen.is_active() or session.paused == value:
 		return
 	session.paused = value
 	_paused_from_codex = value and open_codex
@@ -1557,7 +1557,9 @@ func _set_codex_open(expanded: bool) -> void:
 
 func _refresh_codex_guest() -> void:
 	var guest := session.get_soul(shop.selected_id) if current_location == "Shop" else {}
-	_codex.set_guest(guest, session.requirements)
+	var story = _selected_story_runtime() if not guest.is_empty() else null
+	var bounds: Array[Vector3i] = story.treatment_bounds if story != null and story.uses_treatment() else session.requirements
+	_codex.set_guest(guest, bounds)
 
 
 func _toggle_codex_bookmark() -> void:
@@ -1881,9 +1883,10 @@ func _refresh_shared() -> void:
 	_dialog_hint.visible = story != null and story.has_pending_steps() and not session.paused and not typing and not judging
 	var revealed: bool = story != null and story.is_identity_revealed()
 	var linear := story != null and bool(story.case_data.get("linear", false))
+	var treatment: bool = story != null and story.uses_treatment()
 	var hearing_done := linear and bool(story.flags.get("judgment.done", false))
-	_story_action_button.visible = story != null and not story.is_closed() and (not linear or not revealed) and not hearing_done and not judging
-	_story_action_button.disabled = session.paused or judging
+	_story_action_button.visible = story != null and not story.is_closed() and ((not linear and not treatment) or not revealed) and not hearing_done and not judging
+	_story_action_button.disabled = session.paused or judging or (treatment and not typing and not story.can_callout())
 	_release_button.size.x = 196 if _story_action_button.visible else 404
 	var speaker_name := ""
 	var speaker_gold := false
@@ -1910,7 +1913,10 @@ func _refresh_shared() -> void:
 		if judging:
 			_guest_state.text = "将渡魂币放上天平"
 		elif story.is_awaiting_choice():
-			_guest_state.text = "按 Shift 继续" if linear else "点击可疑处调查"
+			if story.can_bypass_treatment():
+				_guest_state.text = "真名已解放 · 可直接放行"
+			else:
+				_guest_state.text = "按 Shift 继续" if linear else "点击可疑处调查"
 		elif story.has_pending_steps():
 			_guest_state.text = "F / 点击对话继续"
 		elif revealed:
@@ -1918,7 +1924,7 @@ func _refresh_shared() -> void:
 		else:
 			_guest_state.text = "特殊来客"
 		_guest_state.add_theme_color_override("font_color", UI.GOOD if revealed else UI.GOLD)
-		_service_fee.text = "称心结束后进入结局" if linear else "结果记入账本"
+		_service_fee.text = "用天平完成称心" if linear else "结果记入账本"
 		if story.is_closed():
 			_release_button.text = "Shift  结束接待"
 		elif linear:
@@ -1926,6 +1932,8 @@ func _refresh_shared() -> void:
 		else:
 			_release_button.text = "Shift  放行"
 		_release_button.disabled = session.paused or typing or judging
+		if treatment and not story.is_closed():
+			_release_button.disabled = _release_button.disabled or not story.is_awaiting_choice() or not story.meets_treatment_requirements(story.stats)
 		_story_action_button.text = "取消（Esc）" if typing else ("拒绝入境" if revealed and not linear else story.get_callout_button_text())
 	else:
 		shop.clear_story_sprite()
@@ -1957,11 +1965,10 @@ func _refresh_shared() -> void:
 			_payout_notice.text = "未放行　账本已记" if session.last_story_outcome in ["reject", "leave"] else "放行成功　渡魂币 +%d" % session.last_payout
 	else:
 		_payout_notice.text = ""
-	if session.is_complete() and not session.awaiting_day_report:
-		_show_ending()
-	elif session.is_complete():
-		var ending_lines := session.get_ending_lines()
-		_dialog.text = "\n".join(ending_lines) if not ending_lines.is_empty() else "五天的灵魂都已放行。"
+	if session.is_complete():
+		if not session.awaiting_day_report:
+			_show_ending()
+		_dialog.text = "第三天的接待已结束。"
 		speaker_name = ""
 		speaker_gold = false
 	elif story == null:
@@ -2029,6 +2036,10 @@ func _rebuild_dose_list() -> void:
 	if not still_valid:
 		_selected_dose = null
 
+	var state := [session.potions, _selected_dose, session.paused]
+	if state == _dose_list_state:
+		return
+	_dose_list_state = state.duplicate(true)
 	UI.clear_cards(_dose_list)
 	_dose_buttons.clear()
 	_dose_empty.visible = rows.is_empty()
@@ -2086,6 +2097,21 @@ func _move_dose(step: int) -> void:
 func _refresh_dose() -> void:
 	var selected := session.get_soul(shop.selected_id)
 	var story = _selected_story_runtime()
+	if story != null and story.uses_treatment():
+		var preview := {}
+		if _selected_dose != null:
+			preview = session.preview(shop.selected_id, _selected_dose[0], _selected_dose[1])
+		soul_hud.set_state(selected, preview, session.day, story.treatment_bounds, true, story.can_bypass_treatment())
+		_serve_button.disabled = session.paused or not story.can_feed_potion() or preview.is_empty()
+		if not preview.is_empty():
+			var after: Vector3i = preview.after
+			_dose_preview.text = "预览饮后：%d / %d / %d" % [after.x, after.y, after.z]
+		elif story.can_bypass_treatment():
+			_dose_preview.text = "已恢复真名，可以直接放行"
+		else:
+			_dose_preview.text = "按 W / S 选择药剂，预览属性变化"
+		_dose_preview.add_theme_color_override("font_color", UI.GOOD if preview.get("eligible", false) or story.can_bypass_treatment() else UI.MUTED)
+		return
 	if story != null:
 		soul_hud.set_state(selected, {}, session.day, session.requirements)
 		if judgment_panel != null and judgment_panel.is_active():
@@ -2154,8 +2180,12 @@ func _release_guest() -> void:
 		if shop.begin_departure() and session.last_payout > 0:
 			_audio.play(Audio.Cue.COINS)
 		return
+	if story.uses_treatment() and _release_button.disabled:
+		return
 	story.skip_dialogue()
-	if story.is_closed() or story.choose("admit"):
+	if not story.is_closed():
+		story.choose("admit")
+	if story.is_closed():
 		if shop.begin_story_departure() and session.last_payout > 0:
 			_audio.play(Audio.Cue.COINS)
 
@@ -2168,6 +2198,8 @@ func _story_action() -> void:
 		return
 	var story = _selected_story_runtime()
 	if story == null or story.is_closed():
+		return
+	if story.uses_treatment() and not story.can_callout():
 		return
 	story.skip_dialogue()
 	if story.is_identity_revealed():
@@ -2244,20 +2276,18 @@ func _on_story_view_changed() -> void:
 
 
 func _show_ending() -> void:
-	if _ending_screen == null or _ending_screen.is_active():
+	if _ending_screen.is_active():
 		return
-	var lines := session.get_ending_lines()
-	if lines.is_empty():
-		return
-	_hud.visible = false
-	_shop_ui.visible = false
+	var ending := session.get_ending()
+	var anubis := str(session.story_state.world.get("world.anubis_result", "")) != ""
+	_ending_screen.show_ending(session.get_ending_lines(ending), ending.get("id", "") == "true_ending", anubis, story_lab)
+	_update_activation()
 	shop.clear_departures()
 	shop.selected_id = -1
 	if story_director != null:
 		story_director.cancel()
 	if story_stage != null:
 		story_stage.reset()
-	_ending_screen.show_ending(lines, str(session.story_state.world.get("world.anubis_result", "")) != "", story_lab)
 
 
 func _close_day_report() -> void:

@@ -1,6 +1,8 @@
 extends Node
 ## Sound cues for the playable demo.
 
+signal master_volume_changed(percent: float)
+
 enum Cue {
 	UI_CLICK, UI_CONFIRM, PAGE_TURN, MARKET_OPEN, PURCHASE, COINS,
 	CAST, BOBBER_SPLASH, BOBBER_WAIT, REEL, FERRY, FOOTSTEPS,
@@ -48,6 +50,47 @@ const SOUNDS := {
 
 var _players: Dictionary[Cue, AudioStreamPlayer] = {}
 var _rng := RandomNumberGenerator.new()
+var settings_path := "user://settings.cfg"
+var master_volume := 100.0
+
+
+func _ready() -> void:
+	load_settings()
+
+
+func load_settings() -> void:
+	var config := ConfigFile.new()
+	var saved: Variant = 100.0
+	if config.load(settings_path) == OK:
+		saved = config.get_value("audio", "master_volume", 100.0)
+	master_volume = 100.0
+	if (saved is float or saved is int) and is_finite(float(saved)):
+		master_volume = clampf(roundf(float(saved)), 0.0, 100.0)
+	_apply_master_volume()
+	master_volume_changed.emit(master_volume)
+
+
+func set_master_volume(percent: float) -> void:
+	if not is_finite(percent):
+		return
+	var value := clampf(roundf(percent), 0.0, 100.0)
+	if is_equal_approx(value, master_volume):
+		return
+	master_volume = value
+	_apply_master_volume()
+	var config := ConfigFile.new()
+	config.load(settings_path)
+	config.set_value("audio", "master_volume", master_volume)
+	var error := config.save(settings_path)
+	if error != OK:
+		push_warning("Could not save audio settings: %s" % error_string(error))
+	master_volume_changed.emit(master_volume)
+
+
+func _apply_master_volume() -> void:
+	var bus := AudioServer.get_bus_index("Master")
+	AudioServer.set_bus_volume_db(bus, linear_to_db(master_volume / 100.0) if master_volume > 0.0 else -80.0)
+	AudioServer.set_bus_mute(bus, master_volume <= 0.0)
 
 
 func play(cue: Cue, finish_after_scene_change: bool = false) -> void:

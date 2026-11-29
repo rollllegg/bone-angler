@@ -1,0 +1,35 @@
+{
+  "id": "luca",
+  "kind": "sprite",
+  "prompt": "采用已定稿的二头身正面立绘。卢卡，双手捂嘴。",
+  "source": "game/art/source/characters/hd-84x112-v1/luca-84x112.png",
+  "source_sha256": "fba3b194ea43c2a0831bea2968590d87b696825eedd591ca2c4604d425df407f",
+  "input_size": [
+    84,
+    112
+  ],
+  "output": "game/assets/art/story/sprites/luca.png",
+  "output_sha256": "d0c8f0d4872147921d79822aab5e41193d4e3528f971892886c463650482ae31",
+  "output_size": [
+    84,
+    112
+  ],
+  "pixel_grid": null,
+  "watermark": "none",
+  "watermark_box": null,
+  "threshold": 245,
+  "min_component": 12,
+  "erode": 0,
+  "outline": 0,
+  "white_specks": 0,
+  "shadow": true,
+  "palette": 0,
+  "bbox": [
+    8,
+    12,
+    76,
+    109
+  ],
+  "processed_at_utc": "2026-11-29T05:21:40.437632+00:00",
+  "keep_canvas": true
+}

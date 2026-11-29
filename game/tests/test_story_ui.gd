@@ -2,6 +2,7 @@ extends SceneTree
 ## Exercises the special guests through the shared reception UI.
 
 const Audio := preload("res://scripts/demo/demo_audio.gd")
+const StoryTest := preload("res://tests/story_test_support.gd")
 const CLICK_SOUND := preload("res://assets/audio/ui_click.wav")
 const WUKONG_LINE := "喂，你这妖精，还不赶快放俺老s……俺史密斯过去。"
 const ORPHEUS_LINE := "欧律狄刻......"
@@ -28,21 +29,20 @@ func _run() -> void:
 	var session = _demo.session
 	session.essences.fill(0)
 
-	_arrive(4)
-	_check(session.souls.all(func(soul: Dictionary) -> bool: return not soul.has("story_case")), "Day one starts with four ordinary guests")
+	_arrive(3)
+	_check(session.souls.all(func(soul: Dictionary) -> bool: return not soul.has("story_case")), "Day one starts with three ordinary guests")
 	_check(not _demo._story_action_button.visible, "Ordinary guests show only the existing release button")
 	_check(not _demo.soul_hud._bar_labels[0].text.contains("?"), "Ordinary guest attributes stay visible")
-	_arrive(1)
-	var ordinary: Dictionary = session.souls[4]
-	_check(not ordinary.name.is_empty() and not ordinary.has("story_case") and not ordinary.has("fixed_stats") and not ordinary.has("anubis_disguise"), "The fifth guest is an ordinary NPC")
-	_check(not session.can_release(int(ordinary.id)), "The fifth guest must meet the ordinary requirements")
+	var ordinary: Dictionary = session.souls[2]
+	_check(not ordinary.name.is_empty() and not ordinary.has("story_case") and not ordinary.has("fixed_stats") and not ordinary.has("anubis_disguise"), "The third guest is an ordinary NPC")
+	_check(not session.can_release(int(ordinary.id)), "The third guest must meet the ordinary requirements")
 	_demo.shop.select_guest(int(ordinary.id))
 	_demo._refresh_shared()
-	_check(_demo.soul_hud._state_label.text == "待调配", "The fifth guest HUD shows that medicine is required")
+	_check(_demo.soul_hud._state_label.text == "待调配", "The third guest HUD shows that medicine is required")
 	for axis in 3:
 		if session.requirements[0][axis] > 0 or session.requirements[1][axis] < 10:
-			_check(_demo.soul_hud._status_labels[axis].text != "免检", "The fifth guest HUD checks each required attribute")
-	_arrive(1)
+			_check(_demo.soul_hud._status_labels[axis].text != "免检", "The third guest HUD checks each required attribute")
+	_arrive(3)
 	_check(str(session.souls[5].get("story_case", "")) == "wukong", "Wukong is the sixth and final guest on day one")
 	_demo.shop.select_guest(6)
 	_check_reception(WUKONG_LINE, "史密斯", "wukong_disguise")
@@ -137,7 +137,7 @@ func _run() -> void:
 	_check(session.get_soul(6).is_empty() and session.rejected_count == 1, "The new action refuses and removes Wukong")
 	_check(session.story_state.ledger[0].who == "孙悟空", "The ledger records the revealed name")
 
-	_finish_ordinary_guests()
+	_finish_remaining_guests()
 	_check(_demo.day_report.visible and session.get_day_report().day == 1, "Wukong's aftermath is shown at the end of day one")
 	var click_player := _demo._audio._players.get(Audio.Cue.UI_CLICK) as AudioStreamPlayer
 	if click_player != null and click_player.playing:
@@ -152,7 +152,7 @@ func _run() -> void:
 	click_player = _demo._audio._players.get(Audio.Cue.UI_CLICK) as AudioStreamPlayer
 	_check(click_player != null and click_player.stream == CLICK_SOUND, "Clicking Next Day triggers the UI click cue")
 	_arrive(5)
-	_check(session.souls.all(func(soul: Dictionary) -> bool: return not soul.has("story_case")), "Day two starts with five ordinary guests")
+	_check(session.souls[3].story_case == "luca" and session.souls[4].story_case == "ward", "Day two brings the two story witnesses")
 	_arrive(1)
 	_check(str(session.souls[5].get("story_case", "")) == "orpheus", "Orpheus is the sixth guest on day two")
 	_demo.shop.select_guest(12)
@@ -191,8 +191,8 @@ func _run() -> void:
 	_check(orpheus.is_awaiting_choice() and not bool(orpheus.flags["confused"]), "The potion branch clears Orpheus' confusion")
 	_press(KEY_SHIFT)
 	_check(session.get_soul(12).is_empty() and orpheus.get_outcome_id() == "accepted.reunion", "Shift admits Orpheus and preserves the cross-day ending")
-	_finish_ordinary_guests()
-	_check(session.get_day_report().entries.size() == 1 and session.get_day_report().day == 2, "Orpheus has his own day-two report")
+	_finish_remaining_guests()
+	_check(session.get_day_report().entries.size() == 3 and session.get_day_report().entries[0].case == "orpheus" and session.get_day_report().day == 2, "Orpheus still gets a day-two report")
 	if click_player != null and click_player.playing:
 		await click_player.finished
 		await process_frame
@@ -295,9 +295,12 @@ func _arrive(count: int) -> void:
 		_demo.session.advance(0.01)
 
 
-func _finish_ordinary_guests() -> void:
+func _finish_remaining_guests() -> void:
 	var session = _demo.session
 	for soul in session.souls.duplicate():
+		if soul.has("story_case"):
+			_check(StoryTest.resolve_treatment_guest(session, int(soul.id)), "A treated story guest can still be released")
+			continue
 		soul.stats = session.requirements[0]
 		_check(session.release_soul(int(soul.id)), "An eligible ordinary guest can still be released")
 

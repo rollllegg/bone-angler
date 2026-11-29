@@ -1,0 +1,212 @@
+{
+  "id": "vera",
+  "title": "薇拉",
+  "queue_name": "凡事都要算到尽头的占卜师",
+  "entry": "arrival",
+  "initial_choices": "inspect",
+  "fee": 60,
+  "portrait": {
+    "default": "vera"
+  },
+  "speakers": {
+    "来客": {
+      "name": "占卜师",
+      "name_if": [
+        {
+          "if": "named",
+          "name": "薇拉"
+        }
+      ]
+    },
+    "旧称": {
+      "name": "占卜师"
+    }
+  },
+  "treatment": {
+    "initial": [10, 8, 8],
+    "minimum": [7, 7, 7],
+    "maximum": [9, 9, 9],
+    "named_bypass": true,
+    "soul_template": 10,
+    "reference_route": [
+      "medicine_04"
+    ]
+  },
+  "potion": {
+    "node": "potion.react"
+  },
+  "callout": {
+    "answer": "VERA",
+    "button": "vera.callout.button.1",
+    "success": "identify",
+    "failure": "callout.fail",
+    "time_limit": 20
+  },
+  "state": {
+    "flags": {
+      "named": {
+        "type": "bool",
+        "default": false
+      },
+      "callout.done": {
+        "type": "bool",
+        "default": false
+      },
+      "dose.fed": {
+        "type": "bool",
+        "default": false
+      },
+      "clue.crystal": {
+        "type": "bool",
+        "default": false
+      }
+    }
+  },
+  "nodes": [
+    {
+      "id": "arrival",
+      "steps": [
+        {
+          "text": "vera.arrival.1",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "inspect",
+      "choices": [
+        {
+          "id": "crystal",
+          "text": "vera.choice.crystal",
+          "locked_if": "clue.crystal",
+          "locked_text": "vera.choice.crystal.locked",
+          "set": [
+            "clue.crystal = true"
+          ],
+          "next": "inspect.crystal",
+          "hotspot": {
+            "rects": [
+              [18, 40, 13, 13]
+            ]
+          }
+        },
+        {
+          "id": "admit",
+          "kind": "accept",
+          "text": "vera.choice.admit",
+          "next": "admit"
+        }
+      ]
+    },
+    {
+      "id": "inspect.crystal",
+      "steps": [
+        {
+          "text": "vera.inspect.crystal.1",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "potion.react",
+      "steps": [
+        {
+          "text": "vera.potion.react.1",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "callout.fail",
+      "steps": [
+        {
+          "text": "vera.callout.fail.1",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "identify",
+      "set": [
+        "named = true",
+        "clue.crystal = false"
+      ],
+      "steps": [
+        {
+          "text": "vera.identify.1",
+          "speaker": "旧称"
+        },
+        {
+          "text": "vera.identify.2",
+          "speaker": "来客"
+        },
+        {
+          "text": "vera.identify.3",
+          "speaker": "来客"
+        },
+        {
+          "text": "vera.identify.4",
+          "speaker": "来客"
+        },
+        {
+          "text": "vera.identify.5",
+          "speaker": "来客"
+        },
+        {
+          "text": "vera.identify.6",
+          "speaker": "来客"
+        },
+        {
+          "text": "vera.identify.7",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "admit",
+      "branch": [
+        {
+          "if": "named",
+          "next": "end.named"
+        },
+        {
+          "next": "end.normal"
+        }
+      ]
+    },
+    {
+      "id": "end.normal",
+      "outcome": "admitted.normal"
+    },
+    {
+      "id": "end.named",
+      "outcome": "admitted.named"
+    }
+  ],
+  "outcomes": {
+    "admitted.normal": {
+      "result": "release",
+      "ledger": {
+        "who": "凡事都要算到尽头的占卜师",
+        "result": "已放行",
+        "note": "vera.ledger.normal.1"
+      }
+    },
+    "admitted.named": {
+      "result": "release",
+      "ledger": {
+        "who": "薇拉",
+        "result": "已放行",
+        "note": "vera.ledger.named.1"
+      },
+      "aftermath": [
+        "vera.end.admitted.named.1"
+      ]
+    }
+  }
+}

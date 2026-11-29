@@ -82,6 +82,8 @@ func evaluate_ending(state) -> Dictionary:
 	)
 	var values: Dictionary = state.context({})
 	for ending in ordered:
+		if bool(ending.get("requires_all_true_names", false)) and not _all_true_names_released(state.history):
+			continue
 		var condition := str(ending.get("if", "true"))
 		var result: Variant = Expr.eval(condition, values)
 		if Expr.last_error != "":
@@ -90,6 +92,14 @@ func evaluate_ending(state) -> Dictionary:
 		if bool(result):
 			return ending
 	return {}
+
+
+func _all_true_names_released(history: Dictionary) -> bool:
+	for entry in schedule:
+		var case_id := str(entry.get("case", ""))
+		if get_case(case_id).has("callout") and not bool(history.get("case.%s.named" % case_id, false)):
+			return false
+	return true
 
 
 func ending_lines_for(ending: Dictionary, state) -> PackedStringArray:

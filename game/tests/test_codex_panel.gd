@@ -119,13 +119,23 @@ func _check_discoveries() -> void:
 	var session := _demo.session
 	_tap(KEY_TAB)
 	_check(codex._entry_ids.size() == 12 and codex._progress.text == "鱼类 0 / 12", "All fish begin undiscovered despite starting materials")
+	var fish_order := [
+		"fish_01", "fish_02", "fish_11", "fish_03", "fish_04", "fish_05",
+		"fish_06", "fish_07", "fish_08", "fish_09", "fish_10", "fish_01_variant",
+	]
+	_check(codex._entry_ids == fish_order, "Stillfin follows the first two easy fish and subsequent entries keep their relative order")
 	_tap(KEY_D)
+	_tap(KEY_D)
+	var stillfin_code: Label = codex._entry_buttons[2].get_child(0)
+	_check(codex._selection == 2 and stillfin_code.text == "#03" and _detail_text().contains("#03"), "Stillfin is numbered 03 in its tile and locked details")
+	_tap(KEY_A)
 	_tap(KEY_S)
 	_check(codex._selection == 4, "WASD moves through the three-column fish grid")
 	_tap(KEY_E)
-	_check(codex._source_page and codex._entry_ids.size() == 11, "E opens the dedicated source page")
-	_tap(KEY_E)
-	_check(codex._recipe_page and codex._entry_ids.size() == 11 and codex._progress.text == "成品 0 / 11", "The third page contains eleven fixed medicines")
+	_check(codex._tabs.size() == 2 and codex._recipe_page and codex._entry_ids.size() == 11 and codex._progress.text == "成品 0 / 11", "E goes directly from fish to the eleven medicines")
+	_tap(KEY_Q)
+	_check(not codex._recipe_page and codex._entry_ids == fish_order, "Q goes directly from medicines back to fish")
+	_tap(KEY_Q)
 	_tap(KEY_W)
 	_check(codex.nav_focus == codex.NavFocus.FILTER, "Up from the top medicine row selects filters")
 	_tap(KEY_S)
@@ -135,22 +145,41 @@ func _check_discoveries() -> void:
 	session.record_catch({"species": 0, "size": 2, "cm": 8.5})
 	session.record_catch({"species": 0, "size": 0, "cm": 1.2})
 	session.record_catch({"species": Data.LANTERN, "size": 0, "cm": 17.0})
+	session.record_catch({"species": Data.STILLFIN, "size": 1, "cm": 14.0})
 	_check(session.concentrate == 1 and session.catches.is_empty(), "Fish automatically bank materials and the lantern bonus")
 	_check(session.brew(0), "Three materials produce a fixed medicine")
 	var id: String = session.potions[-1].kind
 	_tap(KEY_TAB)
-	codex._set_codex_page(0)
+	await _settle_slide()
+	codex._set_codex_page(codex.Page.FISH)
 	var detail := _detail_text()
 	_check(detail.contains("灰鳞鱼") and detail.contains("累计捕获 3 次") and detail.contains("8.5 cm"), "Fish retain count and measured length independently of material use")
 	_check(detail.contains("浅水 权重 25（25.0%）") and detail.contains("1级材料"), "Fish detail uses the revised weights and material grade")
 	await _capture("02-fish")
-	codex._open_source(0)
-	_check(_detail_text().contains(Data.POTIONS[id].name) and _detail_text().contains("概率待发现"), "A source reveals only the outcome actually brewed")
-	await _capture("02b-source")
-	codex._set_codex_page(2)
+	codex._select_entry(2, false, false)
+	detail = _detail_text()
+	_check(detail.contains("#03") and detail.contains("静鳍鳅") and detail.contains("14.0 cm"), "Catching Stillfin unlocks its new codex position with the correct catch record")
 	codex._set_filter_from_bar(1)
 	_check(codex._entry_ids == [id], "Discovered filter shows the actual finished medicine")
-	_check(_detail_text().contains(Data.POTIONS[id].name) and _detail_text().contains("固定药效"), "Medicine detail shows its standard effect and source links")
+	var grayscale_link := _fish_link("灰鳞鱼")
+	_check(_detail_text().contains(Data.POTIONS[id].name) and _detail_text().contains("固定药效") and grayscale_link != null and not _detail_text().contains("灰鳞原液"), "Medicine details give fish links instead of essence links")
+	if grayscale_link != null:
+		_click(grayscale_link)
+	_check(not codex._recipe_page and codex._entry_ids[codex._selection] == "fish_01", "Clicking a material jumps to its fish entry")
+	session.codex_recipes["medicine_06"] = {"is_new": true}
+	codex._set_codex_page(codex.Page.MEDICINES, "medicine_06")
+	var stillfin_link := _fish_link("静鳍鳅")
+	var echo_link := _fish_link("回声鳊")
+	_check(stillfin_link != null and echo_link != null, "A shared essence lists its two fish separately")
+	if stillfin_link != null:
+		_click(stillfin_link)
+	_check(not codex._recipe_page and codex._entry_ids[codex._selection] == "fish_11" and _detail_text().contains("#03"), "Stillfin links to its own entry in the reordered fish grid")
+	codex._set_codex_page(codex.Page.MEDICINES, "medicine_06")
+	echo_link = _fish_link("回声鳊")
+	if echo_link != null:
+		_click(echo_link)
+	_check(not codex._recipe_page and codex._entry_ids[codex._selection] == "fish_08" and _detail_text().contains("未捕获"), "An uncaught ingredient opens its locked fish entry without unlocking it")
+	_tap(KEY_E)
 	_tap(KEY_TAB)
 
 
@@ -213,6 +242,13 @@ func _detail_text() -> String:
 	for button in _demo._codex._detail.find_children("*", "Button", true, false):
 		labels.append(button.text)
 	return "\n".join(labels)
+
+
+func _fish_link(fish_name: String) -> Button:
+	for button: Button in _demo._codex._detail.find_children("*", "Button", false, false):
+		if button.text == fish_name + " →":
+			return button
+	return null
 
 
 func _settle_slide() -> void:

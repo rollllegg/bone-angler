@@ -3,6 +3,15 @@ extends "res://scripts/demo/pixel_modal.gd"
 const UI := preload("res://scripts/demo/demo_ui.gd")
 const Audio := preload("res://scripts/demo/demo_audio.gd")
 
+enum Option { WINDOWED, FULLSCREEN, AUTO_PAUSE_ON, AUTO_PAUSE_OFF, VOLUME_DOWN, VOLUME_UP, CONFIRM }
+
+const OPTION_ROWS := [
+	[Option.WINDOWED, Option.FULLSCREEN],
+	[Option.AUTO_PAUSE_ON, Option.AUTO_PAUSE_OFF],
+	[Option.VOLUME_DOWN, Option.VOLUME_UP],
+	[Option.CONFIRM],
+]
+
 var panel: Panel
 var active_tab := 0
 var _tab_buttons: Array[Button] = []
@@ -11,10 +20,12 @@ var _controls: Control
 var _pointer: Control
 var _buttons: Array[Button] = []
 var _confirm: Button
-var _cursor := 0
+var _cursor: int = Option.WINDOWED
 var _fullscreen := false
 var _auto_pause := true
 var _audio: Audio
+var _volume_slider: HSlider
+var _volume_value: Label
 
 
 func setup(stage_size: Vector2, display_mode: Callable, auto_pause: Callable, audio: Audio) -> void:
@@ -44,6 +55,30 @@ func setup(stage_size: Vector2, display_mode: Callable, auto_pause: Callable, au
 		UI.modal_button(_basic, "开启", Rect2(478, 342, 174, 46), auto_pause.bind(true)),
 		UI.modal_button(_basic, "关闭", Rect2(686, 342, 174, 46), auto_pause.bind(false)),
 	])
+	var volume := UI.pixel_panel(_basic, Rect2(168, 424, 728, 136), Color("191728"), Color("47435a"), UI.INK)
+	volume.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UI.label(_basic, "游戏音量", Rect2(192, 438, 176, 46), 22)
+	_volume_value = UI.label(_basic, "", Rect2(376, 438, 88, 46), 22, UI.GOLD)
+	_buttons.append(UI.modal_button(_basic, "−", Rect2(478, 438, 54, 46), _adjust_volume.bind(-5.0)))
+	_buttons.append(UI.modal_button(_basic, "+", Rect2(806, 438, 54, 46), _adjust_volume.bind(5.0)))
+	_volume_slider = HSlider.new()
+	_volume_slider.position = Vector2(550, 438)
+	_volume_slider.size = Vector2(238, 46)
+	_volume_slider.min_value = 0.0
+	_volume_slider.max_value = 100.0
+	_volume_slider.step = 1.0
+	_volume_slider.focus_mode = Control.FOCUS_NONE
+	_volume_slider.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_volume_slider.add_theme_stylebox_override("slider", UI.style(UI.INK, Color("47435a")))
+	_volume_slider.add_theme_stylebox_override("grabber_area", UI.style(Color("80613a"), UI.GOLD))
+	_volume_slider.add_theme_stylebox_override("grabber_area_highlight", UI.style(Color("a47b42"), UI.GOLD))
+	_basic.add_child(_volume_slider)
+	_volume_slider.value_changed.connect(_audio.set_master_volume)
+	_volume_slider.mouse_entered.connect(_select.bind(Option.VOLUME_DOWN))
+	_audio.master_volume_changed.connect(_sync_volume)
+	_sync_volume(_audio.master_volume)
+	UI.label(_basic, "拖动滑条也可调节音量，0% 为静音。", Rect2(192, 503, 668, 30), 19, UI.MUTED)
+	UI.label(_basic, "W / S 切换设置项     A / D 选择或调节     Enter 确认", Rect2(192, 580, 668, 36), 19, UI.MUTED)
 
 	_controls = Control.new()
 	_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -107,6 +142,7 @@ func _control_card(title: String, rect: Rect2, lines: Array[String]) -> void:
 
 
 func open() -> void:
+	_sync_volume(_audio.master_volume)
 	_show_tab(0)
 	present(panel)
 
@@ -119,13 +155,14 @@ func sync_options(fullscreen: bool, auto_pause: bool) -> void:
 
 func handle_key(code: Key) -> bool:
 	match code:
-		KEY_Q, KEY_E, KEY_LEFT, KEY_RIGHT:
+		KEY_Q, KEY_E:
 			_switch_tab(1 - active_tab)
-		KEY_W, KEY_UP, KEY_A, KEY_S, KEY_DOWN, KEY_D:
+		KEY_W, KEY_UP, KEY_S, KEY_DOWN:
 			if active_tab == 0:
-				var step := -1 if code in [KEY_W, KEY_UP, KEY_A] else 1
-				_select(UI.next_button(_buttons, _cursor, step))
-				_audio.play(Audio.Cue.UI_CLICK)
+				_move_vertical(-1 if code in [KEY_W, KEY_UP] else 1)
+		KEY_A, KEY_LEFT, KEY_D, KEY_RIGHT:
+			if active_tab == 0:
+				_move_horizontal(-1 if code in [KEY_A, KEY_LEFT] else 1)
 		KEY_SPACE, KEY_ENTER, KEY_KP_ENTER:
 			UI.activate(_buttons[_cursor])
 		KEY_C, KEY_ESCAPE:
@@ -133,6 +170,46 @@ func handle_key(code: Key) -> bool:
 		_:
 			return false
 	return true
+
+
+func _move_vertical(step: int) -> void:
+	var row: Array = OPTION_ROWS[posmod(_cursor_row() + step, OPTION_ROWS.size())]
+	var next: int = row[0]
+	var applied := _applied_options()
+	for option in row:
+		if option in applied:
+			next = option
+			break
+	_select(next)
+	_audio.play(Audio.Cue.UI_CLICK)
+
+
+func _move_horizontal(step: int) -> void:
+	var row: Array = OPTION_ROWS[_cursor_row()]
+	if Option.VOLUME_DOWN in row:
+		_adjust_volume(step * 5.0)
+	else:
+		var column := clampi(row.find(_cursor) + step, 0, row.size() - 1)
+		if row[column] == _cursor:
+			return
+		_select(row[column])
+	_audio.play(Audio.Cue.UI_CLICK)
+
+
+func _cursor_row() -> int:
+	for i in OPTION_ROWS.size():
+		if _cursor in OPTION_ROWS[i]:
+			return i
+	return 0
+
+
+func _adjust_volume(amount: float) -> void:
+	_audio.set_master_volume(_audio.master_volume + amount)
+
+
+func _sync_volume(percent: float) -> void:
+	_volume_slider.set_value_no_signal(percent)
+	_volume_value.text = "静音" if percent <= 0.0 else "%d%%" % roundi(percent)
 
 
 func _switch_tab(index: int) -> void:
@@ -147,7 +224,7 @@ func _show_tab(index: int) -> void:
 	_controls.visible = index == 1
 	for i in _tab_buttons.size():
 		UI.set_tab_active(_tab_buttons[i], i == index)
-	_select(0 if index == 0 else _buttons.size() - 1)
+	_select(_applied_options()[0] if index == 0 else Option.CONFIRM)
 
 
 func _cancel() -> void:
@@ -157,8 +234,15 @@ func _cancel() -> void:
 
 func _select(index: int) -> void:
 	_cursor = index
-	var active := [not _fullscreen, _fullscreen, _auto_pause, not _auto_pause, false]
+	var applied := _applied_options()
 	for i in _buttons.size():
-		UI.set_modal_button(_buttons[i], i == index, active[i])
+		UI.set_modal_button(_buttons[i], i == index, i in applied)
 	var button := _buttons[index]
 	_pointer.position = button.position + Vector2(-17, floorf(button.size.y * 0.5))
+
+
+func _applied_options() -> Array[int]:
+	return [
+		Option.FULLSCREEN if _fullscreen else Option.WINDOWED,
+		Option.AUTO_PAUSE_ON if _auto_pause else Option.AUTO_PAUSE_OFF,
+	]

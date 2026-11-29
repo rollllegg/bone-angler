@@ -22,6 +22,12 @@ const STORY_SPRITES := {
 	"orpheus_turn": preload("res://assets/art/story/sprites/orpheus_turn.png"),
 	"anubis": preload("res://assets/art/story/sprites/anubis.png"),
 	"anubis_turn": preload("res://assets/art/story/sprites/anubis_turn.png"),
+	"clara": preload("res://assets/art/story/sprites/clara.png"),
+	"luca": preload("res://assets/art/story/sprites/luca.png"),
+	"victor": preload("res://assets/art/story/sprites/victor.png"),
+	"vera": preload("res://assets/art/story/sprites/vera.png"),
+	"ward": preload("res://assets/art/story/sprites/ward.png"),
+	"ash": preload("res://assets/art/story/sprites/ash.png"),
 }
 const STORY_SHADOWS := {
 	"wukong_disguise": preload("res://assets/art/story/sprites/wukong_disguise_shadow.png"),
@@ -33,6 +39,12 @@ const STORY_SHADOWS := {
 	"orpheus_turn": preload("res://assets/art/story/sprites/orpheus_turn_shadow.png"),
 	"anubis": preload("res://assets/art/story/sprites/anubis_shadow.png"),
 	"anubis_turn": preload("res://assets/art/story/sprites/anubis_turn_shadow.png"),
+	"clara": preload("res://assets/art/story/sprites/clara_shadow.png"),
+	"luca": preload("res://assets/art/story/sprites/luca_shadow.png"),
+	"victor": preload("res://assets/art/story/sprites/victor_shadow.png"),
+	"vera": preload("res://assets/art/story/sprites/vera_shadow.png"),
+	"ward": preload("res://assets/art/story/sprites/ward_shadow.png"),
+	"ash": preload("res://assets/art/story/sprites/ash_shadow.png"),
 }
 const PROP_FREE_SPRITES := {
 	"wukong_disguise": preload("res://assets/art/story/sprites/wukong_disguise_no_prop.png"),
@@ -56,6 +68,14 @@ const STORY_TURNS := {
 	"orpheus_front": "orpheus_turn",
 	"orpheus_revealed": "orpheus_turn",
 	"anubis": "anubis_turn",
+}
+const STORY_SCALE_OVERRIDES := {
+	"clara": 0.88,
+	"luca": 0.90,
+	"victor": 1.00,
+	"vera": 1.10,
+	"ward": 1.10,
+	"ash": 1.12,
 }
 const COUNTER := Vector2(201, 194)
 const PATH_CORNER := Vector2(276, 177)
@@ -236,6 +256,19 @@ func _process(delta: float) -> void:
 	advance_presentation(delta)
 
 
+func _sprite_scale(texture: Texture2D, sprite_id: String = "") -> float:
+	if texture == null:
+		return 1.0
+	var base := 48.0 / maxf(float(texture.get_width()), 1.0)
+	return base * float(STORY_SCALE_OVERRIDES.get(sprite_id, 1.0))
+
+
+func _sprite_offset(texture: Texture2D) -> Vector2:
+	if texture == null:
+		return GUEST_OFFSET
+	return GUEST_OFFSET / (48.0 / maxf(float(texture.get_width()), 1.0))
+
+
 func _draw_departure(elapsed: float, sprite_id: String) -> void:
 	var walk_time := elapsed - TURN_DURATION
 	var t := clampf(walk_time / WALK_DURATION, 0.0, 1.0)
@@ -251,11 +284,13 @@ func _draw_departure(elapsed: float, sprite_id: String) -> void:
 	elif STORY_SPRITES.has(turn_id):
 		texture = STORY_SPRITES[turn_id]
 	point.y -= step * (1.0 - t)
-	draw_set_transform(point.round(), 0.0, Vector2.ONE * lerpf(START_SCALE, 0.36, t))
+	var tex_scale := _sprite_scale(texture, turn_id)
+	var tex_offset := _sprite_offset(texture)
+	draw_set_transform(point.round(), 0.0, Vector2.ONE * lerpf(START_SCALE, 0.36, t) * tex_scale)
 	var shadow: Texture2D = STORY_SHADOWS.get(turn_id)
 	if shadow != null:
-		draw_texture(shadow, GUEST_OFFSET, Color(1, 1, 1, 0.35 * opacity))
-	draw_texture(texture, GUEST_OFFSET, Color(1, 1, 1, opacity))
+		draw_texture(shadow, tex_offset, Color(1, 1, 1, 0.35 * opacity))
+	draw_texture(texture, tex_offset, Color(1, 1, 1, opacity))
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -280,14 +315,16 @@ func _draw() -> void:
 		if story_sprite != "" and selected.has("story_case"):
 			texture = get_story_texture()
 		var flip := -START_SCALE if story_sprite_flip else START_SCALE
-		draw_set_transform(COUNTER + Vector2(0, roundf(sin(clock * 2.0))), 0.0, Vector2(flip, START_SCALE))
+		var tex_scale := _sprite_scale(texture, story_sprite)
+		var tex_offset := _sprite_offset(texture)
+		draw_set_transform(COUNTER + Vector2(0, roundf(sin(clock * 2.0))), 0.0, Vector2(flip * tex_scale, START_SCALE * tex_scale))
 		if story_sprite != "":
 			var shadow := get_story_shadow()
 			if shadow != null:
-				draw_texture(shadow, GUEST_OFFSET, Color(1, 1, 1, 0.35 * opacity))
-		draw_texture(texture, GUEST_OFFSET, Color(1, 1, 1, opacity))
+				draw_texture(shadow, tex_offset, Color(1, 1, 1, 0.35 * opacity))
+		draw_texture(texture, tex_offset, Color(1, 1, 1, opacity))
 		if fed_flash > 0.0:
-			draw_texture(texture, GUEST_OFFSET, Color(1, 0.94, 0.7, fed_flash * 0.4 * opacity))
+			draw_texture(texture, tex_offset, Color(1, 0.94, 0.7, fed_flash * 0.4 * opacity))
 		draw_set_transform(Vector2.ZERO)
 	_draw_story_props("front")
 	# Repaint the original foreground counter so the guest stands behind it.

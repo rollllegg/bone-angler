@@ -11,6 +11,7 @@ const GOLD := Color("f5cc66")
 const WARN := Color("f28b75")
 const GOOD := Color("6fe0a4")
 const DARK_TEXT := Color("2b1c1c")
+const SILHOUETTE := Color(0.08, 0.06, 0.12, 0.85)
 
 const PANEL_DARK_WOOD := preload("res://assets/art/ui/panel_dark_wood.png")
 const PANEL_HUD_WOOD := preload("res://assets/art/ui/panel_hud_wood.png")

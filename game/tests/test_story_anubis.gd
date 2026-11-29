@@ -2,6 +2,7 @@ extends SceneTree
 ## Exercises Anubis' final hearing and the soul-coin scale in the real UI.
 
 const Data := preload("res://scripts/systems/playtest_data.gd")
+const StoryTest := preload("res://tests/story_test_support.gd")
 
 var _demo
 var _checks := 0
@@ -16,15 +17,16 @@ func _run() -> void:
 	root.size = Vector2i(1620, 972)
 	_demo = preload("res://scenes/demo/demo.tscn").instantiate()
 	root.add_child(_demo)
+	current_scene = _demo
 	_demo.persist_save = false
 	_demo.auto_pause_on_focus_loss = false
 	_demo.session.set_process(false)
 	_demo.shop.set_process(false)
 	_demo._start_game()
 	var session = _demo.session
-	session._open_day(5)
+	session._open_day(3)
 	session.advance(6.0 * Data.ARRIVAL_MAX + 1.0)
-	_check(session.souls.size() == 6, "Day five opens with six guests")
+	_check(session.souls.size() == 6, "Day three opens with six guests")
 	var anubis: Dictionary = {}
 	for soul in session.souls:
 		if str(soul.get("story_case", "")) == "anubis":
@@ -32,9 +34,11 @@ func _run() -> void:
 	_check(not anubis.is_empty() and anubis.name == "？？？", "Anubis waits under a hidden name")
 	for soul in session.souls.duplicate():
 		if soul.has("story_case"):
+			if soul.story_case != "anubis":
+				_check(StoryTest.resolve_treatment_guest(session, int(soul.id)), "The other stories close before the final hearing")
 			continue
 		soul.stats = session.requirements[0]
-		_check(session.release_soul(int(soul.id)), "The ordinary day-five guests leave first")
+		_check(session.release_soul(int(soul.id)), "The ordinary day-three guests leave first")
 	_check(session.souls.size() == 1 and not session.awaiting_day_report, "Anubis is the last guest of the shift")
 
 	_demo._show_location("Shop")
@@ -79,8 +83,9 @@ func _run() -> void:
 	_check(runtime.is_closed() and runtime.get_outcome_id() == "judged.zero", "The zero offering closes the hearing")
 	_demo._release_guest()
 	_check(session.get_soul(int(anubis.id)).is_empty(), "Shift finishes the final guest")
-	_check(session.is_complete(), "The five-day shift is complete")
-	_check(session.get_day_report().is_empty(), "Anubis closes the game without another day report")
+	_check(session.is_complete(), "The three-day shift is complete")
+	_check(session.get_day_report().get("final", false) and not _demo._ending_screen.is_active(), "The previous guests' results appear before the ending")
+	_demo._close_day_report()
 	var ending := "\n".join(session.get_ending_lines())
 	_check(ending.contains("天平") and ending.contains("冥河"), "The Anubis ending resolves")
 	await create_timer(2.6).timeout
@@ -90,8 +95,20 @@ func _run() -> void:
 	_check(_demo._ending_screen._text.text.contains("天平"), "The ending card shows the epilogue")
 	await _capture("story-anubis-ending.png")
 
-	_demo.queue_free()
+	var button: Button = _demo._ending_screen._continue_button
+	for pressed in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.position = button.get_global_rect().get_center()
+		click.global_position = click.position
+		click.pressed = pressed
+		root.push_input(click, true)
+	_check(_demo._ending_screen._thanks.visible and not _demo._ending_screen._return_timer.is_stopped(), "Clicking the ending starts the thank-you screen")
+	await _capture("story-anubis-thanks.png")
+	_demo._ending_screen._return_timer.start(0.01)
+	await create_timer(0.05).timeout
 	await process_frame
+	_check(current_scene != null and not current_scene.started and current_scene._menu.visible, "The thank-you screen returns to the actual title scene")
 	print("StoryAnubis: %d checks, %d failures" % [_checks, _failures])
 	quit(0 if _failures == 0 else 1)
 

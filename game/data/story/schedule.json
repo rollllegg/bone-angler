@@ -1,9 +1,29 @@
 {
   "slots": [
     {
+      "case": "clara",
+      "day": 1.0,
+      "slot": 3.0
+    },
+    {
+      "case": "vera",
+      "day": 1.0,
+      "slot": 4.0
+    },
+    {
       "case": "wukong",
       "day": 1.0,
       "slot": 5.0
+    },
+    {
+      "case": "luca",
+      "day": 2.0,
+      "slot": 3.0
+    },
+    {
+      "case": "ward",
+      "day": 2.0,
+      "slot": 4.0
     },
     {
       "case": "orpheus",
@@ -11,8 +31,18 @@
       "slot": 5.0
     },
     {
+      "case": "victor",
+      "day": 3.0,
+      "slot": 3.0
+    },
+    {
+      "case": "ash",
+      "day": 3.0,
+      "slot": 4.0
+    },
+    {
       "case": "anubis",
-      "day": 5.0,
+      "day": 3.0,
       "slot": 5.0
     }
   ]

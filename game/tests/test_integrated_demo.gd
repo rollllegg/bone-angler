@@ -5,6 +5,7 @@ const Data := preload("res://scripts/systems/playtest_data.gd")
 const SaveSlots := preload("res://scripts/demo/save_slots.gd")
 const Fishing := preload("res://scripts/systems/playtest_fishing.gd")
 const Session := preload("res://scripts/systems/playtest_session.gd")
+const StoryTest := preload("res://tests/story_test_support.gd")
 const River := preload("res://scripts/demo/pixel_river.gd")
 const TitleMenu := preload("res://scripts/demo/title_menu.gd")
 const Audio := preload("res://scripts/demo/demo_audio.gd")
@@ -139,7 +140,7 @@ func _run() -> void:
 	demo.river.advance_cast(0.25)
 	var fishing: Fishing = demo.qte
 	var session: Session = demo.session
-	_check(fishing.phase == Fishing.Phase.WAITING and fishing.remaining >= 3.0 and fishing.remaining <= 8.0, "Initial cast waits 3 to 8 seconds after landing")
+	_check(fishing.phase == Fishing.Phase.WAITING and fishing.remaining >= 5.0 and fishing.remaining <= 8.0, "Initial cast waits 5 to 8 seconds after landing")
 	_check(fishing.locked.is_empty() and fishing.durability() == 10, "While waiting, the catch is unlocked and no resources are spent")
 	fishing.disturb(30.0)
 	_check(is_equal_approx(fishing.wait_extension, 2.0) and fishing.remaining <= 10.0, "Scare adds at most two seconds")
@@ -172,7 +173,7 @@ func _run() -> void:
 	_check(not demo._audio._players.has(Audio.Cue.REEL), "Entering the pull QTE waits for player input before playing the reel cue")
 	_check(demo._river_status.text == "有鱼上钩了！" and not demo._river_status.text.contains("冥河鲫"), "Hooked status box does not spoil the fish species before landing")
 	fishing.advance(Data.PREPARATION)
-	_check(fishing.target == 4 and is_equal_approx(fishing.get_capture_time(), 20.0), "The normal carp uses the easy target and full first-round time")
+	_check(fishing.target == 6 and is_equal_approx(fishing.get_capture_time(), 20.0), "The normal carp uses the easy target and full first-round time")
 	fishing.advance(fishing.get_target_time())
 	demo.river._process(fishing.get_target_time())
 	_check(demo.river.tension.length() > 0.8, "Rod bends along fish direction while reeling")
@@ -205,6 +206,10 @@ func _run() -> void:
 	fishing._process(12.0)
 	_check(fishing.phase == Fishing.Phase.REELING and is_equal_approx(fishing.get_travel_ratio(), 1.0 + 0.05 / Data.TRAVEL[0]), "Switching to reception holds the capture time")
 	_key(KEY_Q)
+	_pull(fishing.get_expected_direction())
+	_check(fishing.phase == Fishing.Phase.FEEDBACK and fishing.progress == 4, "Four progress leaves the carp on the line")
+	fishing.advance(Data.ROUND_GAP)
+	fishing.advance(fishing.get_target_time())
 	_pull(fishing.get_expected_direction())
 	_check(fishing.phase == Fishing.Phase.CAUGHT and session.catches.is_empty() and session.codex_fish["fish_02"].caught == 1, "Capture completes and adds the fish once")
 	_check(reel != null and reel.playing, "The final pull plays the reel cue again")
@@ -601,7 +606,11 @@ func _check_save_slots() -> void:
 	demo.qte.submit_direction(direction)
 	demo.qte.advance(demo.qte._release_lead)
 	demo.qte.release_direction(direction)
-	_check(demo.qte.phase == Fishing.Phase.CAUGHT and demo.session.catches.is_empty() and demo.session.codex_fish["fish_02"].caught == 1, "The restored surge lands exactly one fish")
+	_check(demo.qte.phase == Fishing.Phase.FEEDBACK and demo.qte.progress == 4, "The restored surge scores once and leaves the fish on the line")
+	demo.qte.advance(Data.ROUND_GAP)
+	demo.qte.advance(demo.qte.get_target_time())
+	_pull(demo.qte.get_expected_direction())
+	_check(demo.qte.phase == Fishing.Phase.CAUGHT and demo.session.catches.is_empty() and demo.session.codex_fish["fish_02"].caught == 1, "The restored capture lands exactly one fish at the new target")
 	demo.session.advance(demo.session.spawn_remaining)
 	demo.session.requirements.assign([Vector3i(7, 7, 7), Vector3i(9, 9, 9)])
 	var guest: Dictionary = demo.session.souls[0]
@@ -789,9 +798,6 @@ func _check_daily_rotation(session: Session) -> void:
 		session.advance(300.0)
 		var already_released := session.released_count + session.rejected_count - (day_number - 1) * Session.GUESTS_PER_DAY
 		_check(session.souls.size() + already_released == 6 and not session.has_more_arrivals(), "The day's arrivals stop after six guests")
-		if day_number == 4:
-			_check(demo.soul_hud._legend_label.text.count("～") == 3, "Reception displays all three day-four target ranges")
-			await _capture("09-day-four-requirements")
 		for soul in session.souls.duplicate():
 			if soul.has("story_case"):
 				_check(_resolve_story(session, soul.id), "A scheduled story guest can be resolved")
@@ -800,7 +806,7 @@ func _check_daily_rotation(session: Session) -> void:
 			_check(session.release_soul(soul.id), "A guest meeting the inclusive current bounds can be released")
 		if session.awaiting_day_report:
 			session.close_day_report()
-	_check(session.is_complete() and session.day == 5 and session.released_count + session.rejected_count == 30 and session._first_services.size() <= 30, "All thirty service slots complete while compatible people may return on later days")
+	_check(session.is_complete() and session.day == 3 and session.released_count + session.rejected_count == 18 and session.total_guests() == 18, "The shift finishes after eighteen arrivals across three days")
 
 
 func _check_smaller_roster_save() -> void:
@@ -816,11 +822,22 @@ func _check_smaller_roster_save() -> void:
 	var upgraded := model.save_day()
 	_check(model.day == 3 and upgraded.bounds == old_day.bounds and upgraded.guests.slice(0, 2) == old_day.guests and upgraded.guests.size() == 6, "An older day keeps its rules and lineup and gains enough guests to reach six")
 	model.advance(160.0)
-	_check(model.souls.size() == 6 and model.total_guests() == 22 and model.souls[0].id == 5 and model.souls[1].case_id == 0, "Migration preserves the pending guest, future arrival order and historic day counts")
+	_check(model.souls.size() == 6 and model.total_guests() == 10 and model.souls[0].id == 5 and model.souls[1].case_id == 0, "Migration preserves the pending guest, future arrival order and historic service counts")
 	for soul in model.souls.duplicate():
+		if soul.has("story_case"):
+			_check(_resolve_story(model, soul.id), "A newly scheduled story guest in a migrated shift can be treated")
+			continue
 		soul.stats = model.requirements[0]
 		model.release_soul(soul.id)
-	_check(model.day == 4 and model.total_guests() == 22 and model.has_more_arrivals(), "Migrated progress advances to the next day without resetting its day number")
+	if model.awaiting_day_report:
+		model.close_day_report()
+	_check(model.day == 3 and model.total_guests() == 10 and model.is_complete(), "Migrated progress completes on the third day")
+	model.restore_story({})
+	model.restore_day({"number": 4, "bounds": old_day.bounds, "guests": [[8, -1], [0, -1]], "arrivals": 2})
+	_check(model.day == 3 and model.has_more_arrivals(), "An old day-four save still gets the final hearing")
+	model.restore_day(JSON.parse_string(JSON.stringify(model.save_day())))
+	model.advance(160.0)
+	_check(model.souls.size() == 1 and model.souls[0].get("story_case") == "anubis", "Saving the migrated roster keeps its last seat for Anubis")
 	model.free()
 
 
@@ -828,6 +845,8 @@ func _resolve_story(session, id: int) -> bool:
 	var runtime = session.get_story_runtime(id)
 	if runtime == null:
 		return false
+	if runtime.uses_treatment():
+		return StoryTest.resolve_treatment_guest(session, id)
 	var guard := 0
 	while not runtime.is_closed() and guard < 80:
 		if runtime.is_awaiting_judgment():

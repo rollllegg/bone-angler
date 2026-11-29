@@ -5,6 +5,7 @@ extends SceneTree
 const Expr := preload("res://scripts/story/story_expr.gd")
 const StoryText := preload("res://scripts/story/story_text.gd")
 const CueCatalog := preload("res://scripts/story/story_cue_catalog.gd")
+const Alchemy := preload("res://scripts/systems/alchemy_rules.gd")
 
 var errors: Array = []
 var warnings: Array = []
@@ -210,6 +211,7 @@ func _validate_case(graph_data: Dictionary, world_decl: Dictionary) -> void:
 
 	_check_effects(graph_data.get("canon", []), case_flags, world_decl, "%s canon" % case_id)
 	_validate_potion(graph_data, node_ids, case_id)
+	_validate_treatment(graph_data, case_id)
 	_validate_callout(graph_data, node_ids, case_id)
 	_validate_speakers(graph_data, case_flags, world_decl, case_id)
 	_validate_portrait(graph_data, case_flags, world_decl, case_id)
@@ -501,6 +503,8 @@ func _validate_potion(graph_data: Dictionary, node_ids: Dictionary, case_id: Str
 	var node := str(potion.get("node", ""))
 	if not node_ids.has(node):
 		_error("%s: potion node '%s' does not exist" % [case_id, node])
+	if graph_data.has("treatment"):
+		return
 	var score: Dictionary = potion.get("score", {})
 	if score.is_empty():
 		_error("%s: potion has no score coefficients" % case_id)
@@ -521,6 +525,32 @@ func _validate_speakers(graph_data: Dictionary, case_flags: Dictionary, world_de
 			if str(rule.get("name", "")).strip_edges() == "":
 				_error("%s: speaker '%s' name_if has no name" % [case_id, str(key)])
 			_check_condition(str(rule.get("if", "true")), case_flags, world_decl, "%s speaker %s" % [case_id, str(key)])
+
+
+func _validate_treatment(graph_data: Dictionary, case_id: String) -> void:
+	if not graph_data.has("treatment"):
+		return
+	if not graph_data.treatment is Dictionary or not graph_data.has("potion"):
+		_error("%s: treatment needs an object and a potion reaction" % case_id)
+		return
+	var treatment: Dictionary = graph_data.treatment
+	for field in ["initial", "minimum", "maximum"]:
+		var values = treatment.get(field)
+		if not values is Array or values.size() != 3:
+			_error("%s: treatment %s needs three stats" % [case_id, field])
+			return
+		for point in values:
+			if typeof(point) not in [TYPE_INT, TYPE_FLOAT] or point != int(point) or point < 0 or point > 10:
+				_error("%s: treatment %s needs integers from 0 to 10" % [case_id, field])
+	for axis in 3:
+		if float(treatment.minimum[axis]) > float(treatment.maximum[axis]):
+			_error("%s: treatment bounds are reversed" % case_id)
+	if not treatment.get("reference_route") is Array or treatment.reference_route.is_empty():
+		_error("%s: treatment needs a reference route" % case_id)
+		return
+	for medicine in treatment.reference_route:
+		if not Alchemy.POTIONS.has(medicine):
+			_error("%s: treatment uses unknown medicine '%s'" % [case_id, medicine])
 
 
 func _validate_callout(graph_data: Dictionary, node_ids: Dictionary, case_id: String) -> void:
@@ -581,7 +611,7 @@ func _validate_schedule(schedule_data: Dictionary, case_ids: Array, world_decl: 
 		var day := int(entry.get("day", 0))
 		var slot := int(entry.get("slot", -1))
 		var case_id := str(entry.get("case", ""))
-		if day < 1 or day > 5:
+		if day < 1 or day > 3:
 			_error("schedule: day %d out of range" % day)
 		if slot < 0 or slot > 5:
 			_error("schedule: slot %d out of range" % slot)

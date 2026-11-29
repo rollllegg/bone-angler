@@ -17,6 +17,112 @@ anubis,true,叫破:失败 > admit > 称心:100,judged.all,false,false,false,0
 anubis,true,admit > 称心:0,judged.zero,false,false,false,0
 anubis,true,admit > 称心:50,judged.other,false,false,false,0
 anubis,true,admit > 称心:100,judged.all,false,false,false,0
+ash,false,药:忘情药 > 叫破:成功 > flute > whistle > admit,admitted.named,true,false,false,0
+ash,false,药:忘情药 > 叫破:成功 > flute > admit,admitted.named,true,false,false,0
+ash,false,药:忘情药 > 叫破:成功 > whistle > flute > admit,admitted.named,true,false,false,0
+ash,false,药:忘情药 > 叫破:成功 > whistle > admit,admitted.named,true,false,false,0
+ash,false,药:忘情药 > 叫破:成功 > admit,admitted.named,true,false,false,0
+ash,false,药:忘情药 > 叫破:失败 > flute > whistle > admit,admitted.normal,false,false,false,0
+ash,false,药:忘情药 > 叫破:失败 > flute > admit,admitted.normal,false,false,false,0
+ash,false,药:忘情药 > 叫破:失败 > whistle > flute > admit,admitted.normal,false,false,false,0
+ash,false,药:忘情药 > 叫破:失败 > whistle > admit,admitted.normal,false,false,false,0
+ash,false,药:忘情药 > 叫破:失败 > admit,admitted.normal,false,false,false,0
+ash,false,药:忘情药 > flute > whistle > admit,admitted.normal,false,false,false,0
+ash,false,药:忘情药 > flute > admit,admitted.normal,false,false,false,0
+ash,false,药:忘情药 > whistle > flute > admit,admitted.normal,false,false,false,0
+ash,false,药:忘情药 > whistle > admit,admitted.normal,false,false,false,0
+ash,false,药:忘情药 > admit,admitted.normal,false,false,false,0
+ash,false,叫破:成功 > 药:忘情药 > flute > whistle > admit,admitted.named,true,false,false,0
+ash,false,叫破:成功 > 药:忘情药 > flute > admit,admitted.named,true,false,false,0
+ash,false,叫破:成功 > 药:忘情药 > whistle > flute > admit,admitted.named,true,false,false,0
+ash,false,叫破:成功 > 药:忘情药 > whistle > admit,admitted.named,true,false,false,0
+ash,false,叫破:成功 > 药:忘情药 > admit,admitted.named,true,false,false,0
+ash,false,叫破:成功 > flute > whistle > admit,admitted.named,true,false,false,0
+ash,false,叫破:成功 > flute > admit,admitted.named,true,false,false,0
+ash,false,叫破:成功 > whistle > flute > admit,admitted.named,true,false,false,0
+ash,false,叫破:成功 > whistle > admit,admitted.named,true,false,false,0
+ash,false,叫破:成功 > admit,admitted.named,true,false,false,0
+ash,true,药:忘情药 > 叫破:成功 > flute > whistle > admit,admitted.named,true,false,false,0
+ash,true,药:忘情药 > 叫破:成功 > flute > admit,admitted.named,true,false,false,0
+ash,true,药:忘情药 > 叫破:成功 > whistle > flute > admit,admitted.named,true,false,false,0
+ash,true,药:忘情药 > 叫破:成功 > whistle > admit,admitted.named,true,false,false,0
+ash,true,药:忘情药 > 叫破:成功 > admit,admitted.named,true,false,false,0
+ash,true,药:忘情药 > 叫破:失败 > flute > whistle > admit,admitted.normal,false,false,false,0
+ash,true,药:忘情药 > 叫破:失败 > flute > admit,admitted.normal,false,false,false,0
+ash,true,药:忘情药 > 叫破:失败 > whistle > flute > admit,admitted.normal,false,false,false,0
+ash,true,药:忘情药 > 叫破:失败 > whistle > admit,admitted.normal,false,false,false,0
+ash,true,药:忘情药 > 叫破:失败 > admit,admitted.normal,false,false,false,0
+ash,true,药:忘情药 > flute > whistle > admit,admitted.normal,false,false,false,0
+ash,true,药:忘情药 > flute > admit,admitted.normal,false,false,false,0
+ash,true,药:忘情药 > whistle > flute > admit,admitted.normal,false,false,false,0
+ash,true,药:忘情药 > whistle > admit,admitted.normal,false,false,false,0
+ash,true,药:忘情药 > admit,admitted.normal,false,false,false,0
+ash,true,叫破:成功 > 药:忘情药 > flute > whistle > admit,admitted.named,true,false,false,0
+ash,true,叫破:成功 > 药:忘情药 > flute > admit,admitted.named,true,false,false,0
+ash,true,叫破:成功 > 药:忘情药 > whistle > flute > admit,admitted.named,true,false,false,0
+ash,true,叫破:成功 > 药:忘情药 > whistle > admit,admitted.named,true,false,false,0
+ash,true,叫破:成功 > 药:忘情药 > admit,admitted.named,true,false,false,0
+ash,true,叫破:成功 > flute > whistle > admit,admitted.named,true,false,false,0
+ash,true,叫破:成功 > flute > admit,admitted.named,true,false,false,0
+ash,true,叫破:成功 > whistle > flute > admit,admitted.named,true,false,false,0
+ash,true,叫破:成功 > whistle > admit,admitted.named,true,false,false,0
+ash,true,叫破:成功 > admit,admitted.named,true,false,false,0
+clara,false,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > 叫破:成功 > braid > throat > admit,admitted.named,true,false,false,0
+clara,false,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > 叫破:成功 > braid > admit,admitted.named,true,false,false,0
+clara,false,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > 叫破:成功 > throat > braid > admit,admitted.named,true,false,false,0
+clara,false,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > 叫破:成功 > throat > admit,admitted.named,true,false,false,0
+clara,false,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > 叫破:成功 > admit,admitted.named,true,false,false,0
+clara,false,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > 叫破:失败 > braid > throat > admit,admitted.normal,false,false,false,0
+clara,false,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > 叫破:失败 > braid > admit,admitted.normal,false,false,false,0
+clara,false,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > 叫破:失败 > throat > braid > admit,admitted.normal,false,false,false,0
+clara,false,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > 叫破:失败 > throat > admit,admitted.normal,false,false,false,0
+clara,false,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > 叫破:失败 > admit,admitted.normal,false,false,false,0
+clara,false,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > braid > throat > admit,admitted.normal,false,false,false,0
+clara,false,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > braid > admit,admitted.normal,false,false,false,0
+clara,false,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > throat > braid > admit,admitted.normal,false,false,false,0
+clara,false,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > throat > admit,admitted.normal,false,false,false,0
+clara,false,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > admit,admitted.normal,false,false,false,0
+clara,false,叫破:成功 > 药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > braid > throat > admit,admitted.named,true,false,false,0
+clara,false,叫破:成功 > 药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > braid > admit,admitted.named,true,false,false,0
+clara,false,叫破:成功 > 药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > throat > braid > admit,admitted.named,true,false,false,0
+clara,false,叫破:成功 > 药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > throat > admit,admitted.named,true,false,false,0
+clara,false,叫破:成功 > 药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > admit,admitted.named,true,false,false,0
+clara,true,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > 叫破:成功 > braid > throat > admit,admitted.named,true,false,false,0
+clara,true,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > 叫破:成功 > braid > admit,admitted.named,true,false,false,0
+clara,true,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > 叫破:成功 > throat > braid > admit,admitted.named,true,false,false,0
+clara,true,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > 叫破:成功 > throat > admit,admitted.named,true,false,false,0
+clara,true,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > 叫破:成功 > admit,admitted.named,true,false,false,0
+clara,true,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > 叫破:失败 > braid > throat > admit,admitted.normal,false,false,false,0
+clara,true,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > 叫破:失败 > braid > admit,admitted.normal,false,false,false,0
+clara,true,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > 叫破:失败 > throat > braid > admit,admitted.normal,false,false,false,0
+clara,true,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > 叫破:失败 > throat > admit,admitted.normal,false,false,false,0
+clara,true,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > 叫破:失败 > admit,admitted.normal,false,false,false,0
+clara,true,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > braid > throat > admit,admitted.normal,false,false,false,0
+clara,true,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > braid > admit,admitted.normal,false,false,false,0
+clara,true,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > throat > braid > admit,admitted.normal,false,false,false,0
+clara,true,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > throat > admit,admitted.normal,false,false,false,0
+clara,true,药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > admit,admitted.normal,false,false,false,0
+clara,true,叫破:成功 > 药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > braid > throat > admit,admitted.named,true,false,false,0
+clara,true,叫破:成功 > 药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > braid > admit,admitted.named,true,false,false,0
+clara,true,叫破:成功 > 药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > throat > braid > admit,admitted.named,true,false,false,0
+clara,true,叫破:成功 > 药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > throat > admit,admitted.named,true,false,false,0
+clara,true,叫破:成功 > 药:启明药 > 药:忘情药 > 药:明识药 > 药:明志药 > admit,admitted.named,true,false,false,0
+luca,false,药:定志药 > 药:通情药 > 叫破:成功 > hands > admit,admitted.named,true,false,false,0
+luca,false,药:定志药 > 药:通情药 > 叫破:成功 > admit,admitted.named,true,false,false,0
+luca,false,药:定志药 > 药:通情药 > 叫破:失败 > hands > admit,admitted.normal,false,false,false,0
+luca,false,药:定志药 > 药:通情药 > 叫破:失败 > admit,admitted.normal,false,false,false,0
+luca,false,药:定志药 > 药:通情药 > hands > admit,admitted.normal,false,false,false,0
+luca,false,药:定志药 > 药:通情药 > admit,admitted.normal,false,false,false,0
+luca,false,叫破:成功 > 药:定志药 > 药:通情药 > hands > admit,admitted.named,true,false,false,0
+luca,false,叫破:成功 > 药:定志药 > 药:通情药 > admit,admitted.named,true,false,false,0
+luca,true,药:定志药 > 药:通情药 > 叫破:成功 > hands > admit,admitted.named,true,false,false,0
+luca,true,药:定志药 > 药:通情药 > 叫破:成功 > admit,admitted.named,true,false,false,0
+luca,true,药:定志药 > 药:通情药 > 叫破:失败 > hands > admit,admitted.normal,false,false,false,0
+luca,true,药:定志药 > 药:通情药 > 叫破:失败 > admit,admitted.normal,false,false,false,0
+luca,true,药:定志药 > 药:通情药 > hands > admit,admitted.normal,false,false,false,0
+luca,true,药:定志药 > 药:通情药 > admit,admitted.normal,false,false,false,0
+luca,true,叫破:成功 > 药:定志药 > 药:通情药 > hands > admit,admitted.named,true,false,false,0
+luca,true,叫破:成功 > 药:定志药 > 药:通情药 > admit,admitted.named,true,false,false,0
 orpheus,false,药:正 > lyre > admit,accepted.confused,false,true,false,4
 orpheus,false,药:正 > lyre > refuse,refused,false,true,false,4
 orpheus,false,药:正 > admit,accepted.confused,false,true,false,4
@@ -65,6 +171,126 @@ orpheus,true,lyre > admit,accepted.confused,false,true,false,1
 orpheus,true,lyre > refuse,refused,false,true,false,1
 orpheus,true,admit,accepted.confused,false,true,false,1
 orpheus,true,refuse,refused,false,true,false,1
+vera,false,药:寂念药 > 叫破:成功 > crystal > admit,admitted.named,true,false,false,0
+vera,false,药:寂念药 > 叫破:成功 > admit,admitted.named,true,false,false,0
+vera,false,药:寂念药 > 叫破:失败 > crystal > admit,admitted.normal,false,false,false,0
+vera,false,药:寂念药 > 叫破:失败 > admit,admitted.normal,false,false,false,0
+vera,false,药:寂念药 > crystal > admit,admitted.normal,false,false,false,0
+vera,false,药:寂念药 > admit,admitted.normal,false,false,false,0
+vera,false,叫破:成功 > 药:寂念药 > crystal > admit,admitted.named,true,false,false,0
+vera,false,叫破:成功 > 药:寂念药 > admit,admitted.named,true,false,false,0
+vera,false,叫破:成功 > crystal > admit,admitted.named,true,false,false,0
+vera,false,叫破:成功 > admit,admitted.named,true,false,false,0
+vera,true,药:寂念药 > 叫破:成功 > crystal > admit,admitted.named,true,false,false,0
+vera,true,药:寂念药 > 叫破:成功 > admit,admitted.named,true,false,false,0
+vera,true,药:寂念药 > 叫破:失败 > crystal > admit,admitted.normal,false,false,false,0
+vera,true,药:寂念药 > 叫破:失败 > admit,admitted.normal,false,false,false,0
+vera,true,药:寂念药 > crystal > admit,admitted.normal,false,false,false,0
+vera,true,药:寂念药 > admit,admitted.normal,false,false,false,0
+vera,true,叫破:成功 > 药:寂念药 > crystal > admit,admitted.named,true,false,false,0
+vera,true,叫破:成功 > 药:寂念药 > admit,admitted.named,true,false,false,0
+vera,true,叫破:成功 > crystal > admit,admitted.named,true,false,false,0
+vera,true,叫破:成功 > admit,admitted.named,true,false,false,0
+victor,false,药:暖心药 > 药:暖心药 > 药:暖心药 > 叫破:成功 > ribbon > neck > admit,admitted.named,true,false,false,0
+victor,false,药:暖心药 > 药:暖心药 > 药:暖心药 > 叫破:成功 > ribbon > admit,admitted.named,true,false,false,0
+victor,false,药:暖心药 > 药:暖心药 > 药:暖心药 > 叫破:成功 > neck > ribbon > admit,admitted.named,true,false,false,0
+victor,false,药:暖心药 > 药:暖心药 > 药:暖心药 > 叫破:成功 > neck > admit,admitted.named,true,false,false,0
+victor,false,药:暖心药 > 药:暖心药 > 药:暖心药 > 叫破:成功 > admit,admitted.named,true,false,false,0
+victor,false,药:暖心药 > 药:暖心药 > 药:暖心药 > 叫破:失败 > ribbon > neck > admit,admitted.normal,false,false,false,0
+victor,false,药:暖心药 > 药:暖心药 > 药:暖心药 > 叫破:失败 > ribbon > admit,admitted.normal,false,false,false,0
+victor,false,药:暖心药 > 药:暖心药 > 药:暖心药 > 叫破:失败 > neck > ribbon > admit,admitted.normal,false,false,false,0
+victor,false,药:暖心药 > 药:暖心药 > 药:暖心药 > 叫破:失败 > neck > admit,admitted.normal,false,false,false,0
+victor,false,药:暖心药 > 药:暖心药 > 药:暖心药 > 叫破:失败 > admit,admitted.normal,false,false,false,0
+victor,false,药:暖心药 > 药:暖心药 > 药:暖心药 > ribbon > neck > admit,admitted.normal,false,false,false,0
+victor,false,药:暖心药 > 药:暖心药 > 药:暖心药 > ribbon > admit,admitted.normal,false,false,false,0
+victor,false,药:暖心药 > 药:暖心药 > 药:暖心药 > neck > ribbon > admit,admitted.normal,false,false,false,0
+victor,false,药:暖心药 > 药:暖心药 > 药:暖心药 > neck > admit,admitted.normal,false,false,false,0
+victor,false,药:暖心药 > 药:暖心药 > 药:暖心药 > admit,admitted.normal,false,false,false,0
+victor,false,叫破:成功 > 药:暖心药 > 药:暖心药 > 药:暖心药 > ribbon > neck > admit,admitted.named,true,false,false,0
+victor,false,叫破:成功 > 药:暖心药 > 药:暖心药 > 药:暖心药 > ribbon > admit,admitted.named,true,false,false,0
+victor,false,叫破:成功 > 药:暖心药 > 药:暖心药 > 药:暖心药 > neck > ribbon > admit,admitted.named,true,false,false,0
+victor,false,叫破:成功 > 药:暖心药 > 药:暖心药 > 药:暖心药 > neck > admit,admitted.named,true,false,false,0
+victor,false,叫破:成功 > 药:暖心药 > 药:暖心药 > 药:暖心药 > admit,admitted.named,true,false,false,0
+victor,false,叫破:成功 > ribbon > neck > admit,admitted.unserved,true,false,false,0
+victor,false,叫破:成功 > ribbon > admit,admitted.unserved,true,false,false,0
+victor,false,叫破:成功 > neck > ribbon > admit,admitted.unserved,true,false,false,0
+victor,false,叫破:成功 > neck > admit,admitted.unserved,true,false,false,0
+victor,false,叫破:成功 > admit,admitted.unserved,true,false,false,0
+victor,true,药:暖心药 > 药:暖心药 > 药:暖心药 > 叫破:成功 > ribbon > neck > admit,admitted.named,true,false,false,0
+victor,true,药:暖心药 > 药:暖心药 > 药:暖心药 > 叫破:成功 > ribbon > admit,admitted.named,true,false,false,0
+victor,true,药:暖心药 > 药:暖心药 > 药:暖心药 > 叫破:成功 > neck > ribbon > admit,admitted.named,true,false,false,0
+victor,true,药:暖心药 > 药:暖心药 > 药:暖心药 > 叫破:成功 > neck > admit,admitted.named,true,false,false,0
+victor,true,药:暖心药 > 药:暖心药 > 药:暖心药 > 叫破:成功 > admit,admitted.named,true,false,false,0
+victor,true,药:暖心药 > 药:暖心药 > 药:暖心药 > 叫破:失败 > ribbon > neck > admit,admitted.normal,false,false,false,0
+victor,true,药:暖心药 > 药:暖心药 > 药:暖心药 > 叫破:失败 > ribbon > admit,admitted.normal,false,false,false,0
+victor,true,药:暖心药 > 药:暖心药 > 药:暖心药 > 叫破:失败 > neck > ribbon > admit,admitted.normal,false,false,false,0
+victor,true,药:暖心药 > 药:暖心药 > 药:暖心药 > 叫破:失败 > neck > admit,admitted.normal,false,false,false,0
+victor,true,药:暖心药 > 药:暖心药 > 药:暖心药 > 叫破:失败 > admit,admitted.normal,false,false,false,0
+victor,true,药:暖心药 > 药:暖心药 > 药:暖心药 > ribbon > neck > admit,admitted.normal,false,false,false,0
+victor,true,药:暖心药 > 药:暖心药 > 药:暖心药 > ribbon > admit,admitted.normal,false,false,false,0
+victor,true,药:暖心药 > 药:暖心药 > 药:暖心药 > neck > ribbon > admit,admitted.normal,false,false,false,0
+victor,true,药:暖心药 > 药:暖心药 > 药:暖心药 > neck > admit,admitted.normal,false,false,false,0
+victor,true,药:暖心药 > 药:暖心药 > 药:暖心药 > admit,admitted.normal,false,false,false,0
+victor,true,叫破:成功 > 药:暖心药 > 药:暖心药 > 药:暖心药 > ribbon > neck > admit,admitted.named,true,false,false,0
+victor,true,叫破:成功 > 药:暖心药 > 药:暖心药 > 药:暖心药 > ribbon > admit,admitted.named,true,false,false,0
+victor,true,叫破:成功 > 药:暖心药 > 药:暖心药 > 药:暖心药 > neck > ribbon > admit,admitted.named,true,false,false,0
+victor,true,叫破:成功 > 药:暖心药 > 药:暖心药 > 药:暖心药 > neck > admit,admitted.named,true,false,false,0
+victor,true,叫破:成功 > 药:暖心药 > 药:暖心药 > 药:暖心药 > admit,admitted.named,true,false,false,0
+victor,true,叫破:成功 > ribbon > neck > admit,admitted.unserved,true,false,false,0
+victor,true,叫破:成功 > ribbon > admit,admitted.unserved,true,false,false,0
+victor,true,叫破:成功 > neck > ribbon > admit,admitted.unserved,true,false,false,0
+victor,true,叫破:成功 > neck > admit,admitted.unserved,true,false,false,0
+victor,true,叫破:成功 > admit,admitted.unserved,true,false,false,0
+ward,false,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > 叫破:成功 > rope > arms > admit,admitted.named,true,false,false,0
+ward,false,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > 叫破:成功 > rope > admit,admitted.named,true,false,false,0
+ward,false,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > 叫破:成功 > arms > rope > admit,admitted.named,true,false,false,0
+ward,false,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > 叫破:成功 > arms > admit,admitted.named,true,false,false,0
+ward,false,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > 叫破:成功 > admit,admitted.named,true,false,false,0
+ward,false,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > 叫破:失败 > rope > arms > admit,admitted.normal,false,false,false,0
+ward,false,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > 叫破:失败 > rope > admit,admitted.normal,false,false,false,0
+ward,false,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > 叫破:失败 > arms > rope > admit,admitted.normal,false,false,false,0
+ward,false,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > 叫破:失败 > arms > admit,admitted.normal,false,false,false,0
+ward,false,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > 叫破:失败 > admit,admitted.normal,false,false,false,0
+ward,false,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > rope > arms > admit,admitted.normal,false,false,false,0
+ward,false,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > rope > admit,admitted.normal,false,false,false,0
+ward,false,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > arms > rope > admit,admitted.normal,false,false,false,0
+ward,false,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > arms > admit,admitted.normal,false,false,false,0
+ward,false,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > admit,admitted.normal,false,false,false,0
+ward,false,叫破:成功 > 药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > rope > arms > admit,admitted.named,true,false,false,0
+ward,false,叫破:成功 > 药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > rope > admit,admitted.named,true,false,false,0
+ward,false,叫破:成功 > 药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > arms > rope > admit,admitted.named,true,false,false,0
+ward,false,叫破:成功 > 药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > arms > admit,admitted.named,true,false,false,0
+ward,false,叫破:成功 > 药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > admit,admitted.named,true,false,false,0
+ward,false,叫破:成功 > rope > arms > admit,admitted.named,true,false,false,0
+ward,false,叫破:成功 > rope > admit,admitted.named,true,false,false,0
+ward,false,叫破:成功 > arms > rope > admit,admitted.named,true,false,false,0
+ward,false,叫破:成功 > arms > admit,admitted.named,true,false,false,0
+ward,false,叫破:成功 > admit,admitted.named,true,false,false,0
+ward,true,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > 叫破:成功 > rope > arms > admit,admitted.named,true,false,false,0
+ward,true,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > 叫破:成功 > rope > admit,admitted.named,true,false,false,0
+ward,true,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > 叫破:成功 > arms > rope > admit,admitted.named,true,false,false,0
+ward,true,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > 叫破:成功 > arms > admit,admitted.named,true,false,false,0
+ward,true,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > 叫破:成功 > admit,admitted.named,true,false,false,0
+ward,true,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > 叫破:失败 > rope > arms > admit,admitted.normal,false,false,false,0
+ward,true,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > 叫破:失败 > rope > admit,admitted.normal,false,false,false,0
+ward,true,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > 叫破:失败 > arms > rope > admit,admitted.normal,false,false,false,0
+ward,true,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > 叫破:失败 > arms > admit,admitted.normal,false,false,false,0
+ward,true,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > 叫破:失败 > admit,admitted.normal,false,false,false,0
+ward,true,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > rope > arms > admit,admitted.normal,false,false,false,0
+ward,true,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > rope > admit,admitted.normal,false,false,false,0
+ward,true,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > arms > rope > admit,admitted.normal,false,false,false,0
+ward,true,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > arms > admit,admitted.normal,false,false,false,0
+ward,true,药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > admit,admitted.normal,false,false,false,0
+ward,true,叫破:成功 > 药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > rope > arms > admit,admitted.named,true,false,false,0
+ward,true,叫破:成功 > 药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > rope > admit,admitted.named,true,false,false,0
+ward,true,叫破:成功 > 药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > arms > rope > admit,admitted.named,true,false,false,0
+ward,true,叫破:成功 > 药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > arms > admit,admitted.named,true,false,false,0
+ward,true,叫破:成功 > 药:启明药 > 药:息执药 > 药:明识药 > 药:通情药 > admit,admitted.named,true,false,false,0
+ward,true,叫破:成功 > rope > arms > admit,admitted.named,true,false,false,0
+ward,true,叫破:成功 > rope > admit,admitted.named,true,false,false,0
+ward,true,叫破:成功 > arms > rope > admit,admitted.named,true,false,false,0
+ward,true,叫破:成功 > arms > admit,admitted.named,true,false,false,0
+ward,true,叫破:成功 > admit,admitted.named,true,false,false,0
 wukong,false,药:正 > photo > staff > admit,admitted,false,false,true,1
 wukong,false,药:正 > photo > staff > refuse,refused,false,false,true,1
 wukong,false,药:正 > photo > admit,admitted,false,false,true,1
@@ -76,37 +302,46 @@ wukong,false,药:正 > staff > refuse,refused,false,false,true,1
 wukong,false,药:正 > admit,admitted,false,false,true,1
 wukong,false,药:正 > refuse,refused,false,false,true,1
 wukong,false,药:负,calm,false,false,false,-4
-wukong,false,药:零,calm,false,false,false,0
-wukong,false,叫破:成功 > photo > staff > admit,admitted,true,false,true,1
-wukong,false,叫破:成功 > photo > staff > refuse,refused,true,false,true,1
-wukong,false,叫破:成功 > photo > admit,admitted,true,false,true,1
-wukong,false,叫破:成功 > photo > refuse,refused,true,false,true,1
-wukong,false,叫破:成功 > staff > photo > admit,admitted,true,false,true,1
-wukong,false,叫破:成功 > staff > photo > refuse,refused,true,false,true,1
-wukong,false,叫破:成功 > staff > admit,admitted,true,false,true,1
-wukong,false,叫破:成功 > staff > refuse,refused,true,false,true,1
-wukong,false,叫破:成功 > admit,admitted,true,false,true,1
-wukong,false,叫破:成功 > refuse,refused,true,false,true,1
-wukong,false,叫破:失败 > photo > staff > admit,admitted,false,false,true,1
-wukong,false,叫破:失败 > photo > staff > refuse,refused,false,false,true,1
-wukong,false,叫破:失败 > photo > admit,admitted,false,false,true,1
-wukong,false,叫破:失败 > photo > refuse,refused,false,false,true,1
-wukong,false,叫破:失败 > staff > photo > admit,admitted,false,false,true,1
-wukong,false,叫破:失败 > staff > photo > refuse,refused,false,false,true,1
-wukong,false,叫破:失败 > staff > admit,admitted,false,false,true,1
-wukong,false,叫破:失败 > staff > refuse,refused,false,false,true,1
-wukong,false,叫破:失败 > admit,admitted,false,false,true,1
-wukong,false,叫破:失败 > refuse,refused,false,false,true,1
-wukong,false,photo > staff > admit,admitted,false,false,true,1
-wukong,false,photo > staff > refuse,refused,false,false,true,1
-wukong,false,photo > admit,admitted,false,false,true,1
-wukong,false,photo > refuse,refused,false,false,true,1
-wukong,false,staff > photo > admit,admitted,false,false,true,1
-wukong,false,staff > photo > refuse,refused,false,false,true,1
-wukong,false,staff > admit,admitted,false,false,true,1
-wukong,false,staff > refuse,refused,false,false,true,1
-wukong,false,admit,admitted,false,false,true,1
-wukong,false,refuse,refused,false,false,true,1
+wukong,false,药:零 > photo > staff > admit,admitted,false,false,false,0
+wukong,false,药:零 > photo > staff > refuse,refused,false,false,false,0
+wukong,false,药:零 > photo > admit,admitted,false,false,false,0
+wukong,false,药:零 > photo > refuse,refused,false,false,false,0
+wukong,false,药:零 > staff > photo > admit,admitted,false,false,false,0
+wukong,false,药:零 > staff > photo > refuse,refused,false,false,false,0
+wukong,false,药:零 > staff > admit,admitted,false,false,false,0
+wukong,false,药:零 > staff > refuse,refused,false,false,false,0
+wukong,false,药:零 > admit,admitted,false,false,false,0
+wukong,false,药:零 > refuse,refused,false,false,false,0
+wukong,false,叫破:成功 > photo > staff > admit,admitted,true,false,false,0
+wukong,false,叫破:成功 > photo > staff > refuse,refused,true,false,false,0
+wukong,false,叫破:成功 > photo > admit,admitted,true,false,false,0
+wukong,false,叫破:成功 > photo > refuse,refused,true,false,false,0
+wukong,false,叫破:成功 > staff > photo > admit,admitted,true,false,false,0
+wukong,false,叫破:成功 > staff > photo > refuse,refused,true,false,false,0
+wukong,false,叫破:成功 > staff > admit,admitted,true,false,false,0
+wukong,false,叫破:成功 > staff > refuse,refused,true,false,false,0
+wukong,false,叫破:成功 > admit,admitted,true,false,false,0
+wukong,false,叫破:成功 > refuse,refused,true,false,false,0
+wukong,false,叫破:失败 > photo > staff > admit,admitted,false,false,false,0
+wukong,false,叫破:失败 > photo > staff > refuse,refused,false,false,false,0
+wukong,false,叫破:失败 > photo > admit,admitted,false,false,false,0
+wukong,false,叫破:失败 > photo > refuse,refused,false,false,false,0
+wukong,false,叫破:失败 > staff > photo > admit,admitted,false,false,false,0
+wukong,false,叫破:失败 > staff > photo > refuse,refused,false,false,false,0
+wukong,false,叫破:失败 > staff > admit,admitted,false,false,false,0
+wukong,false,叫破:失败 > staff > refuse,refused,false,false,false,0
+wukong,false,叫破:失败 > admit,admitted,false,false,false,0
+wukong,false,叫破:失败 > refuse,refused,false,false,false,0
+wukong,false,photo > staff > admit,admitted,false,false,false,0
+wukong,false,photo > staff > refuse,refused,false,false,false,0
+wukong,false,photo > admit,admitted,false,false,false,0
+wukong,false,photo > refuse,refused,false,false,false,0
+wukong,false,staff > photo > admit,admitted,false,false,false,0
+wukong,false,staff > photo > refuse,refused,false,false,false,0
+wukong,false,staff > admit,admitted,false,false,false,0
+wukong,false,staff > refuse,refused,false,false,false,0
+wukong,false,admit,admitted,false,false,false,0
+wukong,false,refuse,refused,false,false,false,0
 wukong,true,药:正 > photo > staff > admit,admitted,false,false,true,1
 wukong,true,药:正 > photo > staff > refuse,refused,false,false,true,1
 wukong,true,药:正 > photo > admit,admitted,false,false,true,1
@@ -118,34 +353,43 @@ wukong,true,药:正 > staff > refuse,refused,false,false,true,1
 wukong,true,药:正 > admit,admitted,false,false,true,1
 wukong,true,药:正 > refuse,refused,false,false,true,1
 wukong,true,药:负,calm,false,false,false,-4
-wukong,true,药:零,calm,false,false,false,0
-wukong,true,叫破:成功 > photo > staff > admit,admitted,true,false,true,1
-wukong,true,叫破:成功 > photo > staff > refuse,refused,true,false,true,1
-wukong,true,叫破:成功 > photo > admit,admitted,true,false,true,1
-wukong,true,叫破:成功 > photo > refuse,refused,true,false,true,1
-wukong,true,叫破:成功 > staff > photo > admit,admitted,true,false,true,1
-wukong,true,叫破:成功 > staff > photo > refuse,refused,true,false,true,1
-wukong,true,叫破:成功 > staff > admit,admitted,true,false,true,1
-wukong,true,叫破:成功 > staff > refuse,refused,true,false,true,1
-wukong,true,叫破:成功 > admit,admitted,true,false,true,1
-wukong,true,叫破:成功 > refuse,refused,true,false,true,1
-wukong,true,叫破:失败 > photo > staff > admit,admitted,false,false,true,1
-wukong,true,叫破:失败 > photo > staff > refuse,refused,false,false,true,1
-wukong,true,叫破:失败 > photo > admit,admitted,false,false,true,1
-wukong,true,叫破:失败 > photo > refuse,refused,false,false,true,1
-wukong,true,叫破:失败 > staff > photo > admit,admitted,false,false,true,1
-wukong,true,叫破:失败 > staff > photo > refuse,refused,false,false,true,1
-wukong,true,叫破:失败 > staff > admit,admitted,false,false,true,1
-wukong,true,叫破:失败 > staff > refuse,refused,false,false,true,1
-wukong,true,叫破:失败 > admit,admitted,false,false,true,1
-wukong,true,叫破:失败 > refuse,refused,false,false,true,1
-wukong,true,photo > staff > admit,admitted,false,false,true,1
-wukong,true,photo > staff > refuse,refused,false,false,true,1
-wukong,true,photo > admit,admitted,false,false,true,1
-wukong,true,photo > refuse,refused,false,false,true,1
-wukong,true,staff > photo > admit,admitted,false,false,true,1
-wukong,true,staff > photo > refuse,refused,false,false,true,1
-wukong,true,staff > admit,admitted,false,false,true,1
-wukong,true,staff > refuse,refused,false,false,true,1
-wukong,true,admit,admitted,false,false,true,1
-wukong,true,refuse,refused,false,false,true,1
+wukong,true,药:零 > photo > staff > admit,admitted,false,false,false,0
+wukong,true,药:零 > photo > staff > refuse,refused,false,false,false,0
+wukong,true,药:零 > photo > admit,admitted,false,false,false,0
+wukong,true,药:零 > photo > refuse,refused,false,false,false,0
+wukong,true,药:零 > staff > photo > admit,admitted,false,false,false,0
+wukong,true,药:零 > staff > photo > refuse,refused,false,false,false,0
+wukong,true,药:零 > staff > admit,admitted,false,false,false,0
+wukong,true,药:零 > staff > refuse,refused,false,false,false,0
+wukong,true,药:零 > admit,admitted,false,false,false,0
+wukong,true,药:零 > refuse,refused,false,false,false,0
+wukong,true,叫破:成功 > photo > staff > admit,admitted,true,false,false,0
+wukong,true,叫破:成功 > photo > staff > refuse,refused,true,false,false,0
+wukong,true,叫破:成功 > photo > admit,admitted,true,false,false,0
+wukong,true,叫破:成功 > photo > refuse,refused,true,false,false,0
+wukong,true,叫破:成功 > staff > photo > admit,admitted,true,false,false,0
+wukong,true,叫破:成功 > staff > photo > refuse,refused,true,false,false,0
+wukong,true,叫破:成功 > staff > admit,admitted,true,false,false,0
+wukong,true,叫破:成功 > staff > refuse,refused,true,false,false,0
+wukong,true,叫破:成功 > admit,admitted,true,false,false,0
+wukong,true,叫破:成功 > refuse,refused,true,false,false,0
+wukong,true,叫破:失败 > photo > staff > admit,admitted,false,false,false,0
+wukong,true,叫破:失败 > photo > staff > refuse,refused,false,false,false,0
+wukong,true,叫破:失败 > photo > admit,admitted,false,false,false,0
+wukong,true,叫破:失败 > photo > refuse,refused,false,false,false,0
+wukong,true,叫破:失败 > staff > photo > admit,admitted,false,false,false,0
+wukong,true,叫破:失败 > staff > photo > refuse,refused,false,false,false,0
+wukong,true,叫破:失败 > staff > admit,admitted,false,false,false,0
+wukong,true,叫破:失败 > staff > refuse,refused,false,false,false,0
+wukong,true,叫破:失败 > admit,admitted,false,false,false,0
+wukong,true,叫破:失败 > refuse,refused,false,false,false,0
+wukong,true,photo > staff > admit,admitted,false,false,false,0
+wukong,true,photo > staff > refuse,refused,false,false,false,0
+wukong,true,photo > admit,admitted,false,false,false,0
+wukong,true,photo > refuse,refused,false,false,false,0
+wukong,true,staff > photo > admit,admitted,false,false,false,0
+wukong,true,staff > photo > refuse,refused,false,false,false,0
+wukong,true,staff > admit,admitted,false,false,false,0
+wukong,true,staff > refuse,refused,false,false,false,0
+wukong,true,admit,admitted,false,false,false,0
+wukong,true,refuse,refused,false,false,false,0

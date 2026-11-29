@@ -1,0 +1,35 @@
+{
+  "id": "ash",
+  "kind": "sprite",
+  "prompt": "采用已定稿的二头身正面立绘。艾什，较薇拉更浅的亚麻发色、烧焦长笛和铜哨。",
+  "source": "game/art/source/characters/hd-84x112-v1/ash-84x112.png",
+  "source_sha256": "bc1afba500fe3bd7650fb54cfea2518d265a0f601958bd79f578048fb3a4e414",
+  "input_size": [
+    84,
+    112
+  ],
+  "output": "game/assets/art/story/sprites/ash.png",
+  "output_sha256": "ff1264b4c1ec9990e7f696e9d9f5ba717fa1a0f696e3c4b07f17c241a39ef7ea",
+  "output_size": [
+    84,
+    112
+  ],
+  "pixel_grid": null,
+  "watermark": "none",
+  "watermark_box": null,
+  "threshold": 245,
+  "min_component": 12,
+  "erode": 0,
+  "outline": 0,
+  "white_specks": 0,
+  "shadow": true,
+  "palette": 0,
+  "bbox": [
+    19,
+    19,
+    64,
+    109
+  ],
+  "processed_at_utc": "2026-11-29T05:21:40.634031+00:00",
+  "keep_canvas": true
+}

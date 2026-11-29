@@ -5,6 +5,7 @@ extends SceneTree
 const DB := preload("res://scripts/story/story_db.gd")
 const Runtime := preload("res://scripts/story/story_runtime.gd")
 const State := preload("res://scripts/story/story_state.gd")
+const Alchemy := preload("res://scripts/systems/alchemy_rules.gd")
 
 const POTION_LABELS := {"positive": "药:正", "negative": "药:负", "zero": "药:零"}
 
@@ -82,17 +83,28 @@ func _walk(runtime, path: Array, allow_potion: bool, allow_callout: bool, world_
 	if path.size() > 60:
 		return
 	if allow_potion and runtime.can_feed_potion():
-		var coefficients: Dictionary = runtime.case_data.get("potion", {}).get("score", {})
-		for mode in ["positive", "negative", "zero"]:
+		if runtime.uses_treatment():
 			var clone = _clone(runtime)
-			if not clone.feed_potion(_effect_for(coefficients, mode), POTION_LABELS[mode]):
-				continue
-			_walk(clone, path + [POTION_LABELS[mode]], false, false, world_rampage, results, seen)
+			var treated_path := path.duplicate()
+			for medicine_id in runtime.case_data.treatment.reference_route:
+				var medicine: Dictionary = Alchemy.POTIONS[medicine_id]
+				if not clone.feed_potion(medicine.effect, medicine.name):
+					break
+				_settle(clone)
+				treated_path.append("药:" + str(medicine.name))
+			_walk(clone, treated_path, false, allow_callout, world_rampage, results, seen)
+		else:
+			var coefficients: Dictionary = runtime.case_data.get("potion", {}).get("score", {})
+			for mode in ["positive", "negative", "zero"]:
+				var clone = _clone(runtime)
+				if not clone.feed_potion(_effect_for(coefficients, mode), POTION_LABELS[mode]):
+					continue
+				_walk(clone, path + [POTION_LABELS[mode]], false, false, world_rampage, results, seen)
 	if allow_callout and runtime.can_callout():
 		var named = _clone(runtime)
 		named.start_callout()
 		named.resolve_callout(true)
-		_walk(named, path + ["叫破:成功"], false, false, world_rampage, results, seen)
+		_walk(named, path + ["叫破:成功"], runtime.uses_treatment() and allow_potion, false, world_rampage, results, seen)
 		var missed = _clone(runtime)
 		missed.start_callout()
 		missed.resolve_callout(false)
@@ -193,7 +205,7 @@ func _write_report(db) -> void:
 		if flags.has("confused"):
 			lines.append("- 迷茫为正：%d / %d" % [confused, results.size()])
 		if flags.has("rage"):
-			lines.append("- 大闹冥府：%d / %d" % [raged, results.size()])
+			lines.append("- 火气为正：%d / %d" % [raged, results.size()])
 		lines.append("")
 		lines.append("### 结局分布")
 		lines.append("")

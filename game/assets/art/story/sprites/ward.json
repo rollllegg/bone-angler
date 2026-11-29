@@ -1,0 +1,35 @@
+{
+  "id": "ward",
+  "kind": "sprite",
+  "prompt": "采用已定稿的二头身正面立绘。沃德，双臂自然垂落、腕部旧绷带和空哨绳。",
+  "source": "game/art/source/characters/hd-84x112-v1/ward-84x112.png",
+  "source_sha256": "dee3d64cb3732a5da9bed425f21f45f2338a575eeafcd0a3aeda2c60e163e425",
+  "input_size": [
+    84,
+    112
+  ],
+  "output": "game/assets/art/story/sprites/ward.png",
+  "output_sha256": "46873f2e933e9584fc4e95c79dd93277f0b83f8f8a7a9d9330ac7b1e1ab11df0",
+  "output_size": [
+    84,
+    112
+  ],
+  "pixel_grid": null,
+  "watermark": "none",
+  "watermark_box": null,
+  "threshold": 245,
+  "min_component": 12,
+  "erode": 0,
+  "outline": 0,
+  "white_specks": 0,
+  "shadow": true,
+  "palette": 0,
+  "bbox": [
+    16,
+    18,
+    67,
+    109
+  ],
+  "processed_at_utc": "2026-11-29T05:21:40.581934+00:00",
+  "keep_canvas": true
+}

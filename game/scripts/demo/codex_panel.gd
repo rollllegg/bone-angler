@@ -4,6 +4,7 @@ signal toggle_requested
 signal close_requested
 
 enum NavFocus { GRID, FILTER }
+enum Page { FISH, MEDICINES }
 
 const UI := preload("res://scripts/demo/demo_ui.gd")
 const Audio := preload("res://scripts/demo/demo_audio.gd")
@@ -17,7 +18,6 @@ const DRAWER_CLOSED_X := -620.0
 const BOOKMARK_WIDTH := 50.0
 const BOOKMARK_SHADE := Color("eadcc8")
 const UNKNOWN := "？？？"
-const SILHOUETTE := Color(0.08, 0.06, 0.12, 0.85)
 const GRID_COLUMNS := 3
 const FILTER_NAMES := ["全部", "已炼", "Ⅰ", "Ⅱ", "Ⅲ", "升智", "降智", "升情", "降情", "升意", "降意"]
 const FILTER_WIDTHS := [48, 48, 34, 34, 34, 43, 43, 43, 43, 43, 43]
@@ -52,8 +52,7 @@ var _empty_label: Label
 var _detail: Panel
 var _key_hint: Label
 var _recipe_page := false
-var _source_page := false
-var _page := 0
+var _page: int = Page.FISH
 var _filter := 0
 var _base_weights := Vector2i.ZERO
 var _max_weights := Vector2i(1, 1)
@@ -131,9 +130,10 @@ func _build_drawer() -> void:
 
 	_prev_page_button = UI.button(_drawer, "< Q", Rect2(20, 64, 52, 40), _switch_page.bind(false))
 	_prev_page_button.add_theme_font_size_override("font_size", 16)
-	_prev_page_button.accessibility_name = "选择鱼类图鉴"
-	for page in 3:
-		var tab := UI.tab_button(_drawer, ["鱼类", "原液", "成品药"][page], Rect2(78 + page * 150, 64, 142, 40), _set_codex_page.bind(page), page == 0)
+	_prev_page_button.accessibility_name = "选择上一页图鉴"
+	var tab_titles := ["鱼类", "成品药"]
+	for page in tab_titles.size():
+		var tab := UI.tab_button(_drawer, tab_titles[page], Rect2(78 + page * 224, 64, 218, 40), _set_codex_page.bind(page), page == Page.FISH)
 		tab.add_theme_font_size_override("font_size", 20)
 		_tabs.append(tab)
 	_next_page_button = UI.button(_drawer, "E >", Rect2(528, 64, 52, 40), _switch_page.bind(true))
@@ -387,7 +387,9 @@ func handle_key(code: Key) -> bool:
 				KEY_SHIFT:
 					if not _recipe_page:
 						return false
-					_set_view(true, posmod(_filter + 1, FILTER_NAMES.size()))
+					_filter = posmod(_filter + 1, FILTER_NAMES.size())
+					_audio.play(Audio.Cue.UI_CLICK)
+					_rebuild_list()
 					_set_nav_focus(NavFocus.FILTER if _entry_ids.is_empty() else NavFocus.GRID)
 					return true
 				_:
@@ -416,13 +418,12 @@ func _set_nav_focus(next_focus: int) -> void:
 
 
 func _switch_page(forward: bool) -> void:
-	_set_codex_page(posmod(_page + (1 if forward else -1), 3))
+	_set_codex_page(posmod(_page + (1 if forward else -1), _tabs.size()))
 
 
 func _set_filter_from_bar(index: int) -> void:
 	_filter = index
-	_set_codex_page(2)
-	_rebuild_list()
+	_set_codex_page(Page.MEDICINES)
 	_set_nav_focus(NavFocus.FILTER)
 
 
@@ -485,20 +486,6 @@ func _move_grid(code: Key) -> void:
 		_select_entry(next, true, true)
 
 
-func _set_page(recipe_page: bool) -> void:
-	_set_view(recipe_page, _filter)
-
-
-func _set_filter(index: int) -> void:
-	_set_view(true, index)
-
-
-func _set_view(recipe_page: bool, filter_index: int) -> void:
-	_filter = filter_index
-	_set_codex_page(2 if recipe_page else 0)
-	_rebuild_list()
-
-
 func _layout_list() -> void:
 	var tabs_y := 64.0 + (62.0 if _guest.visible else 0.0)
 	_prev_page_button.position.y = tabs_y
@@ -514,17 +501,14 @@ func _layout_list() -> void:
 	_refresh_focus_visuals()
 
 
-func _rebuild_list() -> void:
+func _rebuild_list(selected_id: String = "") -> void:
 	_layout_list()
 	for index in _tabs.size():
 		UI.set_tab_active(_tabs[index], index == _page)
 	var entries := _session.codex_recipes if _recipe_page else _session.codex_fish
-	var discovered := entries.size()
-	if _source_page:
-		discovered = 0
-		for source in Data.essence_indices():
-			discovered += int(_source_unlocked(source))
-	_progress.text = "%s %d / %d" % [["鱼类", "原液", "成品"][_page], discovered, 11 if _page > 0 else Data.FISH.size()]
+	var title := "成品" if _recipe_page else "鱼类"
+	var total := Data.POTIONS.size() if _recipe_page else Data.FISH.size()
+	_progress.text = "%s %d / %d" % [title, entries.size(), total]
 	UI.clear_cards(_grid)
 	_entry_ids.clear()
 	_entry_buttons.clear()
@@ -537,29 +521,18 @@ func _rebuild_list() -> void:
 			ordinal += 1
 			if _matches_filter(id):
 				_add_recipe_tile(id, ordinal, Data.POTIONS[id], entries.get(id, {}))
-	elif _source_page:
-		for source in Data.essence_indices():
-			var data: Dictionary = Data.source_data(source)
-			var unlocked := _source_unlocked(source)
-			var card := UI.button(_grid, "", Rect2(0, 0, 172, 94), _click_entry.bind(_entry_ids.size()))
-			card.custom_minimum_size = Vector2(172, 94)
-			UI.icon_rect(card, UI.ICON_ESSENCE, Rect2(12, 10, 34, 34))
-			UI.label(card, data.essence if unlocked else UNKNOWN, Rect2(52, 8, 114, 30), 17, UI.CREAM)
-			UI.label(card, "%d级 · 库存 %d" % [data.tier, _session.essences[source]] if unlocked else "尚未获得", Rect2(12, 54, 154, 28), 15, UI.MUTED)
-			_entry_ids.append("source:%d" % source)
-			_entry_buttons.append(card)
-			var badge := Label.new()
-			card.add_child(badge)
-			_entry_badges.append(badge)
-			_entry_tags.append(null)
 	else:
-		for species in Data.FISH.size():
+		# Show Stillfin with the first two easy fish while preserving saved species indices.
+		var fish_order := range(Data.FISH.size())
+		fish_order.remove_at(Data.STILLFIN)
+		fish_order.insert(2, Data.STILLFIN)
+		for species: int in fish_order:
 			var fish: Dictionary = Data.FISH[species]
 			_add_fish_tile(fish.id, species, fish, entries.get(fish.id, {}))
 	_empty_label.visible = _entry_ids.is_empty()
 	_selection = -1
 	if not _entry_ids.is_empty():
-		_select_entry(0, false, false)
+		_select_entry(maxi(0, _entry_ids.find(selected_id)), false, false)
 	else:
 		_render_detail(false)
 	_refresh_focus_visuals()
@@ -591,18 +564,19 @@ func _add_fish_tile(id: String, species: int, data: Dictionary, progress: Dictio
 	var title: String = data.name if unlocked else UNKNOWN
 	var tile_h := 84.0 if _guest.visible else 98.0
 	var tile_size := Vector2(172, tile_h)
-	var button := UI.button(_grid, "", Rect2(Vector2.ZERO, tile_size), _click_entry.bind(_entry_ids.size()))
+	var entry_index := _entry_ids.size()
+	var button := UI.button(_grid, "", Rect2(Vector2.ZERO, tile_size), _click_entry.bind(entry_index))
 	button.custom_minimum_size = tile_size
 	button.accessibility_name = title
 	UI.style_slot_button(button)
 
-	var code_lbl := UI.label(button, "#%02d" % (species + 1), Rect2(8, 3, 36, 18), 12, Color(UI.MUTED, 0.72), false)
+	var code_lbl := UI.label(button, "#%02d" % (entry_index + 1), Rect2(8, 3, 36, 18), 12, Color(UI.MUTED, 0.72), false)
 	code_lbl.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 
 	var icon_h := 44.0 if _guest.visible else 54.0
 	var icon := UI.icon_rect(button, Data.fish_texture(species), Rect2(14, 11, 144, icon_h))
 	if not unlocked:
-		icon.modulate = SILHOUETTE
+		icon.modulate = UI.SILHOUETTE
 
 	var name_y := 55.0 if _guest.visible else 66.0
 	var name_lbl := UI.label(button, title, Rect2(6, name_y, 160, 26), 17, UI.CREAM if unlocked else UI.MUTED)
@@ -639,7 +613,7 @@ func _add_recipe_tile(id: String, ordinal: int, data: Dictionary, progress: Dict
 	icon_box.mouse_filter = MOUSE_FILTER_IGNORE
 	var icon := UI.icon_rect(icon_box, UI.ICON_POTION, Rect2(5, 5, 32, 34))
 	if not unlocked:
-		icon.modulate = SILHOUETTE
+		icon.modulate = UI.SILHOUETTE
 
 	var name_lbl := UI.label(button, title, Rect2(56, 8, 108, 24), 17, UI.GOLD if (unlocked and not str(data.reaction).is_empty()) else (UI.CREAM if unlocked else UI.MUTED))
 	name_lbl.clip_text = true
@@ -703,31 +677,31 @@ func _render_detail(animate: bool) -> void:
 		var empty_box := UI.pixel_panel(_detail, Rect2(16, 16, 528, 220), Color("181423"), Color("4a3f57"), UI.INK)
 		var prompt := UI.label(empty_box, "当前筛选暂无已解锁记录", Rect2(12, 0, 504, 220), 20, UI.MUTED)
 		prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	elif _source_page:
-		_show_source(int(_entry_ids[_selection].get_slice(":", 1)))
 	elif _recipe_page:
 		_show_recipe(_entry_ids[_selection])
 	else:
-		_show_fish(_entry_ids[_selection])
+		_show_fish(_selection)
 	if animate:
 		_detail_animation = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		_detail_animation.tween_property(_detail, "modulate:a", 1.0, 0.14)
 
 
-func _show_fish(id: String) -> void:
+func _show_fish(entry_index: int) -> void:
+	var id := _entry_ids[entry_index]
 	var species := Data.fish_index(id)
+	var number := "#%02d" % (entry_index + 1)
 	var fish: Dictionary = Data.FISH[species]
 	var progress: Dictionary = _session.codex_fish.get(id, {})
 	var unlocked := not progress.is_empty()
 	if not unlocked:
-		_show_locked_fish(species)
+		_show_locked_fish(species, number)
 		return
 
 	# Specimen showcase frame (top-left)
 	var frame := UI.panel(_detail, Rect2(14, 14, 150, 96), "wood_inset")
 	var picture := UI.icon_rect(frame, Data.fish_texture(species), Rect2(12, 12, 126, 72))
 	picture.name = "SpecimenIcon"
-	UI.label(frame, "#%02d" % (species + 1), Rect2(8, 3, 40, 18), 12, Color(UI.MUTED, 0.78), false)
+	UI.label(frame, number, Rect2(8, 3, 40, 18), 12, Color(UI.MUTED, 0.78), false)
 
 	# Title + Habitat pill
 	UI.label(_detail, fish.name, Rect2(176, 11, 248, 34), 24, UI.GOLD)
@@ -762,19 +736,18 @@ func _show_fish(id: String) -> void:
 		_add_water_card(14, 118, "浅水", int(fish.water[0]), _base_weights.x, _max_weights.x, SHALLOW_COLOR)
 		_add_water_card(286, 118, "深水", int(fish.water[1]), _base_weights.y, _max_weights.y, DEEP_COLOR)
 
-	var source := Data.essence_source(species)
-	var data: Dictionary = Data.source_data(source)
-	var button := UI.button(_detail, "查看 %s · %d级材料 →" % [data.essence, data.tier], Rect2(14, 176, 532, 38), _open_source.bind(source))
-	button.add_theme_font_size_override("font_size", 18)
-	UI.label(_detail, "小／中／大：2／3／4份；巨刺3份。捕获即入库。", Rect2(16, 216, 530, 26), 15, UI.MUTED)
+	var data: Dictionary = Data.source_data(species)
+	UI.label(_detail, "产出 %s · %d级材料" % [data.essence, data.tier], Rect2(16, 176, 530, 38), 18, UI.CREAM)
+	var yield_text := "捕获后直接获得 3 份原液。" if species == Data.VARIANT else "小型 2 份／正常 3 份／大型 4 份，捕获后直接入库。"
+	UI.label(_detail, yield_text, Rect2(16, 216, 530, 26), 15, UI.MUTED)
 
 
-func _show_locked_fish(species: int) -> void:
+func _show_locked_fish(species: int, number: String) -> void:
 	var frame := UI.panel(_detail, Rect2(14, 14, 150, 128), "wood_inset")
 	var picture := UI.icon_rect(frame, Data.fish_texture(species), Rect2(12, 24, 126, 80))
 	picture.name = "SpecimenIcon"
-	picture.modulate = SILHOUETTE
-	UI.label(frame, "#%02d" % (species + 1), Rect2(8, 4, 40, 18), 12, Color(UI.MUTED, 0.72), false)
+	picture.modulate = UI.SILHOUETTE
+	UI.label(frame, number, Rect2(8, 4, 40, 18), 12, Color(UI.MUTED, 0.72), false)
 
 	UI.label(_detail, UNKNOWN, Rect2(178, 16, 220, 34), 26, UI.GOLD)
 	var lock_pill := UI.pixel_panel(_detail, Rect2(448, 19, 98, 28), Color("252034"), Color("5c526e"), UI.INK)
@@ -783,7 +756,7 @@ func _show_locked_fish(species: int) -> void:
 
 	_divider(_detail, Rect2(178, 56, 368, 2), Color("473d57"))
 	UI.label(_detail, "尚未在冥河捕获该鱼种", Rect2(178, 66, 368, 28), 18, UI.CREAM)
-	var tip := UI.label(_detail, "捕获后解锁水域、药材等级与原液入口。", Rect2(178, 96, 368, 42), 15, UI.MUTED)
+	var tip := UI.label(_detail, "捕获后解锁水域、鱼饵和材料信息。", Rect2(178, 96, 368, 42), 15, UI.MUTED)
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	var titles := ["水域与权重", "适配鱼饵", "药材等级"]
@@ -835,28 +808,21 @@ func _show_recipe(id: String) -> void:
 	var effects := UI.make_effect_row(potion.effect, 30, 22, false)
 	effects.position = Vector2(24, 92)
 	_detail.add_child(effects)
+	UI.label(_detail, "材料鱼种", Rect2(16, 124, 528, 26), 15, UI.MUTED)
 	var index := 0
-	for source in Data.essence_indices():
-		for outcome in Data.source_data(source).outcomes:
+	for species in Data.FISH.size():
+		for outcome in Data.source_data(species).outcomes:
 			if outcome[0] == id:
-				var button := UI.button(_detail, Data.FISH[source].essence + " →", Rect2(14 + (index % 3) * 181, 152 + (index / 3) * 42, 170, 34), _open_source.bind(source))
+				var fish: Dictionary = Data.FISH[species]
+				var button := UI.button(_detail, fish.name + " →", Rect2(14 + (index % 3) * 181, 154 + (index / 3) * 42, 170, 34), _set_codex_page.bind(Page.FISH, fish.id))
 				button.add_theme_font_size_override("font_size", 15)
 				index += 1
 
 
 func _show_locked_recipe(ordinal: int) -> void:
-	UI.icon_rect(_detail, UI.ICON_POTION, Rect2(24, 24, 62, 62)).modulate = SILHOUETTE
+	UI.icon_rect(_detail, UI.ICON_POTION, Rect2(24, 24, 62, 62)).modulate = UI.SILHOUETTE
 	UI.label(_detail, "未发现成品 #%02d" % ordinal, Rect2(110, 24, 422, 42), 24, UI.GOLD)
-	UI.label(_detail, "在炼药台消耗三份同种原液炼制。\n首次炼出后解锁固定药效与原液入口。", Rect2(24, 112, 510, 90), 19, UI.MUTED)
-
-
-func _add_ingredient_chip(rect: Rect2, species: int) -> void:
-	var chip := UI.pixel_panel(_detail, rect, Color("231c31"), Color("6c584e"), UI.INK)
-	UI.icon_rect(chip, Data.fish_texture(species), Rect2(8, 10, 54, 34))
-	var ess_lbl := UI.label(chip, Data.FISH[species].essence, Rect2(68, 6, rect.size.x - 76.0, 24), 16, UI.CREAM)
-	ess_lbl.clip_text = true
-	var fish_lbl := UI.label(chip, Data.FISH[species].name, Rect2(68, 29, rect.size.x - 76.0, 18), 13, UI.MUTED, false)
-	fish_lbl.clip_text = true
+	UI.label(_detail, "在炼药台消耗三份同种原液炼制。\n首次炼出后解锁固定药效和材料鱼种。", Rect2(24, 112, 510, 90), 19, UI.MUTED)
 
 
 func _divider(parent: Control, rect: Rect2, color: Color) -> void:
@@ -940,42 +906,9 @@ func _animate_list() -> void:
 	_list_animation.tween_method(func(y: float) -> void: _scroll.position.y = roundf(y), 16.0, 8.0, 0.14)
 
 
-func _set_codex_page(page: int) -> void:
-	_page = clampi(page, 0, 2)
-	_recipe_page = _page == 2
-	_source_page = _page == 1
+func _set_codex_page(page: int, selected_id: String = "") -> void:
+	_page = clampi(page, Page.FISH, Page.MEDICINES)
+	_recipe_page = _page == Page.MEDICINES
 	_audio.play(Audio.Cue.UI_CLICK)
-	_rebuild_list()
+	_rebuild_list(selected_id)
 	_set_nav_focus(NavFocus.GRID)
-
-
-func _source_unlocked(source: int) -> bool:
-	return _session.essences[source] > 0 or _session.codex_fish.has(Data.FISH[source].id) or (source == 7 and _session.codex_fish.has(Data.FISH[Data.STILLFIN].id)) or _session.codex_sources.has(Data.FISH[source].id)
-
-
-func _open_source(source: int) -> void:
-	_set_codex_page(1)
-	var index := _entry_ids.find("source:%d" % source)
-	_select_entry(index, false, false)
-
-
-func _show_source(source: int) -> void:
-	var data: Dictionary = Data.source_data(source)
-	if not _source_unlocked(source):
-		UI.label(_detail, "尚未获得该原液", Rect2(24, 30, 510, 40), 24, UI.GOLD)
-		UI.label(_detail, "捕获对应鱼种后，原液自动入库。", Rect2(24, 110, 510, 44), 19, UI.MUTED)
-		return
-	UI.icon_rect(_detail, UI.ICON_ESSENCE, Rect2(18, 16, 42, 42))
-	UI.label(_detail, "%s · %d级" % [data.essence, data.tier], Rect2(76, 12, 470, 36), 24, UI.GOLD)
-	var names := PackedStringArray()
-	for species in Data.FISH.size():
-		if Data.essence_source(species) == source:
-			names.append(Data.FISH[species].name)
-	UI.label(_detail, "来源：" + "、".join(names), Rect2(18, 62, 526, 28), 16, UI.CREAM)
-	UI.label(_detail, "每炉3份 → 1剂；尾料与成品跨日保留。", Rect2(18, 94, 526, 28), 16, UI.MUTED)
-	var row := 0
-	for outcome in data.outcomes:
-		var known: bool = _session.codex_sources.get(Data.FISH[source].id, {}).get(outcome[0], false)
-		var title: String = Data.POTIONS[outcome[0]].name if known else UNKNOWN
-		UI.label(_detail, "%s　%s" % [title, "%d%%" % outcome[1] if known else "概率待发现"], Rect2(24, 136 + row * 46, 510, 40), 21, UI.MINT if known else UI.MUTED)
-		row += 1

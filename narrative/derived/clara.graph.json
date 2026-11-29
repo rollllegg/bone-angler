@@ -1,0 +1,236 @@
+{
+  "id": "clara",
+  "title": "克拉拉",
+  "queue_name": "惨害的少女",
+  "entry": "arrival",
+  "initial_choices": "inspect",
+  "fee": 60,
+  "portrait": {
+    "default": "clara"
+  },
+  "speakers": {
+    "来客": {
+      "name": "惨害的少女",
+      "name_if": [
+        {
+          "if": "named",
+          "name": "克拉拉"
+        }
+      ]
+    },
+    "旧称": {
+      "name": "惨害的少女"
+    }
+  },
+  "treatment": {
+    "initial": [2, 9, 3],
+    "minimum": [7, 7, 7],
+    "maximum": [9, 8, 9],
+    "reference_route": [
+      "medicine_01",
+      "medicine_05",
+      "medicine_07",
+      "medicine_09"
+    ]
+  },
+  "potion": {
+    "node": "potion.react"
+  },
+  "callout": {
+    "answer": "CLARA",
+    "button": "clara.callout.button.1",
+    "success": "identify",
+    "failure": "callout.fail",
+    "time_limit": 20
+  },
+  "state": {
+    "flags": {
+      "named": {
+        "type": "bool",
+        "default": false
+      },
+      "callout.done": {
+        "type": "bool",
+        "default": false
+      },
+      "dose.fed": {
+        "type": "bool",
+        "default": false
+      },
+      "clue.braid": {
+        "type": "bool",
+        "default": false
+      },
+      "clue.throat": {
+        "type": "bool",
+        "default": false
+      }
+    }
+  },
+  "nodes": [
+    {
+      "id": "arrival",
+      "steps": [
+        {
+          "text": "clara.arrival.1",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "inspect",
+      "choices": [
+        {
+          "id": "braid",
+          "text": "clara.choice.braid",
+          "locked_if": "clue.braid",
+          "locked_text": "clara.choice.braid.locked",
+          "set": [
+            "clue.braid = true"
+          ],
+          "next": "inspect.braid",
+          "hotspot": {
+            "rects": [
+              [30, 32, 7, 8]
+            ]
+          }
+        },
+        {
+          "id": "throat",
+          "text": "clara.choice.throat",
+          "locked_if": "clue.throat",
+          "locked_text": "clara.choice.throat.locked",
+          "set": [
+            "clue.throat = true"
+          ],
+          "next": "inspect.throat",
+          "hotspot": {
+            "rects": [
+              [19, 37, 10, 6]
+            ]
+          }
+        },
+        {
+          "id": "admit",
+          "kind": "accept",
+          "text": "clara.choice.admit",
+          "next": "admit"
+        }
+      ]
+    },
+    {
+      "id": "inspect.braid",
+      "steps": [
+        {
+          "text": "clara.inspect.braid.1",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "inspect.throat",
+      "steps": [
+        {
+          "text": "clara.inspect.throat.1",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "potion.react",
+      "steps": [
+        {
+          "text": "clara.potion.react.1",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "callout.fail",
+      "steps": [
+        {
+          "text": "clara.callout.fail.1",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "identify",
+      "set": [
+        "named = true",
+        "clue.braid = false",
+        "clue.throat = false"
+      ],
+      "steps": [
+        {
+          "text": "clara.identify.1",
+          "speaker": "旧称"
+        },
+        {
+          "text": "clara.identify.2",
+          "speaker": "来客"
+        },
+        {
+          "text": "clara.identify.3",
+          "speaker": "来客"
+        },
+        {
+          "text": "clara.identify.4",
+          "speaker": "来客"
+        },
+        {
+          "text": "clara.identify.5",
+          "speaker": "来客"
+        },
+        {
+          "text": "clara.identify.6",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "admit",
+      "branch": [
+        {
+          "if": "named",
+          "next": "end.named"
+        },
+        {
+          "next": "end.normal"
+        }
+      ]
+    },
+    {
+      "id": "end.normal",
+      "outcome": "admitted.normal"
+    },
+    {
+      "id": "end.named",
+      "outcome": "admitted.named"
+    }
+  ],
+  "outcomes": {
+    "admitted.normal": {
+      "result": "release",
+      "ledger": {
+        "who": "惨害的少女",
+        "result": "已放行",
+        "note": "clara.ledger.normal.1"
+      }
+    },
+    "admitted.named": {
+      "result": "release",
+      "ledger": {
+        "who": "克拉拉",
+        "result": "已放行",
+        "note": "clara.ledger.named.1"
+      }
+    }
+  }
+}

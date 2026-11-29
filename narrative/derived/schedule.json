@@ -2,8 +2,28 @@
   "slots": [
     {
       "day": 1,
+      "slot": 3,
+      "case": "clara"
+    },
+    {
+      "day": 1,
+      "slot": 4,
+      "case": "vera"
+    },
+    {
+      "day": 1,
       "slot": 5,
       "case": "wukong"
+    },
+    {
+      "day": 2,
+      "slot": 3,
+      "case": "luca"
+    },
+    {
+      "day": 2,
+      "slot": 4,
+      "case": "ward"
     },
     {
       "day": 2,
@@ -11,7 +31,17 @@
       "case": "orpheus"
     },
     {
-      "day": 5,
+      "day": 3,
+      "slot": 3,
+      "case": "victor"
+    },
+    {
+      "day": 3,
+      "slot": 4,
+      "case": "ash"
+    },
+    {
+      "day": 3,
       "slot": 5,
       "case": "anubis"
     }

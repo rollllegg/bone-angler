@@ -225,22 +225,20 @@
     {
       "branch": [
         {
-          "if": "dose.score > 0",
-          "next": "inspect",
-          "set": [
-            "rage = true"
-          ]
-        },
-        {
-          "if": "dose.score <= 0",
+          "if": "dose.score < 0",
           "next": "end.calm",
           "set": [
             "rage = false"
           ]
+        },
+        {
+          "next": "inspect",
+          "set": [
+            "rage = dose.score > 0"
+          ]
         }
       ],
       "id": "potion.react",
-      "next": "inspect",
       "steps": [
         {
           "cues": [
@@ -291,10 +289,7 @@
   "outcomes": {
     "admitted": {
       "aftermath": [
-        "wukong.end.admitted.1",
-        "wukong.end.admitted.2",
-        "wukong.end.admitted.3",
-        "wukong.end.admitted.4"
+        "wukong.end.admitted.1"
       ],
       "effects": [
         "world.hades_rampage = true",
@@ -316,9 +311,7 @@
     },
     "calm": {
       "aftermath": [
-        "wukong.end.calm.1",
-        "wukong.end.calm.2",
-        "wukong.end.calm.3"
+        "wukong.end.calm.1"
       ],
       "effects": [
         "world.hades_rampage = false",
@@ -340,9 +333,7 @@
     },
     "refused": {
       "aftermath": [
-        "wukong.end.refused.1",
-        "wukong.end.refused.2",
-        "wukong.end.refused.3"
+        "wukong.end.refused.1"
       ],
       "effects": [
         "world.hades_rampage = true",
@@ -420,7 +411,7 @@
         "type": "string"
       },
       "dose.score": {
-        "default": 1.0,
+        "default": 0.0,
         "type": "int"
       },
       "named": {
@@ -428,7 +419,7 @@
         "type": "bool"
       },
       "rage": {
-        "default": true,
+        "default": false,
         "type": "bool"
       }
     }

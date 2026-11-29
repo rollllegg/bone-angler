@@ -8,6 +8,7 @@ const Data := preload("res://scripts/systems/playtest_data.gd")
 const Session := preload("res://scripts/systems/playtest_session.gd")
 const UI := preload("res://scripts/demo/demo_ui.gd")
 const Audio := preload("res://scripts/demo/demo_audio.gd")
+const UNKNOWN_ESSENCE := "？？？"
 
 var session: Session
 var active_tab: int = 0
@@ -31,7 +32,6 @@ var selected_source := 1
 var _outcomes: Control
 var _source_title: Label
 var _source_note: Label
-var _source_indices: Array[int] = []
 
 # Brewing view nodes
 var _essence_grid: GridContainer
@@ -235,20 +235,31 @@ func refresh() -> void:
 		selected_medicine = rows[0][1] if not rows.is_empty() else null
 	UI.clear_cards(_essence_grid)
 	essence_cards.clear()
-	_source_indices = Data.essence_indices()
-	for source in _source_indices:
+	for source in Data.essence_indices():
 		var data: Dictionary = Data.source_data(source)
+		var stock: int = session.essences[source]
+		var specimen := _caught_specimen(source)
 		var card := UI.button(_essence_grid, "", Rect2(0, 0, 280, 166), _select_source.bind(source))
 		card.custom_minimum_size = Vector2(280, 166)
 		card.set_meta("item", source)
 		UI.style_slot_button(card, source == selected_source, false)
-		var specimen: int = Data.STILLFIN if source == 7 else source
-		UI.icon_rect(card, Data.fish_texture(specimen), Rect2(60, 8, 160, 76))
-		UI.label(card, "%s ×%d" % [data.essence, session.essences[source]], Rect2(14, 86, 254, 32), 20, UI.CREAM)
-		UI.label(card, "%d级材料 · 可炼 %d 剂" % [data.tier, session.essences[source] / 3], Rect2(14, 124, 254, 24), 17, UI.GOLD)
+		var icon := UI.icon_rect(card, Data.fish_texture(specimen if specimen >= 0 else source), Rect2(60, 8, 160, 76))
+		if specimen < 0:
+			icon.modulate = UI.SILHOUETTE
+		var essence_name: String = data.essence if specimen >= 0 else UNKNOWN_ESSENCE
+		UI.label(card, "%s ×%d" % [essence_name, stock], Rect2(14, 86, 254, 32), 20, UI.CREAM)
+		var status := "%d级材料 · 可炼 %d 剂" % [data.tier, stock / 3] if specimen >= 0 else "尚未捕获 · 可炼 %d 剂" % (stock / 3)
+		UI.label(card, status, Rect2(14, 124, 254, 24), 17, UI.GOLD if specimen >= 0 else UI.MUTED)
 		essence_cards.append(card)
 	_rebuild_medicine_grid(rows)
 	_update_previews()
+
+
+func _caught_specimen(source: int) -> int:
+	for species in Data.FISH.size():
+		if Data.essence_source(species) == source and session.codex_fish.has(Data.FISH[species].id):
+			return species
+	return -1
 
 
 func _rebuild_medicine_grid(med_rows: Array) -> void:
@@ -321,25 +332,7 @@ func _populate_big_stat_cards(container: Control, effect: Variant, highlight_sta
 func _update_previews() -> void:
 	if _source_title == null:
 		return
-	var source: Dictionary = Data.source_data(selected_source)
-	_source_title.text = "%s · %d级材料" % [source.essence, source.tier]
-	_source_note.text = "消耗同种原液 3 份，每炉必得一剂成品。\n库存 %d 份，可炼 %d 剂，尾料 %d 份。" % [session.essences[selected_source], session.essences[selected_source] / 3, session.essences[selected_source] % 3]
-	for child in _outcomes.get_children():
-		_outcomes.remove_child(child)
-		child.queue_free()
-	var row := 0
-	for outcome in source.outcomes:
-		var potion: Dictionary = Data.POTIONS[outcome[0]]
-		var known: bool = session.codex_sources.get(Data.FISH[selected_source].id, {}).get(potion.id, false)
-		var card := UI.panel(_outcomes, Rect2(0, row * 170, 570, 154), "hud_wood")
-		UI.icon_rect(card, UI.ICON_POTION, Rect2(16, 18, 42, 42))
-		UI.label(card, "%s · %d级" % [potion.name, potion.tier], Rect2(72, 12, 300, 40), 24, UI.GOLD)
-		UI.label(card, "%d%%" % outcome[1] if known else "概率待发现", Rect2(380, 16, 174, 32), 18, UI.MINT)
-		var effects := UI.make_effect_row(potion.effect, 28, 21, false)
-		effects.position = Vector2(24, 86)
-		card.add_child(effects)
-		row += 1
-	mix_button.disabled = session.paused or not session.can_brew(selected_source)
+	_update_brew_preview()
 	for i in 3:
 		UI.style_slot_button(_str_attr_btns[i], i == selected_attribute, false)
 	UI.style_slot_button(_str_adj_btns[0], selected_adjustment == 1, false)
@@ -352,6 +345,32 @@ func _update_previews() -> void:
 		after[selected_attribute] += selected_adjustment
 	_populate_big_stat_cards(_str_after_box, after, selected_attribute, true)
 	strengthen_button.disabled = session.paused or medicine.is_empty() or session.concentrate <= 0
+
+
+func _update_brew_preview() -> void:
+	var source: Dictionary = Data.source_data(selected_source)
+	var discovered := _caught_specimen(selected_source) >= 0
+	_source_title.text = "%s · %d级材料" % [source.essence, source.tier] if discovered else UNKNOWN_ESSENCE
+	_source_note.text = "消耗同种原液 3 份，每炉必得一剂成品。\n库存 %d 份，可炼 %d 剂，尾料 %d 份。" % [session.essences[selected_source], session.essences[selected_source] / 3, session.essences[selected_source] % 3]
+	mix_button.disabled = session.paused or not session.can_brew(selected_source)
+	for child in _outcomes.get_children():
+		_outcomes.remove_child(child)
+		child.queue_free()
+	if not discovered:
+		UI.label(_outcomes, "捕获对应鱼种后解锁药效预览。", Rect2(0, 0, 570, 36), 19, UI.MUTED)
+		return
+	var row := 0
+	for outcome in source.outcomes:
+		var potion: Dictionary = Data.POTIONS[outcome[0]]
+		var known: bool = session.codex_sources.get(Data.FISH[selected_source].id, {}).get(potion.id, false)
+		var card := UI.panel(_outcomes, Rect2(0, row * 170, 570, 154), "hud_wood")
+		UI.icon_rect(card, UI.ICON_POTION, Rect2(16, 18, 42, 42))
+		UI.label(card, "%s · %d级" % [potion.name, potion.tier], Rect2(72, 12, 300, 40), 24, UI.GOLD)
+		UI.label(card, "%d%%" % outcome[1] if known else "概率待发现", Rect2(380, 16, 174, 32), 18, UI.MINT)
+		var effects := UI.make_effect_row(potion.effect, 28, 21, false)
+		effects.position = Vector2(24, 86)
+		card.add_child(effects)
+		row += 1
 
 
 func _strengthen() -> void:

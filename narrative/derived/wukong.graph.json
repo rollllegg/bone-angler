@@ -62,7 +62,7 @@
       },
       "rage": {
         "type": "bool",
-        "default": true
+        "default": false
       },
       "dose.fed": {
         "type": "bool",
@@ -70,7 +70,7 @@
       },
       "dose.score": {
         "type": "int",
-        "default": 1
+        "default": 0
       },
       "dose.label": {
         "type": "string",
@@ -214,21 +214,19 @@
       ],
       "branch": [
         {
-          "if": "dose.score > 0",
-          "set": [
-            "rage = true"
-          ],
-          "next": "inspect"
-        },
-        {
-          "if": "dose.score <= 0",
+          "if": "dose.score < 0",
           "set": [
             "rage = false"
           ],
           "next": "end.calm"
+        },
+        {
+          "set": [
+            "rage = dose.score > 0"
+          ],
+          "next": "inspect"
         }
-      ],
-      "next": "inspect"
+      ]
     },
     {
       "id": "end.admitted",
@@ -269,10 +267,7 @@
         "world.wukong_admitted = true"
       ],
       "aftermath": [
-        "wukong.end.admitted.1",
-        "wukong.end.admitted.2",
-        "wukong.end.admitted.3",
-        "wukong.end.admitted.4"
+        "wukong.end.admitted.1"
       ]
     },
     "refused": {
@@ -294,9 +289,7 @@
         "world.wukong_admitted = false"
       ],
       "aftermath": [
-        "wukong.end.refused.1",
-        "wukong.end.refused.2",
-        "wukong.end.refused.3"
+        "wukong.end.refused.1"
       ]
     },
     "calm": {
@@ -318,9 +311,7 @@
         "world.wukong_admitted = false"
       ],
       "aftermath": [
-        "wukong.end.calm.1",
-        "wukong.end.calm.2",
-        "wukong.end.calm.3"
+        "wukong.end.calm.1"
       ]
     }
   },

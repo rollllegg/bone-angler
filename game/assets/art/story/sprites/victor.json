@@ -1,0 +1,35 @@
+{
+  "id": "victor",
+  "kind": "sprite",
+  "prompt": "采用已定稿的二头身正面立绘。维克多，灰白横条囚服、勒痕和裤袋发带。",
+  "source": "game/art/source/characters/hd-84x112-v1/victor-84x112.png",
+  "source_sha256": "9a40c0703664b4e52d9a6623567c1ea7d1fe539a7eb5b3ef970bca43180335c1",
+  "input_size": [
+    84,
+    112
+  ],
+  "output": "game/assets/art/story/sprites/victor.png",
+  "output_sha256": "bd2701cb257f75ac8742c3c08d431967f99782a6048d50142f31c937213c4e1a",
+  "output_size": [
+    84,
+    112
+  ],
+  "pixel_grid": null,
+  "watermark": "none",
+  "watermark_box": null,
+  "threshold": 245,
+  "min_component": 12,
+  "erode": 0,
+  "outline": 0,
+  "white_specks": 0,
+  "shadow": true,
+  "palette": 0,
+  "bbox": [
+    13,
+    19,
+    71,
+    109
+  ],
+  "processed_at_utc": "2026-11-29T05:21:40.487712+00:00",
+  "keep_canvas": true
+}

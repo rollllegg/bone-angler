@@ -8,8 +8,12 @@ const StoryDB := preload("res://scripts/story/story_db.gd")
 const StoryState := preload("res://scripts/story/story_state.gd")
 const StoryRuntime := preload("res://scripts/story/story_runtime.gd")
 const Planner := preload("res://scripts/systems/soul_planner.gd")
-const DAY_COUNT := 5
+const DAY_COUNT := 3
 const GUESTS_PER_DAY := 6
+const ORPHEUS_ECHO_DAY := 3
+const ORPHEUS_ECHO_SLOT := 2
+const LEGACY_ECHO_SLOT := 3
+const MIGRATED_ANUBIS_SEAT := Vector2i(-1, -2)
 const OLD_SHIFT_TOTAL := 12
 const STAT_MAX := 10
 const STAT_CEILING := Vector3i.ONE * STAT_MAX
@@ -120,7 +124,7 @@ func is_complete() -> bool:
 
 func total_guests() -> int:
 	var remaining := souls.size() + _day_guests.size() - _day_arrived + (DAY_COUNT - day) * GUESTS_PER_DAY
-	return mini(DAY_COUNT * GUESTS_PER_DAY, released_count + rejected_count + remaining)
+	return released_count + rejected_count + remaining
 
 
 func advance(delta: float) -> void:
@@ -138,29 +142,31 @@ func advance(delta: float) -> void:
 func _arrive_next_guest() -> void:
 	var slot := _day_arrived
 	var guest := _day_guests[slot]
-	var echo := day == 3 and slot == GUESTS_PER_DAY - 1 and story_state != null and str(story_state.world.get("world.orpheus_echo", "")) != ""
-	if echo:
-		guest = Vector2i(Data.DROWNED_LYRE_PLAYER, -1)
 	var entry: Array = Data.SOULS[guest.x] if guest.x >= 0 else ["剧情来客", Vector3i(8, 8, 8)]
 	var plan: Dictionary = _guest_plans.get(slot, {})
-	if echo:
-		plan = Planner.generate(guest.x, requirements, _rng)
-		if plan.is_empty():
-			plan = Planner.generate(guest.x, requirements, _rng, true)
+	if guest.x == Data.DROWNED_LYRE_PLAYER and int(plan.get("case_id", -1)) != Data.DROWNED_LYRE_PLAYER:
+		plan = _plan_orpheus_echo()
 	var stats: Vector3i = plan.get("stats", entry[1])
 	var soul := {
 		"id": _arrived + 1, "case_id": guest.x, "name": entry[0], "stats": stats,
 		"initial": stats, "before": stats, "served": false, "doses_used": 0,
 		"fee": int(plan.get("fee", service_fee(stats))),
 	}
-	var story_case: String = story_db.get_scheduled_case(day, slot) if story_db != null else ""
+	var story_case := _scheduled_story_case(slot)
 	if story_case != "":
 		soul["case_id"] = 1000 + day
 		soul["story_case"] = story_case
 		soul["story_outcome"] = ""
 		soul["story_state"] = {}
 		soul["name"] = story_db.get_queue_name(story_case)
-		soul["stats"] = Vector3i(8, 8, 8)
+		var treatment: Dictionary = story_db.get_case(story_case).get("treatment", {})
+		if treatment.is_empty():
+			soul["stats"] = Vector3i(8, 8, 8)
+		else:
+			var initial: Array = treatment.initial
+			soul["stats"] = Vector3i(int(initial[0]), int(initial[1]), int(initial[2]))
+			soul["initial"] = soul["stats"]
+			soul["case_id"] = int(treatment.get("soul_template", 1000 + day * GUESTS_PER_DAY + slot))
 		soul["before"] = soul["stats"]
 		soul["fee"] = story_db.get_fee(story_case)
 	if guest.x == Data.DROWNED_LYRE_PLAYER:
@@ -169,6 +175,29 @@ func _arrive_next_guest() -> void:
 	_arrived += 1
 	souls.append(soul)
 	spawn_remaining += _rng.randf_range(Data.ARRIVAL_MIN, Data.ARRIVAL_MAX)
+
+
+func _has_pending_orpheus_echo() -> bool:
+	return story_state != null and str(story_state.world.get("world.orpheus_echo", "")) != ""
+
+
+func _scheduled_story_case(slot: int) -> String:
+	if story_db == null:
+		return ""
+	if slot < _day_guests.size():
+		var guest := _day_guests[slot]
+		if guest == MIGRATED_ANUBIS_SEAT:
+			return story_db.get_scheduled_case(DAY_COUNT, GUESTS_PER_DAY - 1)
+		if guest.x == Data.DROWNED_LYRE_PLAYER:
+			return ""
+	if day == ORPHEUS_ECHO_DAY and slot > LEGACY_ECHO_SLOT and _day_guests.size() > LEGACY_ECHO_SLOT and _day_guests[LEGACY_ECHO_SLOT].x == Data.DROWNED_LYRE_PLAYER:
+		slot -= 1
+	return story_db.get_scheduled_case(day, slot)
+
+
+func _plan_orpheus_echo() -> Dictionary:
+	var plan := Planner.generate(Data.DROWNED_LYRE_PLAYER, requirements, _rng)
+	return Planner.generate(Data.DROWNED_LYRE_PLAYER, requirements, _rng, true) if plan.is_empty() else plan
 
 
 func ensure_tutorial_guest() -> void:
@@ -239,7 +268,11 @@ func _fill_day_roster() -> void:
 		reserved_third += int(potion.kind == "medicine_11")
 	while _day_guests.size() < GUESTS_PER_DAY:
 		var slot := _day_guests.size()
-		if story_db != null and story_db.get_scheduled_case(day, slot) != "":
+		if day == ORPHEUS_ECHO_DAY and slot == ORPHEUS_ECHO_SLOT and _has_pending_orpheus_echo():
+			_day_guests.append(Vector2i(Data.DROWNED_LYRE_PLAYER, -1))
+			_guest_plans[slot] = _plan_orpheus_echo()
+			continue
+		if _scheduled_story_case(slot) != "":
 			_day_guests.append(Vector2i(-1, -1))
 			continue
 		var best: Dictionary = {}
@@ -332,7 +365,7 @@ func restore_day(saved: Dictionary) -> void:
 			_open_day(day)
 			return
 		# Unscheduled legacy queues keep their original admission terms.
-		day = DAY_COUNT if souls.is_empty() else ceili(float(released_count + souls.size()) / GUESTS_PER_DAY)
+		day = DAY_COUNT if souls.is_empty() else mini(DAY_COUNT, ceili(float(released_count + souls.size()) / GUESTS_PER_DAY))
 		requirements = LEGACY_REQUIREMENTS.duplicate()
 		_day_guests.clear()
 		for soul in souls:
@@ -348,7 +381,8 @@ func restore_day(saved: Dictionary) -> void:
 		if plan.has("stats"):
 			plan.stats = Vector3i(int(plan.stats[0]), int(plan.stats[1]), int(plan.stats[2]))
 		_guest_plans[int(key)] = plan
-	day = int(saved.number)
+	var saved_day := int(saved.number)
+	day = mini(saved_day, DAY_COUNT)
 	if saved.has("bounds"):
 		var low: Array = saved.bounds[0]
 		var high: Array = saved.bounds[1]
@@ -364,8 +398,43 @@ func restore_day(saved: Dictionary) -> void:
 		else:
 			_day_guests.append(Vector2i(int(guest[0]), int(guest[1])))
 	_day_arrived = int(saved.arrivals)
-	if int(saved.get("daily_quota", 0)) < GUESTS_PER_DAY and not is_complete():
+	if saved_day > DAY_COUNT:
+		# Keep the queue already shown on a removed day and move the hearing up.
+		_day_guests.resize(_day_arrived)
+		_restore_pending_orpheus_echo()
+		if _needs_anubis():
+			_day_guests.append(MIGRATED_ANUBIS_SEAT)
+		return
+	if MIGRATED_ANUBIS_SEAT in _day_guests:
+		return
+	var needs_guests := int(saved.get("daily_quota", 0)) < GUESTS_PER_DAY or _day_guests.size() < GUESTS_PER_DAY
+	if needs_guests and not is_complete():
 		_fill_day_roster()
+	_restore_pending_orpheus_echo()
+	if day == DAY_COUNT and _needs_anubis() and (not has_more_arrivals() or _scheduled_story_case(_day_guests.size() - 1) != "anubis"):
+		_day_guests.append(MIGRATED_ANUBIS_SEAT)
+
+
+func _needs_anubis() -> bool:
+	return not bool(story_state.history.get("case.anubis.closed", false)) and not souls.any(func(soul: Dictionary) -> bool: return soul.get("story_case", "") == "anubis")
+
+
+func _restore_pending_orpheus_echo() -> void:
+	if day != ORPHEUS_ECHO_DAY or not _has_pending_orpheus_echo():
+		return
+	for guest in _day_guests:
+		if guest.x == Data.DROWNED_LYRE_PLAYER:
+			return
+	if souls.any(func(soul: Dictionary) -> bool: return str(soul.get("story_echo", "")) == "orpheus"):
+		return
+	var slot := ORPHEUS_ECHO_SLOT if _day_arrived <= ORPHEUS_ECHO_SLOT else maxi(_day_arrived, GUESTS_PER_DAY - 1)
+	# Preserve guests the player has already seen and reserve a later return if needed.
+	if slot >= _day_guests.size():
+		slot = _day_guests.size()
+		_day_guests.append(Vector2i(Data.DROWNED_LYRE_PLAYER, -1))
+	else:
+		_day_guests[slot] = Vector2i(Data.DROWNED_LYRE_PLAYER, -1)
+	_guest_plans[slot] = _plan_orpheus_echo()
 
 
 func get_soul(id: int) -> Dictionary:
@@ -556,8 +625,14 @@ func dose(essence: bool, id: int) -> Dictionary:
 func preview(id: int, essence: bool, item: int) -> Dictionary:
 	var soul := get_soul(id)
 	var medicine := dose(essence, item)
-	if soul.is_empty() or soul.has("story_case") or medicine.is_empty():
+	if soul.is_empty() or medicine.is_empty():
 		return {}
+	if soul.has("story_case"):
+		var runtime = get_story_runtime(id)
+		if runtime == null or not runtime.uses_treatment() or not runtime.can_feed_potion():
+			return {}
+		var treated: Vector3i = runtime.preview_treatment(medicine.effect)
+		return {"after": treated, "eligible": runtime.meets_treatment_requirements(treated), "reward": soul.fee}
 	var before: Vector3i = soul.stats
 	var effect: Vector3i = medicine.effect
 	var after := (before + effect).clamp(Vector3i.ZERO, STAT_CEILING)
@@ -573,6 +648,8 @@ func preview(id: int, essence: bool, item: int) -> Dictionary:
 func serve(id: int, essence: bool, item: int) -> bool:
 	if not active or paused:
 		return false
+	if has_story_case(id):
+		return feed_story_potion(id, essence, item)
 	var change := preview(id, essence, item)
 	if change.is_empty():
 		return false
@@ -651,11 +728,10 @@ func feed_story_potion(id: int, essence: bool, item: int) -> bool:
 	var medicine := dose(essence, item)
 	if medicine.is_empty():
 		return false
-	if essence:
-		essences[item] -= 1
-	else:
-		potions.erase(get_potion(item))
+	var index := potions.find(medicine)
+	potions.remove_at(index)
 	if not runtime.feed_potion(medicine.effect, str(medicine.name)):
+		potions.insert(index, medicine)
 		return false
 	soul_served.emit(id)
 	state_changed.emit()
@@ -699,16 +775,18 @@ func finish_story(id: int) -> bool:
 		story_state.run["run.released"] = released_count
 		story_state.run["run.rejected"] = rejected_count
 	var aftermath: Array = runtime.get_aftermath_lines()
+	var report_note := str(ledger_entry.get("note", ""))
 	if str(soul.story_case) == "orpheus" and bool(story_state.world.get("world.orpheus_lost", false)):
 		# The loss is not told at Orpheus' window; the drowned lyre player
-		# returns on the next day and carries the deferred epilogue.
+		# returns later and carries the deferred epilogue.
 		story_state.world["world.orpheus_echo"] = runtime.get_outcome_id()
 		aftermath = []
+		report_note = ""
 	var report_entry := {
 		"case": str(soul.story_case),
 		"who": str(ledger.get("who", soul.name)),
 		"result": str(ledger.get("result", "")),
-		"note": str(ledger_entry.get("note", "")),
+		"note": report_note,
 		"aftermath": aftermath,
 	}
 	if bool(outcome.get("report", true)):
@@ -774,21 +852,27 @@ func get_day_report() -> Dictionary:
 func close_day_report() -> void:
 	if not awaiting_day_report:
 		return
-	var final := bool(pending_day_report.get("final", false))
 	awaiting_day_report = false
 	pending_day_report = {}
-	if final:
-		state_changed.emit()
-		return
-	_open_day(day + 1)
-	spawn_remaining = _rng.randf_range(Data.ARRIVAL_MIN, Data.ARRIVAL_MAX)
+	if day < DAY_COUNT:
+		_open_day(day + 1)
+		spawn_remaining = _rng.randf_range(Data.ARRIVAL_MIN, Data.ARRIVAL_MAX)
+	else:
+		day_story_entries.clear()
 	state_changed.emit()
 
 
-func get_ending_lines() -> PackedStringArray:
+func get_ending() -> Dictionary:
+	if story_db == null or story_state == null:
+		return {}
+	return story_db.evaluate_ending(story_state)
+
+
+func get_ending_lines(ending: Dictionary = {}) -> PackedStringArray:
 	if story_db == null or story_state == null:
 		return PackedStringArray()
-	var ending: Dictionary = story_db.evaluate_ending(story_state)
+	if ending.is_empty():
+		ending = get_ending()
 	return story_db.ending_lines_for(ending, story_state)
 
 
@@ -809,6 +893,11 @@ func _sync_story_snapshot(id: int, emit_change: bool) -> void:
 	if runtime == null or soul.is_empty():
 		return
 	soul["story_state"] = runtime.snapshot()
+	if runtime.uses_treatment():
+		soul.stats = runtime.stats
+		soul.before = runtime.before_stats
+		soul.served = runtime.has_fed_potion()
+		soul.doses_used = runtime.doses_used
 	if runtime.is_identity_revealed():
 		soul.name = story_db.get_title(str(soul.story_case))
 	if emit_change:

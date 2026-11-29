@@ -10,6 +10,7 @@ const SPRITE_IDS := [
 	"wukong_disguise", "wukong_disguise_turn", "wukong_monkey", "wukong_turn",
 	"orpheus_front", "orpheus_revealed", "orpheus_turn",
 	"anubis", "anubis_turn",
+	"clara", "luca", "victor", "vera", "ward", "ash",
 ]
 const SOUND_IDS := []  # P4 audio arrives with the sound assets.
 const MAX_DURATION := 3.0

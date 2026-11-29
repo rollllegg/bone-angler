@@ -7,6 +7,7 @@ const Planner := preload("res://scripts/systems/soul_planner.gd")
 const Fishing := preload("res://scripts/systems/playtest_fishing.gd")
 const Demo := preload("res://scripts/demo/demo.gd")
 const Alchemy := preload("res://scripts/demo/alchemy_panel.gd")
+const UI := preload("res://scripts/demo/demo_ui.gd")
 
 var checks := 0
 var failures := 0
@@ -182,9 +183,24 @@ func _integrated() -> void:
 		node.set_process(false)
 	demo._start_game(true)
 	_check(demo.tutorial_step == 1 and demo.session.essences[1] == 3, "Starter materials do not skip fishing tutorial")
+	var workbench := demo.alchemy
+	var icon := workbench.essence_cards[1].get_child(0) as TextureRect
+	_check(icon.texture == Data.fish_texture(1) and icon.modulate == UI.SILHOUETTE, "An uncaught ingredient uses the same fish silhouette as the codex")
+	_check(workbench._outcomes.get_child_count() == 1 and workbench._outcomes.get_child(0) is Label, "Uncaught starter materials hide potion previews")
+	var essence_label := workbench.essence_cards[1].get_child(1) as Label
+	_check(essence_label.text == "？？？ ×3" and workbench._source_title.text == "？？？", "Starter supplies hide the essence name on the card and in the preview")
+	_check(not workbench.mix_button.disabled, "Granted materials can be brewed before the source fish is caught")
 	demo.session.record_catch({"species": 1, "size": 1, "cm": 10.0})
 	demo._show_location("Alchemy")
 	_check(demo.tutorial_step == 3 and demo.alchemy._tab_buttons.size() == 2, "After capture the tutorial goes straight to brewing")
+	icon = workbench.essence_cards[1].get_child(0) as TextureRect
+	_check(icon.texture == Data.fish_texture(1) and icon.modulate == Color.WHITE and workbench._outcomes.get_child_count() == 2, "Catching the source reveals its full-color sprite and potential medicines")
+	essence_label = workbench.essence_cards[1].get_child(1) as Label
+	_check(essence_label.text == "冥河原液 ×6" and workbench._source_title.text.begins_with("冥河原液"), "Catching the source reveals the essence name on the card and in the preview")
+	workbench._select_source(Data.LANTERN)
+	_check(workbench._outcomes.get_child_count() == 1 and workbench._outcomes.get_child(0) is Label, "Switching to an uncaught source hides the previous effects immediately")
+	_check(workbench._source_title.text == "？？？", "Switching to an uncaught source hides its name")
+	workbench._select_source(Data.RIVER_CARP)
 	demo.alchemy._brew()
 	_check(demo.tutorial_step == 4 and Alchemy.medicine_rows(demo.session).size() == 1, "A finished dose advances the tutorial to reception")
 	var id: int = demo.session.potions[0].id
@@ -206,11 +222,11 @@ func _integrated() -> void:
 	demo.session.essences[1] += 3
 	demo.session.brew(1)
 	_check(demo.session.potions[-1].kind == first_kind, "Reloading resumes the same brewing random sequence")
-	demo._codex._set_codex_page(1)
-	demo._codex._open_source(1)
-	_check(demo._codex._source_page and demo._codex._entry_ids.size() == 11, "Codex has a dedicated eleven-material page")
-	demo._codex._set_codex_page(2)
-	_check(demo._codex._entry_ids.size() == 11, "Finished medicine codex has eleven entries")
+	var shared_source := Data.essence_source(Data.STILLFIN)
+	demo.session.record_catch({"species": shared_source, "size": 1, "cm": 25.0})
+	workbench._select_source(shared_source)
+	icon = workbench.essence_cards[shared_source].get_child(0) as TextureRect
+	_check(icon.texture == Data.fish_texture(shared_source) and workbench._outcomes.get_child_count() == 2, "Shared material shows the caught echo bream without exposing the uncaught stillfin sprite")
 	demo.qte.phase = Fishing.Phase.WAITING
 	demo.qte._snapshot = {"rod": 1, "hook": 0, "bait": Data.VARIANT_BAIT, "attachments": 0}
 	demo.qte.remaining = 4.0
@@ -232,9 +248,8 @@ func _integrated() -> void:
 		demo.alchemy._switch_tab(1)
 		await _capture("alchemy-strengthen")
 		demo._set_paused(true, true)
-		demo._codex._open_source(1)
-		await _capture("alchemy-source-codex")
-		demo._codex._set_codex_page(2)
+		demo._codex._set_codex_page(demo._codex.Page.FISH, "fish_02")
+		await _capture("alchemy-fish-codex")
 		demo._codex._set_filter_from_bar(1)
 		await _capture("alchemy-medicine-codex")
 		demo._set_paused(false)

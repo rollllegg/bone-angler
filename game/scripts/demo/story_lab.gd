@@ -29,7 +29,12 @@ static func populate(session: Session) -> void:
 	session._next_item_id = 1
 	session._add_potion("medicine_02", "暖心药", Vector3i(0, 2, 0), -1, 0)
 	session._add_potion("medicine_07", "明识药", Vector3i(4, 0, 1), -1, 0)
-	session._add_potion("medicine_10", "镇魂药", Vector3i(-2, -1, -1), -1, 0)
+	session._add_potion("medicine_01", "启明药", Vector3i(2, 0, 0), -1, 0)
+	for slot in session.story_db.schedule:
+		var treatment: Dictionary = session.story_db.get_case(str(slot.case)).get("treatment", {})
+		for medicine_id in treatment.get("reference_route", []):
+			var medicine: Dictionary = Data.POTIONS[medicine_id]
+			session._add_potion(medicine_id, medicine.name, medicine.effect, -1, 0)
 	session.set_block_signals(false)
 
 
@@ -45,7 +50,11 @@ static func prepare_day(session: Session) -> void:
 		for soul in session.souls:
 			var label := ""
 			if soul.has("story_case"):
-				label = session.story_db.get_title(str(soul.story_case))
+				var data: Dictionary = session.story_db.get_case(str(soul.story_case))
+				if data.has("treatment"):
+					guests.append(soul)
+					continue
+				label = str(data.get("title", soul.name))
 				if str(soul.story_case) == "anubis":
 					label += "（终审）"
 			elif str(soul.get("story_echo", "")) == "orpheus":

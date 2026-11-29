@@ -1,0 +1,276 @@
+{
+  "callout": {
+    "answer": "VICTOR",
+    "button": "victor.callout.button.1",
+    "failure": "callout.fail",
+    "success": "identify",
+    "time_limit": 20.0
+  },
+  "entry": "arrival",
+  "fee": 60.0,
+  "id": "victor",
+  "initial_choices": "inspect",
+  "nodes": [
+    {
+      "id": "arrival",
+      "next": "inspect",
+      "steps": [
+        {
+          "speaker": "来客",
+          "text": "victor.arrival.1"
+        }
+      ]
+    },
+    {
+      "choices": [
+        {
+          "hotspot": {
+            "rects": [
+              [
+                26.0,
+                50.0,
+                7.0,
+                9.0
+              ]
+            ]
+          },
+          "id": "ribbon",
+          "locked_if": "clue.ribbon",
+          "locked_text": "victor.choice.ribbon.locked",
+          "next": "inspect.ribbon",
+          "set": [
+            "clue.ribbon = true"
+          ],
+          "text": "victor.choice.ribbon"
+        },
+        {
+          "hotspot": {
+            "rects": [
+              [
+                18.0,
+                36.0,
+                13.0,
+                6.0
+              ]
+            ]
+          },
+          "id": "neck",
+          "locked_if": "clue.neck",
+          "locked_text": "victor.choice.neck.locked",
+          "next": "inspect.neck",
+          "set": [
+            "clue.neck = true"
+          ],
+          "text": "victor.choice.neck"
+        },
+        {
+          "id": "admit",
+          "kind": "accept",
+          "next": "admit",
+          "text": "victor.choice.admit"
+        }
+      ],
+      "id": "inspect"
+    },
+    {
+      "id": "inspect.ribbon",
+      "next": "inspect",
+      "steps": [
+        {
+          "speaker": "来客",
+          "text": "victor.inspect.ribbon.1"
+        }
+      ]
+    },
+    {
+      "id": "inspect.neck",
+      "next": "inspect",
+      "steps": [
+        {
+          "speaker": "来客",
+          "text": "victor.inspect.neck.1"
+        }
+      ]
+    },
+    {
+      "id": "potion.react",
+      "next": "inspect",
+      "steps": [
+        {
+          "speaker": "来客",
+          "text": "victor.potion.react.1"
+        }
+      ]
+    },
+    {
+      "id": "callout.fail",
+      "next": "inspect",
+      "steps": [
+        {
+          "speaker": "来客",
+          "text": "victor.callout.fail.1"
+        }
+      ]
+    },
+    {
+      "id": "identify",
+      "next": "inspect",
+      "set": [
+        "named = true",
+        "clue.ribbon = false",
+        "clue.neck = false"
+      ],
+      "steps": [
+        {
+          "speaker": "旧称",
+          "text": "victor.identify.1"
+        },
+        {
+          "speaker": "来客",
+          "text": "victor.identify.2"
+        },
+        {
+          "speaker": "来客",
+          "text": "victor.identify.3"
+        },
+        {
+          "speaker": "来客",
+          "text": "victor.identify.4"
+        }
+      ]
+    },
+    {
+      "branch": [
+        {
+          "if": "named && !dose.fed",
+          "next": "admit.unserved"
+        },
+        {
+          "if": "named",
+          "next": "end.named"
+        },
+        {
+          "next": "end.normal"
+        }
+      ],
+      "id": "admit"
+    },
+    {
+      "id": "end.normal",
+      "outcome": "admitted.normal"
+    },
+    {
+      "id": "end.named",
+      "outcome": "admitted.named"
+    },
+    {
+      "id": "admit.unserved",
+      "outcome": "admitted.unserved",
+      "steps": [
+        {
+          "speaker": "来客",
+          "text": "victor.admit.unserved.1"
+        },
+        {
+          "speaker": "来客",
+          "text": "victor.admit.unserved.2"
+        }
+      ]
+    }
+  ],
+  "outcomes": {
+    "admitted.named": {
+      "ledger": {
+        "note": "victor.ledger.named.1",
+        "result": "已放行",
+        "who": "维克多"
+      },
+      "result": "release"
+    },
+    "admitted.normal": {
+      "ledger": {
+        "note": "victor.ledger.normal.1",
+        "result": "已放行",
+        "who": "微笑的囚犯"
+      },
+      "result": "release"
+    },
+    "admitted.unserved": {
+      "ledger": {
+        "note": "victor.ledger.admitted.unserved.1",
+        "result": "已放行 · 未补魂",
+        "who": "维克多"
+      },
+      "result": "release"
+    }
+  },
+  "portrait": {
+    "default": "victor"
+  },
+  "potion": {
+    "node": "potion.react"
+  },
+  "queue_name": "微笑的囚犯",
+  "speakers": {
+    "旧称": {
+      "name": "微笑的囚犯"
+    },
+    "来客": {
+      "name": "微笑的囚犯",
+      "name_if": [
+        {
+          "if": "named",
+          "name": "维克多"
+        }
+      ]
+    }
+  },
+  "state": {
+    "flags": {
+      "callout.done": {
+        "default": false,
+        "type": "bool"
+      },
+      "clue.neck": {
+        "default": false,
+        "type": "bool"
+      },
+      "clue.ribbon": {
+        "default": false,
+        "type": "bool"
+      },
+      "dose.fed": {
+        "default": false,
+        "type": "bool"
+      },
+      "named": {
+        "default": false,
+        "type": "bool"
+      }
+    }
+  },
+  "title": "维克多",
+  "treatment": {
+    "initial": [
+      9.0,
+      1.0,
+      8.0
+    ],
+    "maximum": [
+      9.0,
+      9.0,
+      9.0
+    ],
+    "minimum": [
+      7.0,
+      7.0,
+      7.0
+    ],
+    "named_bypass": true,
+    "reference_route": [
+      "medicine_02",
+      "medicine_02",
+      "medicine_02"
+    ]
+  }
+}

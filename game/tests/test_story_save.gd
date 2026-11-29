@@ -29,7 +29,7 @@ func _run() -> void:
 
 	var soul_id := -1
 	for soul in demo.session.souls:
-		if soul.has("story_case"):
+		if str(soul.get("story_case", "")) == "wukong":
 			soul_id = int(soul.id)
 			break
 	_check(soul_id > 0, "story guest present before save")
@@ -45,6 +45,18 @@ func _run() -> void:
 	runtime.start_callout()
 	runtime.resolve_callout(true)
 	_advance_until_choices(runtime)
+	var clara = demo.session.get_story_runtime(4)
+	_check(clara.choose("braid"), "Clara has a braid clue before saving")
+	_advance_until_choices(clara)
+	demo.session._add_potion("test", "启明药", Vector3i(2, 0, 0), -1, 0)
+	_check(demo.session.feed_story_potion(4, false, int(demo.session.potions.back().id)), "Clara receives the first dose before saving")
+	_advance_until_choices(clara)
+	var vera = demo.session.get_story_runtime(5)
+	_check(vera.choose("crystal"), "Vera has a crystal clue before saving")
+	_advance_until_choices(vera)
+	demo.session._add_potion("medicine_04", "寂念药", Vector3i(-2, 0, 0), -1, 0)
+	_check(demo.session.feed_story_potion(5, false, int(demo.session.potions.back().id)), "Vera receives treatment before saving")
+	_advance_until_choices(vera)
 
 	demo.persist_save = true
 	demo.save_directory = directory
@@ -65,14 +77,17 @@ func _run() -> void:
 
 	# A save from the retired observer implementation must load as an ordinary guest.
 	for entry in saved_souls:
-		if int(entry.get("id", 0)) == 5:
+		if int(entry.get("id", 0)) == 3:
 			_check(not entry.has("fixed_stats") and not entry.has("anubis_disguise"), "new saves do not write observer flags")
 			entry["stats"] = [10, 10, 10]
 			entry["before"] = [10, 10, 10]
 			entry["fee"] = 40
 			entry["fixed_stats"] = true
 			entry["anubis_disguise"] = true
-	_check(SaveSlots.write(directory, 0, payload), "legacy observer fixture is written")
+		elif str(entry.get("story_case", "")) == "vera":
+			entry.story_state["node"] = "inspect.eyes"
+			entry.story_state.flags["clue.eyes"] = true
+	_check(SaveSlots.write(directory, 0, payload), "legacy save fixtures are written")
 
 	_check(demo.load_progress(0), "saved slot loads")
 	await process_frame
@@ -91,16 +106,23 @@ func _run() -> void:
 	demo.shop.select_guest(restored_id)
 	_check(demo.shop.story_sprite == "wukong_monkey" and demo._story_action_button.text == "拒绝入境", "load restores the revealed portrait and refusal action")
 
-	var ordinary: Dictionary = demo.session.get_soul(5)
+	var restored_clara = demo.session.get_story_runtime(4)
+	_check(restored_clara.flags["clue.braid"] and restored_clara.stats == Vector3i(4, 9, 3), "Clara's clue and partially treated stats survive the save")
+	_check(restored_clara.doses_used == 1 and restored_clara.can_feed_potion() and not restored_clara.choose("admit"), "A partially treated soul can get another dose without bypassing the gate")
+	var restored_vera = demo.session.get_story_runtime(5)
+	_check(restored_vera.get_node_id() == "inspect" and restored_vera.is_awaiting_choice(), "A save paused in Vera's old eye clue resumes at her choices")
+	_check(restored_vera.flags["clue.crystal"] and not restored_vera.flags.has("clue.eyes"), "The crystal clue survives while the retired eye clue is discarded")
+	_check(restored_vera.stats == Vector3i(8, 8, 8) and restored_vera.doses_used == 1, "Vera keeps her treatment progress")
+	var ordinary: Dictionary = demo.session.get_soul(3)
 	_check(not ordinary.has("fixed_stats") and not ordinary.has("anubis_disguise") and not ordinary.has("story_case"), "loading retires the old observer flags")
 	_check(ordinary.stats == Vector3i(10, 10, 10), "migration preserves saved guest attributes")
 	_check(int(ordinary.fee) == demo.session.service_fee(ordinary.before), "migration restores ordinary service pricing")
 	demo.session._add_potion("test", "旧存档测试药", Vector3i(-1, -1, -1), -1, 0)
 	var potion_id := int(demo.session.potions.back().id)
-	_check(demo.session.preview(5, false, potion_id).after == Vector3i(9, 9, 9), "migrated guest previews normal potion effects")
-	_check(demo.session.serve(5, false, potion_id) and ordinary.stats == Vector3i(9, 9, 9), "migrated guest's attributes change after drinking")
+	_check(demo.session.preview(3, false, potion_id).after == Vector3i(9, 9, 9), "migrated guest previews normal potion effects")
+	_check(demo.session.serve(3, false, potion_id) and ordinary.stats == Vector3i(9, 9, 9), "migrated guest's attributes change after drinking")
 	ordinary.stats = Vector3i.ZERO
-	_check(not demo.session.can_release(5), "migrated guest must meet the ordinary requirements")
+	_check(not demo.session.can_release(3), "migrated guest must meet the ordinary requirements")
 	_check(demo.save_progress(0), "migrated save can be written again")
 	for entry in SaveSlots.read(save_path).get("souls", []):
 		_check(not entry.has("fixed_stats") and not entry.has("anubis_disguise"), "resaving removes legacy observer flags")

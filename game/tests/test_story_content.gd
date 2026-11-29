@@ -21,10 +21,12 @@ func _run() -> void:
 	_check(_db.cases.has("wukong"), "wukong case exists")
 	_check(_db.cases.has("orpheus"), "orpheus case exists")
 	_check(_db.cases.has("anubis"), "anubis case exists")
-	_check(_db.get_scheduled_case(1, 4) == "", "day 1's fifth seat is an ordinary guest")
+	_check(_db.get_scheduled_case(1, 3) == "clara" and _db.get_scheduled_case(1, 4) == "vera", "day one schedules both story introductions")
+	_check(_db.get_scheduled_case(2, 3) == "luca" and _db.get_scheduled_case(2, 4) == "ward", "day two schedules both witnesses")
+	_check(_db.get_scheduled_case(3, 3) == "victor" and _db.get_scheduled_case(3, 4) == "ash", "day three schedules both conclusions")
 	_check(_db.get_scheduled_case(1, 5) == "wukong", "wukong is the sixth and final guest on day 1")
 	_check(_db.get_scheduled_case(2, 5) == "orpheus", "orpheus is the sixth guest on day 2")
-	_check(_db.get_scheduled_case(5, 5) == "anubis", "anubis closes the fifth day")
+	_check(_db.get_scheduled_case(3, 5) == "anubis", "anubis closes the third day")
 	_check(_db.get_scheduled_case(2, 1) == "", "day 2 slot 1 is not a story slot")
 	_check_cues("wukong")
 	_check_cues("orpheus")
@@ -36,6 +38,7 @@ func _run() -> void:
 	_check_orpheus_paths()
 	_check_anubis_data()
 	_check_anubis_paths()
+	_check_true_ending()
 	_check_speaker_aliases()
 	_check_no_action_parentheses()
 
@@ -63,7 +66,7 @@ func _check_wukong_data() -> void:
 
 
 func _check_wukong_paths() -> void:
-	# 1. No clues, no potion, admit: default rage is true.
+	# 1. No clues, no potion, admit: the default score is zero.
 	var path1 = _new_path("wukong")
 	_settle(path1["runtime"])
 	var wukong_choices: Array = path1["runtime"].visible_choices()
@@ -74,6 +77,7 @@ func _check_wukong_paths() -> void:
 	_settle(path1["runtime"])
 	_check(path1["runtime"].is_closed(), "wukong admit path closes")
 	_check(path1["runtime"].get_outcome_id() == "admitted", "wukong default admit outcome")
+	_check(int(path1["runtime"].flags["dose.score"]) == 0 and _aftermath_text(path1["runtime"]).contains("被冥王哈迪斯镇压击退"), "wukong default admission uses the zero-score diary")
 	_check(str(path1["runtime"].get_outcome().get("result", "")) == "release", "wukong admit releases")
 	_check(bool(path1["state"].world["world.hades_rampage"]), "wukong admit sets hades rampage")
 	_check(bool(path1["state"].world["world.wukong_admitted"]), "wukong admit records admission")
@@ -118,13 +122,15 @@ func _check_wukong_paths() -> void:
 	_check(str(path3["runtime"].get_outcome().get("ledger", {}).get("who", "")) == "史密斯", "wukong calm unnamed ledger keeps the disguise")
 	_check(_ending_id(path3["state"]) == "quiet_shift", "wukong calm ending is quiet")
 
-	# 3b. A zero score is non-positive, so the guest leaves.
+	# 3b. A zero score leaves the admission decision to the player.
 	var path3b = _new_path("wukong")
 	_settle(path3b["runtime"])
 	_check(path3b["runtime"].feed_potion(Vector3i(1, 0, 1), "灰鳞原液"), "wukong zero-score potion accepted")
 	_settle(path3b["runtime"])
-	_check(path3b["runtime"].is_closed(), "wukong zero score closes the case")
-	_check(path3b["runtime"].get_outcome_id() == "calm", "wukong zero score uses the calm outcome")
+	_check(path3b["runtime"].is_awaiting_choice() and not path3b["runtime"].is_closed(), "wukong zero score still allows admission")
+	_choose(path3b["runtime"], "admit")
+	_settle(path3b["runtime"])
+	_check(_aftermath_text(path3b["runtime"]) == _aftermath_text(path1["runtime"]), "wukong zero-score potion and no potion share the same diary")
 
 	# 4. Callout failure returns to the hub, and can be retried.
 	var path4 = _new_path("wukong")
@@ -149,6 +155,7 @@ func _check_wukong_paths() -> void:
 	_choose(path5["runtime"], "admit")
 	_settle(path5["runtime"])
 	_check(path5["runtime"].get_outcome_id() == "admitted", "wukong hot potion admit outcome")
+	_check(_aftermath_text(path5["runtime"]).contains("冥王被整得挺惨") and not _aftermath_text(path5["runtime"]).contains("镇压击退"), "wukong positive-score diary describes Hades' defeat")
 
 	# 6. Default refusal still rampages.
 	var path6 = _new_path("wukong")
@@ -183,8 +190,7 @@ func _check_orpheus_paths() -> void:
 	_check(_choice_kind(orpheus_choices, "refuse") == "refuse", "orpheus refuse choice is marked")
 	_check(_choice_kind(orpheus_choices, "lyre") == "", "orpheus clues stay normal choices")
 	_choose(path1["runtime"], "admit")
-	_check(_aftermath_text(path1["runtime"]).contains("伪装成亡灵"), "orpheus unnamed aftermath hides the real name")
-	_check(not _aftermath_text(path1["runtime"]).contains("俄耳普斯转世"), "orpheus unnamed aftermath omits the bracket text")
+	_check(_aftermath_text(path1["runtime"]).contains("俄耳普斯（Orpheus）转世"), "orpheus unnamed aftermath reveals his identity")
 	_check(not _aftermath_text(path1["runtime"]).contains("{{"), "orpheus inline tags are rendered away")
 	_settle(path1["runtime"])
 	_check(path1["runtime"].is_closed(), "orpheus default accept closes")
@@ -210,14 +216,13 @@ func _check_orpheus_paths() -> void:
 	_check(bool(path2["state"].world["world.orpheus_lost"]), "orpheus clear accept records the loss")
 	_check(_ending_id(path2["state"]) == "quiet_shift", "orpheus clear ending is quiet")
 
-	# 3. Clear potion + accept + monkey rampage: the monkey breaks the hand.
+	# 3. Clear potion + accept + monkey rampage: the gates malfunction.
 	var path3 = _new_path("orpheus", true)
 	_settle(path3["runtime"])
 	_check(path3["runtime"].feed_potion(Vector3i(10, 0, -4), "极识药"), "orpheus reunion potion accepted")
 	_settle(path3["runtime"])
 	_choose(path3["runtime"], "admit")
-	_check(_aftermath_text(path3["runtime"]).contains("伪装成亡灵"), "orpheus reunion unnamed aftermath still hides the name")
-	_check(_aftermath_text(path3["runtime"]).contains("猴子"), "orpheus reunion aftermath keeps the monkey rescue")
+	_check(_aftermath_text(path3["runtime"]).contains("自动机关出现故障"), "orpheus reunion diary credits the malfunction")
 	_settle(path3["runtime"])
 	_check(path3["runtime"].get_outcome_id() == "accepted.reunion", "orpheus reunion outcome")
 	_check(bool(path3["state"].world["world.orpheus_reunion"]), "orpheus reunion flag is set")
@@ -251,14 +256,14 @@ func _check_orpheus_paths() -> void:
 	_settle(path5["runtime"])
 	_check(path5["runtime"].get_outcome_id() == "accepted.clear", "orpheus zero score uses the clear outcome")
 
-	# 6. Named accept includes the bracket text.
+	# 6. Named accept omits the identity reveal from the diary.
 	var path6 = _new_path("orpheus")
 	_settle(path6["runtime"])
 	path6["runtime"].start_callout()
 	path6["runtime"].resolve_callout(true)
 	_settle(path6["runtime"])
 	_choose(path6["runtime"], "admit")
-	_check(_aftermath_text(path6["runtime"]).contains("俄耳普斯转世"), "orpheus named aftermath shows the real name")
+	_check(_aftermath_text(path6["runtime"]).contains("他伪装成亡灵"), "orpheus named aftermath omits the redundant identity reveal")
 	_settle(path6["runtime"])
 	_check(str(path6["runtime"].get_outcome().get("ledger", {}).get("who", "")) == "俄耳普斯", "orpheus named accept ledger")
 
@@ -366,14 +371,14 @@ func _check_anubis_paths() -> void:
 
 func _check_no_action_parentheses() -> void:
 	var offenders: Array = []
-	for key in _db.text.entries.keys():
-		var text_key := str(key)
-		if not (text_key.begins_with("wukong.") or text_key.begins_with("orpheus.") or text_key.begins_with("anubis.")):
-			continue
-		var value := str(_db.text.entries[key])
-		if (value.contains("（") or value.contains("(")) and not value.contains("（fate）"):
-			offenders.append(text_key)
-	_check(offenders.is_empty(), "story text has no parenthetical action directions: %s" % ", ".join(offenders))
+	for case_data in _db.cases.values():
+		for node in case_data.nodes:
+			for step in node.get("steps", []):
+				var key := str(step.get("text", ""))
+				var dialogue: String = _db.text.get_text(key)
+				if dialogue.contains("（") or dialogue.contains("("):
+					offenders.append(key)
+	_check(offenders.is_empty(), "dialogue has no parenthetical action directions: %s" % ", ".join(offenders))
 
 
 func _check_speaker_aliases() -> void:
@@ -498,6 +503,22 @@ func _aftermath_text(runtime) -> String:
 
 func _current_text(runtime) -> String:
 	return str(runtime.current_step().get("text", ""))
+
+
+func _check_true_ending() -> void:
+	var state = State.new()
+	state.init_defaults(_db.world_decl)
+	state.world["world.anubis_result"] = "zero"
+	for entry in _db.schedule:
+		state.history["case.%s.named" % str(entry.case)] = true
+	_check(_ending_id(state) == "anubis", "naming everyone still requires Orpheus to save his wife")
+	state.world["world.orpheus_reunion"] = true
+	_check(_ending_id(state) == "true_ending" and _ending_lines(state).is_empty(), "all true names and the reunion unlock the true ending without prose")
+	for entry in _db.schedule:
+		var key := "case.%s.named" % str(entry.case)
+		state.history.erase(key)
+		_check(_ending_id(state) == "anubis", "the true ending requires naming %s" % str(entry.case))
+		state.history[key] = true
 
 
 func _ending_id(state) -> String:

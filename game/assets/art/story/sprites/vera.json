@@ -1,0 +1,35 @@
+{
+  "id": "vera",
+  "kind": "sprite",
+  "prompt": "采用已定稿的二头身正面立绘。薇拉，浅亚麻发色、裂开的水晶球和血丝双眼。",
+  "source": "game/art/source/characters/hd-84x112-v1/vera-84x112.png",
+  "source_sha256": "8a1d8d0888d60124eaaf921c51bd5871e81671811abe306f7e174d3b21186b8c",
+  "input_size": [
+    84,
+    112
+  ],
+  "output": "game/assets/art/story/sprites/vera.png",
+  "output_sha256": "35a59c41d49cdbbec550bccae758d0c6f7d51027751d158b1480915788709e9b",
+  "output_size": [
+    84,
+    112
+  ],
+  "pixel_grid": null,
+  "watermark": "none",
+  "watermark_box": null,
+  "threshold": 245,
+  "min_component": 12,
+  "erode": 0,
+  "outline": 0,
+  "white_specks": 0,
+  "shadow": true,
+  "palette": 0,
+  "bbox": [
+    14,
+    15,
+    70,
+    109
+  ],
+  "processed_at_utc": "2026-11-29T05:26:18.616450+00:00",
+  "keep_canvas": true
+}

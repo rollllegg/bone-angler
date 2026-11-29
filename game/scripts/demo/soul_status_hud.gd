@@ -20,6 +20,7 @@ var _bar_labels: Array[Label] = []
 var _status_labels: Array[Label] = []
 var _legend_label: Label
 var _pulse: float = 0.0
+var _hide_stats := false
 
 
 func _ready() -> void:
@@ -74,27 +75,30 @@ func _outlined_label(rect: Rect2, font_size: int, color: Color) -> Label:
 	return lbl
 
 
-func set_state(selected_soul: Dictionary, dose_preview: Dictionary, day: int, limits: Array[Vector3i]) -> void:
+func set_state(selected_soul: Dictionary, dose_preview: Dictionary, day: int, limits: Array[Vector3i], show_story_stats: bool = false, bypass: bool = false) -> void:
 	soul = selected_soul
 	preview = dose_preview
 	requirements = limits
 	var has_soul := not soul.is_empty()
-	var hidden := soul.has("story_case")
-	var has_preview := has_soul and not hidden and not preview.is_empty()
+	_hide_stats = soul.has("story_case") and not show_story_stats
+	var has_preview := has_soul and not _hide_stats and not preview.is_empty()
 	var legend := PackedStringArray(["第 %d 天" % day])
 
 	if not has_soul:
 		_name_label.text = "等待来客"
 		_state_label.text = "窗口空闲"
 		_state_label.add_theme_color_override("font_color", UI.MUTED)
-	elif hidden:
+	elif _hide_stats:
 		_name_label.text = str(soul.name)
 		_state_label.text = "特殊来客"
 		_state_label.add_theme_color_override("font_color", UI.GOLD)
 	else:
 		_name_label.text = str(soul.name)
 		var ready := Session.meets_requirements(soul.stats, requirements)
-		if has_preview:
+		if bypass:
+			_state_label.text = "真名已解放"
+			_state_label.add_theme_color_override("font_color", UI.GOOD)
+		elif has_preview:
 			var will_ready := Session.meets_requirements(preview.after, requirements)
 			_state_label.text = "预览·达标" if will_ready else "预览中"
 			_state_label.add_theme_color_override("font_color", UI.GOOD if will_ready else UI.GOLD)
@@ -106,7 +110,7 @@ func set_state(selected_soul: Dictionary, dose_preview: Dictionary, day: int, li
 			_state_label.add_theme_color_override("font_color", UI.GOLD)
 
 	for index in 3:
-		if hidden:
+		if _hide_stats:
 			_bar_labels[index].text = "%s ?" % Data.STAT_NAMES[index]
 			_status_labels[index].text = ""
 			continue
@@ -161,7 +165,6 @@ func _draw_bars() -> void:
 	var w := _bars_canvas.size.x
 	var row_h := 46.0
 	var has_soul := not soul.is_empty()
-	var hidden := soul.has("story_case")
 	var has_preview := has_soul and not preview.is_empty()
 	var bar_x := 48.0
 	var status_w := 88.0
@@ -178,7 +181,7 @@ func _draw_bars() -> void:
 		_bars_canvas.draw_rect(bar_rect.grow(2.0), Color("241518"))
 		_bars_canvas.draw_rect(bar_rect, Color("2e2028"))
 		_bars_canvas.draw_rect(Rect2(bar_rect.position, Vector2(bar_rect.size.x, 3)), Color("1d141a"))
-		if hidden:
+		if _hide_stats:
 			continue
 
 		var lower := requirements[0][index]

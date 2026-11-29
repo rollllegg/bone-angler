@@ -70,7 +70,9 @@ func _check_entry_and_settings() -> void:
 	_key(KEY_E)
 	_check(settings.active_tab == 1 and settings._controls.visible, "E opens the operation menu")
 	_key(KEY_LEFT)
-	_check(settings.active_tab == 0, "Left switches back to basic settings")
+	_check(settings.active_tab == 1, "Left stays on the current settings tab")
+	_key(KEY_Q)
+	_check(settings.active_tab == 0, "Q switches back to basic settings")
 	_click(settings._tab_buttons[1])
 	_check(settings.active_tab == 1, "Mouse selects the operation menu tab")
 	for card: Panel in settings._controls.get_children():
@@ -187,9 +189,10 @@ func _check_first_order() -> void:
 	_check(session.souls.is_empty(), "The next guest receives the full arrival interval")
 	session.advance(Data.ARRIVAL_MAX * 5)
 	_check(session.souls.size() == 5 and not session.has_more_arrivals()
-		and not session.souls[3].has("story_case") and not session.souls[3].has("anubis_disguise")
-		and not session.souls[3].has("fixed_stats") and session.souls[4].get("story_case") == "wukong",
-		"Five guests remain after the tutorial, with an ordinary fifth guest and Wukong last")
+		and not session.souls[1].has("story_case")
+		and session.souls[2].get("story_case") == "clara" and session.souls[3].get("story_case") == "vera"
+		and session.souls[4].get("story_case") == "wukong",
+		"Five guests remain after the tutorial, with the two story introductions before Wukong")
 	session._open_day(2)
 	session.souls.clear()
 	session.advance(6.0 * Data.ARRIVAL_MAX)

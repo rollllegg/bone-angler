@@ -1,0 +1,35 @@
+{
+  "id": "clara",
+  "kind": "sprite",
+  "prompt": "采用已定稿的二头身正面立绘。克拉拉，断辫、条纹发带和喉部痕迹。",
+  "source": "game/art/source/characters/hd-84x112-v1/clara-84x112.png",
+  "source_sha256": "f1879abe26848b34a9295dc18a2b3e292b438360405d1c3359b4868e6309356d",
+  "input_size": [
+    84,
+    112
+  ],
+  "output": "game/assets/art/story/sprites/clara.png",
+  "output_sha256": "6229ab5a93167849c054978fa153dfa16fe2cec79d00a929e506b5047fc2c4a0",
+  "output_size": [
+    84,
+    112
+  ],
+  "pixel_grid": null,
+  "watermark": "none",
+  "watermark_box": null,
+  "threshold": 245,
+  "min_component": 12,
+  "erode": 0,
+  "outline": 0,
+  "white_specks": 0,
+  "shadow": true,
+  "palette": 0,
+  "bbox": [
+    10,
+    12,
+    73,
+    109
+  ],
+  "processed_at_utc": "2026-11-29T05:54:57.628995+00:00",
+  "keep_canvas": true
+}

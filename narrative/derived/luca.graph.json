@@ -1,0 +1,214 @@
+{
+  "id": "luca",
+  "title": "卢卡",
+  "queue_name": "不敢开口的证人",
+  "entry": "arrival",
+  "initial_choices": "inspect",
+  "fee": 60,
+  "portrait": {
+    "default": "luca"
+  },
+  "speakers": {
+    "来客": {
+      "name": "不敢开口的证人",
+      "name_if": [
+        {
+          "if": "named",
+          "name": "卢卡"
+        }
+      ]
+    },
+    "旧称": {
+      "name": "不敢开口的证人"
+    }
+  },
+  "treatment": {
+    "initial": [6, 5, 6],
+    "minimum": [7, 7, 7],
+    "maximum": [9, 9, 9],
+    "soul_template": 5,
+    "reference_route": [
+      "medicine_03",
+      "medicine_08"
+    ]
+  },
+  "potion": {
+    "node": "potion.react"
+  },
+  "callout": {
+    "answer": "LUCA",
+    "button": "luca.callout.button.1",
+    "success": "identify",
+    "failure": "callout.fail",
+    "time_limit": 20
+  },
+  "state": {
+    "flags": {
+      "named": {
+        "type": "bool",
+        "default": false
+      },
+      "callout.done": {
+        "type": "bool",
+        "default": false
+      },
+      "dose.fed": {
+        "type": "bool",
+        "default": false
+      },
+      "clue.hands": {
+        "type": "bool",
+        "default": false
+      }
+    }
+  },
+  "nodes": [
+    {
+      "id": "arrival",
+      "steps": [
+        {
+          "text": "luca.arrival.1",
+          "speaker": "来客"
+        },
+        {
+          "text": "luca.arrival.2"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "inspect",
+      "choices": [
+        {
+          "id": "hands",
+          "text": "luca.choice.hands",
+          "locked_if": "clue.hands",
+          "locked_text": "luca.choice.hands.locked",
+          "set": [
+            "clue.hands = true"
+          ],
+          "next": "inspect.hands",
+          "hotspot": {
+            "rects": [
+              [15, 33, 19, 12]
+            ]
+          }
+        },
+        {
+          "id": "admit",
+          "kind": "accept",
+          "text": "luca.choice.admit",
+          "next": "admit"
+        }
+      ]
+    },
+    {
+      "id": "inspect.hands",
+      "steps": [
+        {
+          "text": "luca.inspect.hands.1",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "potion.react",
+      "steps": [
+        {
+          "text": "luca.potion.react.1",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "callout.fail",
+      "steps": [
+        {
+          "text": "luca.callout.fail.1",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "identify",
+      "set": [
+        "named = true",
+        "clue.hands = false"
+      ],
+      "steps": [
+        {
+          "text": "luca.identify.1",
+          "speaker": "旧称"
+        },
+        {
+          "text": "luca.identify.2",
+          "speaker": "来客"
+        },
+        {
+          "text": "luca.identify.3",
+          "speaker": "来客"
+        },
+        {
+          "text": "luca.identify.4",
+          "speaker": "来客"
+        },
+        {
+          "text": "luca.identify.5",
+          "speaker": "来客"
+        },
+        {
+          "text": "luca.identify.6",
+          "speaker": "来客"
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "admit",
+      "branch": [
+        {
+          "if": "named",
+          "next": "end.named"
+        },
+        {
+          "next": "end.normal"
+        }
+      ]
+    },
+    {
+      "id": "end.normal",
+      "outcome": "admitted.normal"
+    },
+    {
+      "id": "end.named",
+      "outcome": "admitted.named"
+    }
+  ],
+  "outcomes": {
+    "admitted.normal": {
+      "result": "release",
+      "ledger": {
+        "who": "不敢开口的证人",
+        "result": "已放行",
+        "note": "luca.ledger.normal.1"
+      },
+      "aftermath": [
+        "luca.end.admitted.normal.1"
+      ]
+    },
+    "admitted.named": {
+      "result": "release",
+      "ledger": {
+        "who": "卢卡",
+        "result": "已放行",
+        "note": "luca.ledger.named.1"
+      },
+      "aftermath": [
+        "luca.end.admitted.named.1"
+      ]
+    }
+  }
+}

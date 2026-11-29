@@ -7,6 +7,7 @@ signal case_closed(outcome_id: String)
 signal text_missing(key: String)
 
 const Expr := preload("res://scripts/story/story_expr.gd")
+const STAT_CAP := Vector3i(10, 10, 10)
 
 var case_data: Dictionary = {}
 var text_db = null
@@ -25,6 +26,10 @@ var last_step: Dictionary = {}
 var last_error := ""
 var callout_active := false
 var judgment_active := false
+var stats := Vector3i.ZERO
+var before_stats := Vector3i.ZERO
+var doses_used := 0
+var treatment_bounds: Array[Vector3i] = []
 
 var _nodes: Dictionary = {}
 var _enter_guard := 0
@@ -34,6 +39,12 @@ func setup(data: Dictionary, story_text, story_state) -> void:
 	case_data = data
 	text_db = story_text
 	shared = story_state
+	var treatment: Dictionary = case_data.get("treatment", {})
+	treatment_bounds.clear()
+	if not treatment.is_empty():
+		stats = _stat_vector(treatment.initial)
+		before_stats = stats
+		treatment_bounds.assign([_stat_vector(treatment.minimum), _stat_vector(treatment.maximum)])
 	_nodes.clear()
 	for node in case_data.get("nodes", []):
 		_nodes[str(node.get("id", ""))] = node
@@ -112,6 +123,8 @@ func visible_choices() -> Array:
 		var locked := false
 		if choice.has("locked_if"):
 			locked = _test(str(choice.locked_if))
+		if choice.get("kind") == "accept" and not meets_treatment_requirements(stats):
+			locked = true
 		var reason := ""
 		if choice.has("locked_text"):
 			reason = _text(str(choice.locked_text))
@@ -136,6 +149,8 @@ func choose(choice_id: String) -> bool:
 		if choice.has("if") and not _test(str(choice.if)):
 			return false
 		if choice.has("locked_if") and _test(str(choice.locked_if)):
+			return false
+		if choice.get("kind") == "accept" and not meets_treatment_requirements(stats):
 			return false
 		_apply(choice.get("set", []))
 		_enter(str(choice.get("next", "")))
@@ -163,7 +178,29 @@ func has_pending_steps() -> bool:
 
 
 func can_feed_potion() -> bool:
-	return not closed and not callout_active and not judgment_active and not is_awaiting_judgment() and not dose_fed and case_data.has("potion")
+	if closed or callout_active or judgment_active or is_awaiting_judgment() or not case_data.has("potion"):
+		return false
+	return is_awaiting_choice() if uses_treatment() else not dose_fed
+
+
+func uses_treatment() -> bool:
+	return not treatment_bounds.is_empty()
+
+
+func can_bypass_treatment() -> bool:
+	return is_identity_revealed() and bool(case_data.get("treatment", {}).get("named_bypass", false))
+
+
+func meets_treatment_requirements(value: Vector3i) -> bool:
+	return not uses_treatment() or can_bypass_treatment() or value == value.clamp(treatment_bounds[0], treatment_bounds[1])
+
+
+func preview_treatment(effect: Vector3i) -> Vector3i:
+	return (stats + effect).clamp(Vector3i.ZERO, STAT_CAP)
+
+
+static func _stat_vector(values: Array) -> Vector3i:
+	return Vector3i(int(values[0]), int(values[1]), int(values[2]))
 
 
 func is_awaiting_judgment() -> bool:
@@ -224,6 +261,10 @@ func feed_potion(effect: Vector3i, label: String) -> bool:
 	if not can_feed_potion():
 		return false
 	var potion: Dictionary = case_data.get("potion", {})
+	var next := str(potion.get("node", ""))
+	if not _nodes.has(next):
+		_fail("potion has no reaction node")
+		return false
 	var coefficients: Dictionary = potion.get("score", {})
 	dose_score = effect.x * int(coefficients.get("wisdom", 0)) \
 		+ effect.y * int(coefficients.get("emotion", 0)) \
@@ -233,10 +274,10 @@ func feed_potion(effect: Vector3i, label: String) -> bool:
 	flags["dose.fed"] = true
 	flags["dose.score"] = dose_score
 	flags["dose.label"] = label
-	var next := str(potion.get("node", ""))
-	if next == "":
-		_fail("potion has no reaction node")
-		return false
+	if uses_treatment():
+		before_stats = stats
+		stats = preview_treatment(effect)
+		doses_used += 1
 	_enter(next)
 	changed.emit()
 	return last_error == ""
@@ -379,7 +420,7 @@ func get_signature() -> String:
 
 
 func snapshot() -> Dictionary:
-	return {
+	var data := {
 		"started": started,
 		"node": node_id,
 		"step": step_index,
@@ -390,6 +431,11 @@ func snapshot() -> Dictionary:
 		"dose_score": dose_score,
 		"dose_label": dose_label,
 	}
+	if uses_treatment():
+		data["stats"] = [stats.x, stats.y, stats.z]
+		data["before_stats"] = [before_stats.x, before_stats.y, before_stats.z]
+		data["doses_used"] = doses_used
+	return data
 
 
 func restore(data: Dictionary) -> bool:
@@ -398,11 +444,21 @@ func restore(data: Dictionary) -> bool:
 	flags = data.get("flags", {}).duplicate(true)
 	node_id = str(data.get("node", ""))
 	step_index = int(data.get("step", 0))
+	if case_data.get("id", "") == "vera":
+		# Older saves can be paused in the removed eye investigation.
+		flags.erase("clue.eyes")
+		if node_id == "inspect.eyes":
+			node_id = "inspect"
+			step_index = 0
 	closed = bool(data.get("closed", false))
 	outcome_id = str(data.get("outcome", ""))
 	dose_fed = bool(data.get("dose_fed", false))
 	dose_score = int(data.get("dose_score", 0))
 	dose_label = str(data.get("dose_label", ""))
+	if uses_treatment() and data.has("stats"):
+		stats = _stat_vector(data.stats)
+		before_stats = _stat_vector(data.get("before_stats", data.stats))
+		doses_used = int(data.get("doses_used", 0))
 	started = true
 	callout_active = false
 	judgment_active = false
