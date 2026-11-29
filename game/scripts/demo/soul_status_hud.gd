@@ -27,36 +27,36 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_bg = UI.panel(self, Rect2(Vector2.ZERO, size), "hud_wood")
-	var header_bg := UI.panel(self, Rect2(14, 14, size.x - 28, 42), "wood_inset")
+	var header_bg := UI.panel(self, Rect2(12, 12, size.x - 24, 38), "wood_inset")
 	header_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_name_label = UI.label(self, "等待来客", Rect2(26, 16, size.x - 154, 38), 20, UI.CREAM)
+	_name_label = UI.label(self, "等待来客", Rect2(22, 13, size.x - 134, 36), 18, UI.CREAM)
 	_name_label.clip_text = true
-	_state_label = UI.label(self, "", Rect2(size.x - 138, 16, 114, 38), 18, UI.GOLD)
+	_state_label = UI.label(self, "", Rect2(size.x - 118, 13, 98, 36), 16, UI.GOLD)
 	_state_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 	_bars_canvas = Control.new()
-	_bars_canvas.position = Vector2(14, 62)
-	_bars_canvas.size = Vector2(size.x - 28, size.y - 74)
+	_bars_canvas.position = Vector2(12, 56)
+	_bars_canvas.size = Vector2(size.x - 24, size.y - 66)
 	_bars_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bars_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_bars_canvas.draw.connect(_draw_bars)
 	add_child(_bars_canvas)
 
 	var w := _bars_canvas.size.x
-	var row_h := 46.0
-	var bar_x := 48.0
-	var status_w := 88.0
-	var bar_w := w - bar_x - status_w - 8.0
-	var bar_h := 34.0
+	var row_h := 42.0
+	var bar_x := 38.0
+	var status_w := 78.0
+	var bar_w := w - bar_x - status_w - 6.0
+	var bar_h := 30.0
 
 	for index in 3:
-		var top := 62.0 + index * row_h + 4.0
-		var b_lbl := _outlined_label(Rect2(14.0 + bar_x, top, bar_w, bar_h), 17, Color("ffffff"))
+		var top := 56.0 + index * row_h + 4.0
+		var b_lbl := _outlined_label(Rect2(12.0 + bar_x, top, bar_w, bar_h), 15, Color("ffffff"))
 		_bar_labels.append(b_lbl)
-		var s_lbl := _outlined_label(Rect2(14.0 + bar_x + bar_w + 8.0, top + 2.0, status_w, bar_h - 4.0), 16, UI.CREAM)
+		var s_lbl := _outlined_label(Rect2(12.0 + bar_x + bar_w + 6.0, top + 2.0, status_w, bar_h - 4.0), 15, UI.CREAM)
 		_status_labels.append(s_lbl)
 
-	_legend_label = _outlined_label(Rect2(26.0, 62.0 + 3 * row_h + 2.0, size.x - 52.0, 24.0), 17, Color("fff3d4"))
+	_legend_label = _outlined_label(Rect2(20.0, 56.0 + 3 * row_h + 2.0, size.x - 40.0, 24.0), 15, Color("fff3d4"))
 	_legend_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 
 
@@ -139,7 +139,7 @@ func set_state(selected_soul: Dictionary, dose_preview: Dictionary, day: int, li
 
 		var check_val := after if has_preview else curr
 		if not checked:
-			_status_labels[index].text = "免检"
+			_status_labels[index].text = "不限"
 			_status_labels[index].add_theme_color_override("font_color", UI.MUTED)
 		elif check_val < lower:
 			_status_labels[index].text = "↓ 偏低" if not has_preview else "→ 偏低"
@@ -163,18 +163,18 @@ func _process(delta: float) -> void:
 
 func _draw_bars() -> void:
 	var w := _bars_canvas.size.x
-	var row_h := 46.0
+	var row_h := 42.0
 	var has_soul := not soul.is_empty()
 	var has_preview := has_soul and not preview.is_empty()
-	var bar_x := 48.0
-	var status_w := 88.0
-	var bar_w := w - bar_x - status_w - 8.0
-	var bar_h := 34.0
+	var bar_x := 38.0
+	var status_w := 78.0
+	var bar_w := w - bar_x - status_w - 6.0
+	var bar_h := 30.0
 	var pulse_alpha := 0.45 + 0.12 * sin(_pulse)
 
 	for index in 3:
 		var top := index * row_h + 4.0
-		var icon_rect := Rect2(2, top + (bar_h - 32.0) * 0.5, 32.0, 32.0)
+		var icon_rect := Rect2(2, top + (bar_h - 28.0) * 0.5, 28.0, 28.0)
 		_bars_canvas.draw_texture_rect(UI.STAT_ICONS[index], icon_rect, false)
 
 		var bar_rect := Rect2(bar_x, top, bar_w, bar_h)
@@ -226,7 +226,7 @@ func _draw_bars() -> void:
 		if upper < MAX_STAT:
 			_bars_canvas.draw_line(Vector2(high_x, bar_rect.position.y - 2), Vector2(high_x, bar_rect.end.y + 2), Color(UI.GOOD, 0.95), 2.0)
 
-		var badge_rect := Rect2(bar_rect.end.x + 8.0, top + 2.0, status_w, bar_h - 4.0)
+		var badge_rect := Rect2(bar_rect.end.x + 6.0, top + 2.0, status_w, bar_h - 4.0)
 		_bars_canvas.draw_rect(badge_rect.grow(1.0), Color("241518"))
 		_bars_canvas.draw_rect(badge_rect, Color("2e2028"))
 

@@ -83,17 +83,21 @@ func _run() -> void:
 			stats = Planner.apply_dose(stats, Data.POTIONS[id].effect)
 		_check(Planner.eligible(stats, bounds), "Recommended route reaches the day's interval")
 		_check(plan.fee == (80 if plan.route.size() == 2 else [0, 25, 40, 60][Data.POTIONS[plan.route[0]].tier]), "Quote follows the minimum standard solution")
-	for day in [4, 5]:
-		for order in Session.STAT_ORDERS:
-			var low := Vector3i.ZERO
-			var high := Vector3i.ZERO
-			var bands: Array = Session.DAY_FOUR_BANDS if day == 4 else Session.DAY_FIVE_BANDS
-			for axis in 3:
-				low[order[axis]] = bands[axis].x
-				high[order[axis]] = bands[axis].y
-			var limits: Array[Vector3i] = [low, high]
-			for template in Data.Alchemy.GUESTS:
-				_check(not Planner.generate(_case_id(template.name), limits, rng).is_empty(), "Fixed defects work in every late-game interval")
+	for case_id in Data.SOUL_ORDER:
+		var limits := Planner.personal_bounds(case_id)
+		var template := Planner.template_for(case_id, limits)
+		_check(Planner.matches_defect(template.sample, template.defect, limits), "The design example reflects the guest's personal defect")
+		var plan := Planner.generate(case_id, limits, rng)
+		_check(not plan.is_empty(), "Personal interval has a treatment for " + str(template.name))
+		if plan.is_empty():
+			continue
+		var stats: Vector3i = plan.stats
+		_check(Planner.matches_defect(stats, template.defect, limits), "Generated stats reflect the guest's story")
+		for axis in 3:
+			_check(limits[0][axis] == (0 if template.defect[axis] == 0 else 6) and limits[1][axis] == (10 if template.defect[axis] == 0 else 8), "Only the guest's affected attributes are checked")
+		for kind in plan.route:
+			stats = Planner.apply_dose(stats, Data.POTIONS[kind].effect)
+		_check(Planner.eligible(stats, limits), "Reference route reaches this guest's target")
 	session.requirements = bounds
 	_check(session.service_fee(Vector3i(5, 9, 7)) == 25 and session.service_fee(Vector3i(1, 3, 1)) == 60, "Expensive medicine cannot increase a simple case quote")
 	var soul := {"case_id": 0, "fee": 25, "served": false}
@@ -107,7 +111,7 @@ func _run() -> void:
 		session.potions.clear()
 		session.essences.fill(0)
 		session.upper_supply_claimed = false
-		for day in range(1, 6):
+		for day in range(1, Session.DAY_COUNT + 1):
 			session._open_day(day)
 			_check(session._day_guests.size() == 6, "Each day has a complete roster including story slots")
 			var seen := {}
@@ -117,16 +121,16 @@ func _run() -> void:
 				var stats: Vector3i = plan.stats
 				for id in plan.route:
 					stats = Planner.apply_dose(stats, Data.POTIONS[id].effect)
-				_check(session.is_eligible(stats), "Every scheduled ordinary order is solvable")
+				_check(session.is_eligible(stats, plan), "Every scheduled ordinary order is solvable")
 				_check(not plan.route.has("medicine_11"), "Third-tier orders are not forced without stocked medicine")
 			if day == 2:
-				var stock := session.essences.duplicate()
-				for plan in session._guest_plans.values():
-					stock[plan.source] -= 3
-					_check(stock[plan.source] >= 0, "Upper-limit grant covers the five actual ordinary guests")
+				var source: int = session._guest_plans[1].source
+				_check(session.essences[source] >= 3, "Day two has materials for the first ordinary guest needing suppressants")
 				before = session.essences.duplicate()
 				session.grant_upper_supply()
 				_check(before == session.essences, "Upper-limit grant cannot repeat")
+			if day == 3:
+				_check(session._guest_plans[0].route.size() == 2, "Day three introduces a two-dose case with a shallow-water route")
 			for plan in session._guest_plans.values():
 				session._first_services[plan.case_id] = true
 	var fishing := Fishing.new()
@@ -158,6 +162,7 @@ func _run() -> void:
 	_check(fishing.bait_stock == [10,5,6,7,8] and fishing.bait == Data.VARIANT_BAIT, "Retired size baits fold into base bait and special bait stays equipped")
 	session.queue_free()
 	fishing.queue_free()
+	_check_first_shift_supply()
 	await _integrated()
 	# Let the audio mixer release the final scene's brew playback.
 	await create_timer(0.25).timeout
@@ -170,6 +175,38 @@ func _case_id(title: String) -> int:
 		if Data.SOULS[index][0] == title:
 			return index
 	return -1
+
+
+func _check_first_shift_supply() -> void:
+	for tutorial in [false, true]:
+		var session := Session.new()
+		root.add_child(session)
+		session.set_process(false)
+		session.start_shift(tutorial)
+		session.advance(150.0)
+		var sources := [Data.RIVER_CARP, Data.LANTERN, Data.LANTERN]
+		for index in sources.size():
+			var id := index + 1
+			var guest := session.get_soul(id)
+			_check(guest.get("case_id") == Session.FIRST_DAY_GUESTS[index] and not session.can_release(id), "The first shift starts with the intended personal cases")
+			_check(session.brew(sources[index]), "Starting supplies cover each ordinary guest before any fishing")
+			var dose_id: int = session.potions.back().id
+			_check(session.preview(id, false, dose_id).eligible and session.serve(id, false, dose_id) and session.release_soul(id), "The brewed dose satisfies the guest's own requirement")
+			if index == 0 and tutorial:
+				session.resume_tutorial_arrivals()
+				session.advance(150.0)
+		var clara = session.get_story_runtime(4)
+		_check(clara != null and clara.stats == Vector3i(8, 9, 8) and session.essences[Data.TEAR_MINNOW] == 3, "Clara arrives with elevated fear and one matching brew")
+		for outcome in Data.source_data(Data.TEAR_MINNOW).outcomes:
+			_check(clara.meets_treatment_requirements(clara.preview_treatment(Data.POTIONS[outcome[0]].effect)), "Both tear essences soothe Clara's fear")
+		_check(not clara.meets_treatment_requirements(clara.preview_treatment(Data.POTIONS.medicine_02.effect)), "An upward emotional effect cannot treat Clara's fear")
+		_check(session.brew(Data.TEAR_MINNOW), "Clara's supplied essence can be brewed without fishing")
+		var dose_id: int = session.potions.back().id
+		clara.skip_dialogue()
+		_check(session.feed_story_potion(4, false, dose_id) and clara.meets_treatment_requirements(clara.stats), "Giving Clara the brewed dose satisfies her fear target")
+		session.grant_clara_supply()
+		_check(session.essences[Data.TEAR_MINNOW] == 0, "The treatment supply cannot be collected again")
+		session.free()
 
 
 func _integrated() -> void:
@@ -207,12 +244,14 @@ func _integrated() -> void:
 	_check(demo.session.serve(1, false, id) and demo.session.can_release(1), "Either first brew outcome completes the tutorial order")
 	demo._finish_tutorial()
 	demo.session.paused = true
+	var saved_targets := demo.session.requirements_for(demo.session.get_soul(1))
 	_check(demo.save_progress(0), "New rules and supplies save successfully")
 	var expected := demo.session.essences.duplicate()
 	var rules := demo.session.save_rules()
 	demo.session.paused = false
 	demo.session.essences[1] += 30
 	_check(demo.load_progress(0) and demo.session.essences == expected and demo.session.save_rules() == rules, "Loading preserves materials, one-time flags and random state")
+	_check(demo.session.requirements_for(demo.session.get_soul(1)) == saved_targets, "Guests retain personal targets through a save round trip")
 	demo.session.paused = false
 	demo.session.essences[1] += 3
 	demo.session.brew(1)

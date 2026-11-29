@@ -17,17 +17,13 @@ const MIGRATED_ANUBIS_SEAT := Vector2i(-1, -2)
 const OLD_SHIFT_TOTAL := 12
 const STAT_MAX := 10
 const STAT_CEILING := Vector3i.ONE * STAT_MAX
-const STAT_ORDERS := [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]
-const DAY_FOUR_BANDS := [Vector2i(4, 7), Vector2i(5, 8), Vector2i(6, 9)]
-const DAY_FIVE_BANDS := [Vector2i(4, 7), Vector2i(6, 8), Vector2i(7, 9)]
 const LEGACY_REQUIREMENTS: Array[Vector3i] = [Vector3i(7, 7, 7), Vector3i(9, 9, 9)]
-const STARTER_RAISE_FISH := [0, 1, Data.LANTERN]
-const STARTER_LOWER_FISH := [5, 6, 7]
-const HIGH_STAT_GUESTS := [4, 3, 7]
 const BOATMAN_CASE := 2
 const BOATMAN_COMMISSION_WILL := 9
 const TUTORIAL_GUEST_CASE := 1
 const TUTORIAL_GUEST_ID := 1
+# Postman, boatman and ticket inspector use the three starting brews.
+const FIRST_DAY_GUESTS := [TUTORIAL_GUEST_CASE, BOATMAN_CASE, 14]
 
 var catches: Array[Dictionary] = []
 var essences: Array[int] = []
@@ -45,6 +41,8 @@ var finger_bones := 0
 var released_count := 0
 var day := 1
 var requirements: Array[Vector3i] = [Vector3i.ZERO, STAT_CEILING]
+var personal_requirements := false
+var clara_supply_claimed := false
 var coins := Data.STARTING_COINS
 var last_payout := 0
 var _first_services: Dictionary = {}
@@ -150,8 +148,10 @@ func _arrive_next_guest() -> void:
 	var soul := {
 		"id": _arrived + 1, "case_id": guest.x, "name": entry[0], "stats": stats,
 		"initial": stats, "before": stats, "served": false, "doses_used": 0,
-		"fee": int(plan.get("fee", service_fee(stats))),
+		"fee": int(plan.get("fee", 0)),
 	}
+	if not plan.has("fee"):
+		soul.fee = service_fee(stats, soul)
 	var story_case := _scheduled_story_case(slot)
 	if story_case != "":
 		soul["case_id"] = 1000 + day
@@ -169,6 +169,8 @@ func _arrive_next_guest() -> void:
 			soul["case_id"] = int(treatment.get("soul_template", 1000 + day * GUESTS_PER_DAY + slot))
 		soul["before"] = soul["stats"]
 		soul["fee"] = story_db.get_fee(story_case)
+		if story_case == "clara":
+			grant_clara_supply()
 	if guest.x == Data.DROWNED_LYRE_PLAYER:
 		soul["story_echo"] = "orpheus"
 	_day_arrived += 1
@@ -196,8 +198,9 @@ func _scheduled_story_case(slot: int) -> String:
 
 
 func _plan_orpheus_echo() -> Dictionary:
-	var plan := Planner.generate(Data.DROWNED_LYRE_PLAYER, requirements, _rng)
-	return Planner.generate(Data.DROWNED_LYRE_PLAYER, requirements, _rng, true) if plan.is_empty() else plan
+	var bounds := _bounds_for_case(Data.DROWNED_LYRE_PLAYER)
+	var plan := Planner.generate(Data.DROWNED_LYRE_PLAYER, bounds, _rng)
+	return Planner.generate(Data.DROWNED_LYRE_PLAYER, bounds, _rng, true) if plan.is_empty() else plan
 
 
 func ensure_tutorial_guest() -> void:
@@ -214,38 +217,14 @@ func resume_tutorial_arrivals() -> void:
 			spawn_remaining = _rng.randf_range(Data.ARRIVAL_MIN, Data.ARRIVAL_MAX)
 
 
-static func roll_requirements(number: int, rng: RandomNumberGenerator) -> Array[Vector3i]:
-	var order: Array = STAT_ORDERS[rng.randi_range(0, STAT_ORDERS.size() - 1)]
-	var lower := Vector3i.ZERO
-	var upper := STAT_CEILING
-	match number:
-		1:
-			lower[order[0]] = 7
-			lower[order[1]] = 7
-		2:
-			lower[order[0]] = rng.randi_range(6, 7)
-			upper[order[1]] = rng.randi_range(8, 9)
-		3:
-			lower[order[0]] = rng.randi_range(6, 8)
-			lower[order[1]] = rng.randi_range(6, 8)
-			upper[order[2]] = rng.randi_range(7, 9)
-		_:
-			var bands: Array = DAY_FOUR_BANDS if number == 4 else DAY_FIVE_BANDS
-			for index in 3:
-				lower[order[index]] = bands[index].x
-				upper[order[index]] = bands[index].y
-	return [lower, upper]
-
-
 func _open_day(number: int, tutorial_first_guest: bool = false) -> void:
 	day = number
 	day_story_entries.clear()
-	requirements = roll_requirements(day, _rng)
+	personal_requirements = true
+	requirements = [Vector3i.ZERO, STAT_CEILING]
 	_day_guests.clear()
 	_guest_plans.clear()
 	_day_arrived = 0
-	if day == 1:
-		requirements = [Vector3i(0, 7, 7), STAT_CEILING]
 	if tutorial_first_guest:
 		_day_guests.append(Vector2i(TUTORIAL_GUEST_CASE, -1))
 	_fill_day_roster()
@@ -260,8 +239,8 @@ func _fill_day_roster() -> void:
 	for slot in _day_guests.size():
 		var case_id := _day_guests[slot].x
 		used.append(case_id)
-		if not _guest_plans.has(slot):
-			_guest_plans[slot] = Planner.generate(case_id, requirements, _rng, day <= 2)
+		if case_id >= 0 and not _guest_plans.has(slot):
+			_guest_plans[slot] = Planner.generate(case_id, _bounds_for_case(case_id), _rng, day <= 2)
 	var mixed := 0
 	var reserved_third := 0
 	for potion in potions:
@@ -275,21 +254,35 @@ func _fill_day_roster() -> void:
 		if _scheduled_story_case(slot) != "":
 			_day_guests.append(Vector2i(-1, -1))
 			continue
+		if personal_requirements and day == 1 and slot < FIRST_DAY_GUESTS.size():
+			var case_id: int = FIRST_DAY_GUESTS[slot]
+			_guest_plans[slot] = Planner.generate(case_id, _bounds_for_case(case_id), _rng, true)
+			_day_guests.append(Vector2i(case_id, -1))
+			used.append(case_id)
+			continue
 		var best: Dictionary = {}
 		var best_score := -99999
 		for allow_repeat in 2:
 			for case_id in Data.SOUL_ORDER:
 				if used.has(case_id) or (allow_repeat == 0 and _first_services.has(case_id)):
 					continue
-				var template := Planner.template_for(case_id, requirements)
+				var bounds := _bounds_for_case(case_id)
+				var template := Planner.template_for(case_id, bounds)
 				var route: Array = template.get("route", [])
 				if route.is_empty():
 					continue
-				if route.size() > 1 and (day < 4 or mixed >= 1):
+				if route.size() > 1 and (day < (3 if personal_requirements else 4) or mixed >= 1):
 					continue
-				if route.has("medicine_11") and (day < 4 or reserved_third <= 0):
+				if route.has("medicine_11") and (day < (3 if personal_requirements else 4) or reserved_third <= 0):
 					continue
-				if day <= 2:
+				if personal_requirements:
+					if day == 2 and slot < 2:
+						var defect: Vector3i = template.defect
+						if (defect[defect.max_axis_index()] == 1) != (slot == 1):
+							continue
+					if day == 3 and slot == 0 and (route.size() != 2 or route.any(func(id: String) -> bool: return Data.POTIONS[id].tier != 1)):
+						continue
+				elif day <= 2:
 					var axis := 1 if slot % 2 == 0 else 2
 					var sign := -1
 					if day == 2:
@@ -303,7 +296,7 @@ func _fill_day_roster() -> void:
 					wanted[axis] = sign
 					if template.defect != wanted:
 						continue
-				var plan := Planner.generate(case_id, requirements, _rng, day <= 2)
+				var plan := Planner.generate(case_id, bounds, _rng, day <= 2)
 				if plan.is_empty():
 					continue
 				var score := 0
@@ -355,10 +348,11 @@ func save_day() -> Dictionary:
 			var stats: Vector3i = plan.stats
 			plan.stats = [stats.x, stats.y, stats.z]
 		plans[str(slot)] = plan
-	return {"number": day, "bounds": bounds, "guests": guests, "plans": plans, "arrivals": _day_arrived, "daily_quota": GUESTS_PER_DAY}
+	return {"number": day, "bounds": bounds, "personal_requirements": personal_requirements, "guests": guests, "plans": plans, "arrivals": _day_arrived, "daily_quota": GUESTS_PER_DAY}
 
 
 func restore_day(saved: Dictionary) -> void:
+	personal_requirements = bool(saved.get("personal_requirements", false))
 	if saved.is_empty():
 		day = mini(DAY_COUNT, 1 + floori(float(released_count) / GUESTS_PER_DAY))
 		if souls.is_empty() and released_count < OLD_SHIFT_TOTAL:
@@ -448,19 +442,34 @@ func can_release(id: int) -> bool:
 	var soul := get_soul(id)
 	if soul.is_empty() or soul.has("story_case"):
 		return false
-	return is_eligible(soul.stats)
+	return is_eligible(soul.stats, soul)
 
 
-func is_eligible(stats: Vector3i) -> bool:
-	return meets_requirements(stats, requirements)
+func _bounds_for_case(case_id: int) -> Array[Vector3i]:
+	return Planner.personal_bounds(case_id) if personal_requirements else requirements
+
+
+func requirements_for(soul: Dictionary) -> Array[Vector3i]:
+	if soul.is_empty() or soul.has("story_case"):
+		return [Vector3i.ZERO, STAT_CEILING]
+	return _bounds_for_case(int(soul.get("case_id", -1)))
+
+
+func guest_greeting(soul: Dictionary) -> String:
+	var template := Planner.template_for(int(soul.get("case_id", -1)), requirements_for(soul))
+	return str(template.get("greeting", "请帮我补全灵魂，让我能通过冥府之门。")) if personal_requirements else "请帮我补全灵魂，让我能通过冥府之门。"
+
+
+func is_eligible(stats: Vector3i, soul: Dictionary = {}) -> bool:
+	return meets_requirements(stats, requirements if soul.is_empty() else requirements_for(soul))
 
 
 static func meets_requirements(stats: Vector3i, bounds: Array[Vector3i]) -> bool:
 	return stats == stats.clamp(bounds[0], bounds[1])
 
 
-func service_fee(stats: Vector3i) -> int:
-	return Planner.quote(stats, requirements)
+func service_fee(stats: Vector3i, soul: Dictionary = {}) -> int:
+	return Planner.quote(stats, requirements if soul.is_empty() else requirements_for(soul))
 
 
 func first_service(soul: Dictionary) -> bool:
@@ -468,7 +477,14 @@ func first_service(soul: Dictionary) -> bool:
 
 
 func has_commission(soul: Dictionary) -> bool:
-	return soul.case_id == BOATMAN_CASE and requirements[0].z <= BOATMAN_COMMISSION_WILL and requirements[1].z >= BOATMAN_COMMISSION_WILL
+	if soul.case_id != BOATMAN_CASE:
+		return false
+	var bounds := requirements_for(soul)
+	return bounds[0].z <= commission_will() and bounds[1].z >= commission_will()
+
+
+func commission_will() -> int:
+	return Planner.PERSONAL_INTERVAL[1].z if personal_requirements else BOATMAN_COMMISSION_WILL
 
 
 func service_bonus(soul: Dictionary) -> int:
@@ -481,7 +497,7 @@ static func doses_used(soul: Dictionary) -> int:
 
 func release_reward(soul: Dictionary, stats: Vector3i, dose_count: int) -> int:
 	var bonuses := int(first_service(soul))
-	if has_commission(soul) and stats.z == BOATMAN_COMMISSION_WILL:
+	if has_commission(soul) and stats.z == commission_will():
 		bonuses += 1
 	var full_reward := int(soul.fee) + service_bonus(soul) * bonuses
 	return floori(full_reward * pow(0.5, maxi(0, dose_count - 1)))
@@ -637,10 +653,10 @@ func preview(id: int, essence: bool, item: int) -> Dictionary:
 	var effect: Vector3i = medicine.effect
 	var after := (before + effect).clamp(Vector3i.ZERO, STAT_CEILING)
 	var dose_count := doses_used(soul) + 1
-	var eligible := is_eligible(after)
+	var eligible := is_eligible(after, soul)
 	return {
 		"name": medicine.name, "before": before, "after": after, "effect": effect,
-		"doses_used": dose_count,
+		"doses_used": dose_count, "eligible": eligible,
 		"reward": release_reward(soul, after, dose_count) if eligible else 0,
 	}
 
@@ -944,65 +960,35 @@ func brew(species: int) -> bool:
 
 
 func grant_upper_supply() -> void:
-	if upper_supply_claimed or requirements[1] == STAT_CEILING:
+	if upper_supply_claimed:
+		return
+	# Day two reserves its second ordinary seat for a guest needing a suppressant.
+	var plan: Dictionary = _guest_plans.get(1, {})
+	if plan.is_empty():
 		return
 	upper_supply_claimed = true
-	var plans: Array = _guest_plans.values().filter(func(plan: Dictionary) -> bool: return plan.has("stats"))
-	# Match each stocked dose to at most one guest using augmenting paths.
-	var assignments := {}
-	for guest in plans.size():
-		_match_stock(guest, plans, assignments, {})
-	var covered := {}
-	for guest in assignments.values():
-		covered[guest] = true
-	var remaining: Array = []
-	for guest in plans.size():
-		if not covered.has(guest):
-			remaining.append(plans[guest])
-	remaining.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _source_weight(a.source) < _source_weight(b.source))
-	var virtual_stock := essences.duplicate()
-	var target := mini(5, plans.size())
-	var count := covered.size()
-	for plan in remaining:
-		if count >= target:
-			break
-		var source := int(plan.source)
-		var missing := maxi(0, 3 - virtual_stock[source])
-		essences[source] += missing
-		virtual_stock[source] += missing - 3
-		count += 1
-	# For a sixth ordinary guest, keep one tail rather than a sixth guaranteed dose.
-	if plans.size() > target and remaining.size() > target - covered.size():
-		var source := int(remaining[target - covered.size()].source)
-		if virtual_stock[source] <= 0:
-			essences[source] += 1
+	var bounds := _bounds_for_case(plan.case_id)
+	for potion in potions:
+		if Planner.eligible(Planner.apply_dose(plan.stats, potion.effect), bounds):
+			return
+	var source: int = plan.source
+	essences[source] = maxi(essences[source], 3)
 
 
-func _source_weight(source: int) -> int:
-	var weight := int(Data.FISH[source].water[0])
-	if source == 7:
-		weight += int(Data.FISH[Data.STILLFIN].water[0])
-	return weight
-
-
-func _match_stock(guest: int, plans: Array, assignments: Dictionary, visited: Dictionary) -> bool:
-	for index in potions.size():
-		if visited.has(index) or not Planner.eligible(Planner.apply_dose(plans[guest].stats, potions[index].effect), requirements):
-			continue
-		visited[index] = true
-		if not assignments.has(index) or _match_stock(assignments[index], plans, assignments, visited):
-			assignments[index] = guest
-			return true
-	return false
+func grant_clara_supply() -> void:
+	if not clara_supply_claimed:
+		clara_supply_claimed = true
+		essences[Data.TEAR_MINNOW] += 3
 
 
 func save_rules() -> Dictionary:
-	return {"starter_supply": starter_supply_claimed, "upper_supply": upper_supply_claimed, "rng_state": str(_rng.state), "rng_seed": str(_rng.seed)}
+	return {"starter_supply": starter_supply_claimed, "upper_supply": upper_supply_claimed, "clara_supply": clara_supply_claimed, "rng_state": str(_rng.state), "rng_seed": str(_rng.seed)}
 
 
 func restore_rules(saved: Dictionary, legacy: bool = false) -> void:
 	starter_supply_claimed = bool(saved.get("starter_supply", legacy))
 	upper_supply_claimed = bool(saved.get("upper_supply", legacy or day >= 2))
+	clara_supply_claimed = bool(saved.get("clara_supply", false))
 	if saved.has("rng_seed"):
 		_rng.seed = int(saved.rng_seed)
 		_rng.state = int(saved.rng_state)

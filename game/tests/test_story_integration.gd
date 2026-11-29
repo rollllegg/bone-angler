@@ -37,7 +37,7 @@ func _run() -> void:
 	_check(session.preview(int(ordinary.id), false, bad_dose).after == expected and expected != before, "The third guest previews ordinary potion effects")
 	_check(session.serve(int(ordinary.id), false, bad_dose) and ordinary.stats == expected, "The third guest's attributes change after drinking")
 	_check(not session.can_release(int(ordinary.id)), "A guest below the requirements cannot be released")
-	ordinary.stats = session.requirements[0]
+	ordinary.stats = session.requirements_for(ordinary)[0]
 	_check(session.can_release(int(ordinary.id)), "Meeting the requirements allows release")
 	session.release_soul(int(ordinary.id))
 	_check(session.get_soul(int(ordinary.id)).is_empty(), "The third guest leaves after ordinary reception")
@@ -208,7 +208,7 @@ func _check_lyre_echo(session: Session) -> void:
 		session.advance(0.01)
 	var guest: Dictionary = session.souls.back()
 	_check(session.souls.size() == 3 and guest.case_id == Data.DROWNED_LYRE_PLAYER and guest.name == "殉情的琴手", "The returning lyre player takes an ordinary seat on day three")
-	_check(guest.stats == guest.stats.clamp(Vector3i.ONE, Vector3i.ONE * 10) and not session.is_eligible(guest.stats) and guest.before == guest.stats and not guest.has("story_case"), "The lyre player has visible stats and uses the regular admission rules")
+	_check(guest.stats == guest.stats.clamp(Vector3i.ONE, Vector3i.ONE * 10) and not session.can_release(guest.id) and guest.before == guest.stats and not guest.has("story_case"), "The lyre player has visible stats and a personal admission target")
 	var route: Array = session.save_day().plans["2"].route
 	for kind in route:
 		var medicine: Dictionary = Data.POTIONS[kind]
@@ -244,7 +244,7 @@ func _release_remaining(session: Session) -> void:
 		elif soul.has("story_case"):
 			_check(StoryTest.resolve_treatment_guest(session, int(soul.id)), "Scheduled soul can be treated and released")
 		else:
-			soul.stats = session.requirements[0]
+			soul.stats = session.requirements_for(soul)[0]
 			_check(session.release_soul(int(soul.id)), "Eligible ordinary guest can be released")
 
 

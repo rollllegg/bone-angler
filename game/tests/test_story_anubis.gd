@@ -37,7 +37,7 @@ func _run() -> void:
 			if soul.story_case != "anubis":
 				_check(StoryTest.resolve_treatment_guest(session, int(soul.id)), "The other stories close before the final hearing")
 			continue
-		soul.stats = session.requirements[0]
+		soul.stats = session.requirements_for(soul)[0]
 		_check(session.release_soul(int(soul.id)), "The ordinary day-three guests leave first")
 	_check(session.souls.size() == 1 and not session.awaiting_day_report, "Anubis is the last guest of the shift")
 

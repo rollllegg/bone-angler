@@ -25,6 +25,7 @@ const FISH := [
 ]
 const VARIANT := 10
 const RIVER_CARP := 1
+const TEAR_MINNOW := 6
 const STILLFIN := 11
 const LANTERN := 2
 const CHAIN := 3

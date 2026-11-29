@@ -246,7 +246,8 @@ func refresh() -> void:
 		var icon := UI.icon_rect(card, Data.fish_texture(specimen if specimen >= 0 else source), Rect2(60, 8, 160, 76))
 		if specimen < 0:
 			icon.modulate = UI.SILHOUETTE
-		var essence_name: String = data.essence if specimen >= 0 else UNKNOWN_ESSENCE
+		var identified := specimen >= 0 or (source == Data.TEAR_MINNOW and session.clara_supply_claimed)
+		var essence_name: String = data.essence if identified else UNKNOWN_ESSENCE
 		UI.label(card, "%s ×%d" % [essence_name, stock], Rect2(14, 86, 254, 32), 20, UI.CREAM)
 		var status := "%d级材料 · 可炼 %d 剂" % [data.tier, stock / 3] if specimen >= 0 else "尚未捕获 · 可炼 %d 剂" % (stock / 3)
 		UI.label(card, status, Rect2(14, 124, 254, 24), 17, UI.GOLD if specimen >= 0 else UI.MUTED)
@@ -349,7 +350,7 @@ func _update_previews() -> void:
 
 func _update_brew_preview() -> void:
 	var source: Dictionary = Data.source_data(selected_source)
-	var discovered := _caught_specimen(selected_source) >= 0
+	var discovered := _caught_specimen(selected_source) >= 0 or (selected_source == Data.TEAR_MINNOW and session.clara_supply_claimed)
 	_source_title.text = "%s · %d级材料" % [source.essence, source.tier] if discovered else UNKNOWN_ESSENCE
 	_source_note.text = "消耗同种原液 3 份，每炉必得一剂成品。\n库存 %d 份，可炼 %d 剂，尾料 %d 份。" % [session.essences[selected_source], session.essences[selected_source] / 3, session.essences[selected_source] % 3]
 	mix_button.disabled = session.paused or not session.can_brew(selected_source)

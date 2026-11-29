@@ -203,6 +203,7 @@ func _check_guest_and_guards() -> void:
 	_demo.shop.select_guest(1)
 	var guest := session.get_soul(1)
 	guest.stats = Vector3i(3, 6, 9)
+	session.personal_requirements = false
 	session.requirements = [Vector3i(4, 5, 6), Vector3i(8, 7, 8)]
 	_tap(KEY_TAB)
 	_check(codex._guest.visible and codex._guest_name.text == guest.name and codex._guest_stats[0].text == "智慧 3 [4–8]", "Reception drawer shows the selected guest, current values, and thresholds")

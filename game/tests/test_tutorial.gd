@@ -109,9 +109,9 @@ func _check_first_order() -> void:
 	var session := demo.session
 	var fishing := demo.qte
 	_check(demo.tutorial_active and demo.tutorial_step == 1 and demo.current_location == "River", "Choosing the tutorial starts step 1 at the river")
-	_check(session.requirements == [Vector3i(0, 7, 7), Vector3i(10, 10, 10)], "Tutorial fixes the day-one admission window")
 	var guest := session.get_soul(Session.TUTORIAL_GUEST_ID)
-	_check(guest.get("case_id") == 1 and guest.stats.y == 6 and not session.is_eligible(guest.stats) and session.souls.size() == 1, "The postman is the only immediate arrival")
+	_check(session.requirements_for(guest) == [Vector3i(0, 6, 0), Vector3i(10, 8, 10)], "Tutorial shows only the postman's emotional target")
+	_check(guest.get("case_id") == 1 and guest.stats.y == 4 and not session.can_release(guest.id) and session.souls.size() == 1, "The postman is the only immediate arrival")
 	var interval := session.spawn_remaining
 	session.advance(180.0)
 	_check(session.tutorial_pause_arrivals and session.spawn_remaining == interval and session.souls.size() == 1, "The tutorial pauses future arrivals")
@@ -172,19 +172,19 @@ func _check_first_order() -> void:
 	_check(demo._tutorial_overlay._opening.has_point(demo.soul_hud.get_rect().get_center())
 		and demo._tutorial_overlay._opening.has_point(demo._dose_scroll.get_rect().get_center()), "Reception exposes the stat ranges and the medicine list together")
 	_click(demo._dose_buttons[0])
-	_check(demo.tutorial_step == 5 and demo._selected_dose == [false, session.potions[0].id] and session.is_eligible(demo.soul_hud.preview.after), "Selecting medicine previews admission and guides serving")
+	_check(demo.tutorial_step == 5 and demo._selected_dose == [false, session.potions[0].id] and demo.soul_hud.preview.eligible, "Selecting medicine previews admission and guides serving")
 	_key(KEY_C)
 	_check(demo.tutorial_step == 4, "Cancelling a selected dose returns to preview")
 	_key(KEY_S)
 	_click(demo._serve_button)
-	_check(session.can_release(Session.TUTORIAL_GUEST_ID) and session.is_eligible(guest.stats) and session.essences[Data.RIVER_CARP] == 3 and session.potions.is_empty()
+	_check(session.can_release(Session.TUTORIAL_GUEST_ID) and session.essences[Data.RIVER_CARP] == 3 and session.potions.is_empty()
 		and demo._tutorial_overlay._opening.has_point(demo._release_button.get_rect().get_center()), "One dose qualifies the postman and exposes release")
 	_key(KEY_SHIFT)
 	_check(demo.tutorial_step == 6 and session.released_count == 1 and session.tutorial_pause_arrivals and not demo._tutorial_overlay._opening.has_area(),
 		"Release opens an unshaded summary while keeping the schedule paused")
 	_key(KEY_ENTER)
-	_check(demo.tutorial_completed and not demo.tutorial_active and not session.tutorial_pause_arrivals and session.total_guests() == 30,
-		"Confirming the summary restores regular arrivals and keeps the five-day roster")
+	_check(demo.tutorial_completed and not demo.tutorial_active and not session.tutorial_pause_arrivals and session.total_guests() == Session.DAY_COUNT * Session.GUESTS_PER_DAY,
+		"Confirming the summary restores regular arrivals and keeps the full roster")
 	session.advance(interval - 0.1)
 	_check(session.souls.is_empty(), "The next guest receives the full arrival interval")
 	session.advance(Data.ARRIVAL_MAX * 5)
@@ -287,8 +287,7 @@ func _check_tips() -> void:
 	demo.shop.select_guest(int(story_soul.id))
 	_expect_tip("tip_story_guest")
 	_close_tip()
-	session._open_day(2)
-	session.state_changed.emit()
+	demo.shop.select_guest(4)
 	_expect_tip("tip_day2_upper")
 	_close_tip()
 	demo._show_location("Alchemy")

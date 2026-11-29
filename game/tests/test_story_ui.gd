@@ -39,9 +39,7 @@ func _run() -> void:
 	_demo.shop.select_guest(int(ordinary.id))
 	_demo._refresh_shared()
 	_check(_demo.soul_hud._state_label.text == "待调配", "The third guest HUD shows that medicine is required")
-	for axis in 3:
-		if session.requirements[0][axis] > 0 or session.requirements[1][axis] < 10:
-			_check(_demo.soul_hud._status_labels[axis].text != "免检", "The third guest HUD checks each required attribute")
+	_check(_demo.soul_hud._legend_label.text.contains("意志 6～8") and _demo.soul_hud._status_labels[1].text == "不限", "The third guest HUD shows the personal will target")
 	_arrive(3)
 	_check(str(session.souls[5].get("story_case", "")) == "wukong", "Wukong is the sixth and final guest on day one")
 	_demo.shop.select_guest(6)
@@ -301,7 +299,7 @@ func _finish_remaining_guests() -> void:
 		if soul.has("story_case"):
 			_check(StoryTest.resolve_treatment_guest(session, int(soul.id)), "A treated story guest can still be released")
 			continue
-		soul.stats = session.requirements[0]
+		soul.stats = session.requirements_for(soul)[0]
 		_check(session.release_soul(int(soul.id)), "An eligible ordinary guest can still be released")
 
 

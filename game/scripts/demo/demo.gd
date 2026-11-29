@@ -41,7 +41,7 @@ const CATCH_BOX_SIZES := [Vector2(184, 112), Vector2(236, 144), Vector2(288, 176
 const TUTORIAL_TIPS := {
 	"tip_mix": "捕获鱼后原液自动入库。在炼药台选一种原液，消耗三份炼成一剂固定药效的成品。",
 	"tip_off_river_bite": "离开河岸也会继续候鱼。看到红色 ! 后，3 秒内按 Q 返回河岸开拉。",
-	"tip_day2_upper": "今日要求有属性上限。超标时可用静鳍鳅、泪纹鲦或墨眼鳉炼出的负向药剂调回区间。",
+	"tip_day2_upper": "这位来客有属性偏高。可用静鳍鳅、泪纹鲦或墨眼鳉炼出的药剂调回目标区间。",
 	"tip_market_supply": "按 Q / E 前往市场补饵或升级钓组。握柄耐久归零后，可在市场临修或整修。",
 	"tip_concentrate": "获得了「浓缩的灵魂」。到炼药台的「强化成品」，可将一剂药的任一属性微调 ±1。",
 	"tip_story_guest": "点击立绘上的可疑处调查。留意对话中的名字，可以用右下角的按钮呼唤真名。",
@@ -169,9 +169,23 @@ var _rig_option_cursor := 0
 var _rig_option_buttons: Array[Button] = []
 
 # Shop / Reception UI (zero dropdowns)
-var _queue_box: HFlowContainer
+var _queue_viewport: Control
 var _queue_buttons: Array[Button] = []
+var _queue_button_ids: Array[int] = []
 var _queue_empty: Label
+var _queue_title: Label
+var _queue_prev_btn: Button
+var _queue_next_btn: Button
+var _queue_hint_bar: Control
+var _queue_hint_left: Label
+var _queue_hint_center: Label
+var _queue_hint_right: Label
+var _queue_last_selected_id: int = -1
+var _queue_slide_dir: int = 0
+var _queue_slide_tween: Tween
+var _queue_anim_time: float = 0.0
+var _queue_flash_dir: int = 0
+var _queue_flash_timer: float = 0.0
 var _guest_state: Label
 var _arrival: Label
 var _service_fee: Label
@@ -568,65 +582,83 @@ func _build_shop_ui() -> void:
 	_shop_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage.add_child(_shop_ui)
 
-	# 1. Top-Left: Soul Knight Style Attribute HUD (Image 2 inspired, with semi-transparent preview!)
+	# 1. Top-Left: Soul Knight Style Attribute HUD (compact width so center dialog has more room)
 	soul_hud = SoulHUD.new()
 	soul_hud.name = "SoulStatusHUD"
 	soul_hud.position = Vector2(28, 112)
-	soul_hud.size = Vector2(448, 232)
+	soul_hud.size = Vector2(384, 216)
 	_shop_ui.add_child(soul_hud)
 
-	# 2. Below Top-Left HUD: Direct Scrollable Potion List (NO dropdown!)
-	UI.panel(_shop_ui, Rect2(28, 354, 448, 594), "dark_wood")
-	UI.icon_rect(_shop_ui, UI.ICON_POTION, Rect2(48, 370, 30, 30))
-	UI.label(_shop_ui, "调配药剂列表", Rect2(86, 368, 220, 34), 22, UI.GOLD)
-	var tip := UI.label(_shop_ui, "W / S  选药剂", Rect2(288, 372, 168, 28), 16, UI.MINT)
+	# 2. Below Top-Left HUD: Direct Scrollable Potion List (compact width)
+	UI.panel(_shop_ui, Rect2(28, 338, 384, 610), "dark_wood")
+	UI.icon_rect(_shop_ui, UI.ICON_POTION, Rect2(44, 353, 26, 26))
+	UI.label(_shop_ui, "调配药剂列表", Rect2(76, 350, 166, 32), 20, UI.GOLD)
+	var tip := UI.label(_shop_ui, "W / S  选药剂", Rect2(244, 354, 152, 26), 15, UI.MINT)
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
-	_dose_scroll = UI.create_scroll(_shop_ui, Rect2(44, 412, 416, 404))
+	_dose_scroll = UI.create_scroll(_shop_ui, Rect2(42, 390, 356, 430))
 	_dose_list = VBoxContainer.new()
 	_dose_list.add_theme_constant_override("separation", 8)
 	_dose_scroll.add_child(_dose_list)
-	_dose_empty = UI.label(_shop_ui, "暂无成品药\n按 E 前往炼药台，用三份原液炼药", Rect2(56, 548, 392, 86), 20, UI.MUTED)
+	_dose_empty = UI.label(_shop_ui, "暂无成品药\n按 E 前往炼药台，用三份原液炼药", Rect2(48, 536, 344, 86), 18, UI.MUTED)
 	_dose_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	UI.panel(_shop_ui, Rect2(44, 824, 416, 40), "wood_inset")
-	_dose_preview = UI.label(_shop_ui, "点击上方药剂查看属性变化预览", Rect2(54, 826, 396, 36), 17, UI.CREAM)
+	UI.panel(_shop_ui, Rect2(42, 828, 356, 38), "wood_inset")
+	_dose_preview = UI.label(_shop_ui, "点击上方药剂查看属性变化预览", Rect2(50, 830, 340, 34), 16, UI.CREAM)
 	_dose_preview.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_dose_preview.clip_text = true
-	_serve_button = UI.button(_shop_ui, "空格  端上所选药剂", Rect2(44, 872, 416, 58), _serve_dose, true)
-	_serve_button.add_theme_font_size_override("font_size", 22)
+	_serve_button = UI.button(_shop_ui, "空格  端上所选药剂", Rect2(42, 874, 356, 56), _serve_dose, true)
+	_serve_button.add_theme_font_size_override("font_size", 20)
 
-	# 3. Top-Center: Guest Speech Parchment Box (floating above guest, open counter!)
-	UI.panel(_shop_ui, Rect2(492, 112, 578, 116), "parchment")
-	_dialog_speaker = UI.label(_shop_ui, "", Rect2(516, 122, 380, 22), 16, Color("eef2f8"))
+	# 3. Top-Center: Enlarged Guest Speech Parchment Box (floating above guest)
+	UI.panel(_shop_ui, Rect2(428, 112, 772, 168), "parchment")
+	_dialog_speaker = UI.label(_shop_ui, "", Rect2(452, 124, 540, 26), 18, Color("eef2f8"))
 	_dialog_speaker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_dialog_speaker.hide()
-	_dialog = UI.label(_shop_ui, "", Rect2(516, 146, 530, 50), 21, UI.CREAM)
+	_dialog = UI.label(_shop_ui, "", Rect2(452, 154, 724, 96), 23, UI.CREAM)
 	_dialog.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dialog.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_dialog.gui_input.connect(_on_dialog_input)
-	_dialog_hint = UI.label(_shop_ui, "F 继续", Rect2(954, 192, 92, 18), 15, UI.GOLD)
+	_dialog_hint = UI.label(_shop_ui, "F 继续", Rect2(1070, 248, 106, 22), 16, UI.GOLD)
 	_dialog_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_dialog_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_dialog_hint.hide()
-	_payout_notice = UI.label(_shop_ui, "", Rect2(516, 232, 530, 34), 20, UI.GOLD)
+	_payout_notice = UI.label(_shop_ui, "", Rect2(452, 286, 724, 34), 20, UI.GOLD)
 
-	# 4. Top-Right: Compact Waiting Queue in Sky (keeps underworld gate 100% visible!)
-	UI.panel(_shop_ui, Rect2(1086, 112, 506, 166), "dark_wood")
-	UI.icon_rect(_shop_ui, UI.ICON_SOUL, Rect2(1106, 126, 28, 28))
-	UI.label(_shop_ui, "门前等候 · A / D", Rect2(1142, 124, 184, 32), 20, UI.MINT)
-	_arrival = UI.label(_shop_ui, "", Rect2(1300, 126, 272, 28), 16, UI.MUTED)
+	# 4. Top-Right: Single-Slot Waiting Queue Carousel with Animated A/D Hint
+	UI.panel(_shop_ui, Rect2(1216, 112, 376, 142), "dark_wood")
+	UI.icon_rect(_shop_ui, UI.ICON_SOUL, Rect2(1232, 125, 24, 24))
+	_queue_title = UI.label(_shop_ui, "门前等候", Rect2(1262, 123, 148, 28), 18, UI.MINT)
+	_arrival = UI.label(_shop_ui, "", Rect2(1408, 125, 168, 24), 14, UI.MUTED)
 	_arrival.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_arrival.gui_input.connect(_on_story_lab_reset_input)
 
-	var q_scroll := UI.create_scroll(_shop_ui, Rect2(1102, 162, 474, 102))
-	_queue_box = HFlowContainer.new()
-	_queue_box.custom_minimum_size = Vector2(458, 0)
-	_queue_box.add_theme_constant_override("h_separation", 8)
-	_queue_box.add_theme_constant_override("v_separation", 6)
-	q_scroll.add_child(_queue_box)
-	_queue_empty = UI.label(_shop_ui, "暂无人排队等候", Rect2(1110, 188, 458, 40), 18, UI.MUTED)
+	_queue_prev_btn = UI.button(_shop_ui, "◀", Rect2(1228, 159, 44, 42), _switch_guest.bind(-1), false)
+	_queue_prev_btn.add_theme_font_size_override("font_size", 18)
+	_queue_viewport = Control.new()
+	_queue_viewport.position = Vector2(1276, 159)
+	_queue_viewport.size = Vector2(256, 42)
+	_queue_viewport.clip_contents = true
+	_queue_viewport.mouse_filter = Control.MOUSE_FILTER_PASS
+	_shop_ui.add_child(_queue_viewport)
+	_queue_empty = UI.label(_shop_ui, "暂无人排队等候", Rect2(1276, 159, 256, 42), 16, UI.MUTED)
 	_queue_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_queue_next_btn = UI.button(_shop_ui, "▶", Rect2(1536, 159, 44, 42), _switch_guest.bind(1), false)
+	_queue_next_btn.add_theme_font_size_override("font_size", 18)
+
+	_queue_hint_bar = Control.new()
+	_queue_hint_bar.position = Vector2(1228, 207)
+	_queue_hint_bar.size = Vector2(352, 36)
+	_queue_hint_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_queue_hint_bar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_queue_hint_bar.draw.connect(_draw_queue_hint_bar)
+	_shop_ui.add_child(_queue_hint_bar)
+	_queue_hint_left = UI.label(_queue_hint_bar, "◀ A", Rect2(8, 2, 56, 26), 15, UI.MINT)
+	_queue_hint_left.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_queue_hint_center = UI.label(_queue_hint_bar, "A / D 移动查看", Rect2(70, 0, 212, 24), 15, UI.CREAM)
+	_queue_hint_center.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_queue_hint_right = UI.label(_queue_hint_bar, "D ▶", Rect2(288, 2, 56, 26), 15, UI.MINT)
+	_queue_hint_right.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	# 5. Bottom-Right: Fee, Commission & Release Button
 	UI.panel(_shop_ui, Rect2(1148, 728, 444, 220), "dark_wood")
@@ -641,8 +673,8 @@ func _build_shop_ui() -> void:
 
 	story_panel = StoryPanel.new()
 	story_panel.name = "TrueNameChallenge"
-	story_panel.position = Vector2(500, 232)
-	story_panel.size = Vector2(562, 104)
+	story_panel.position = Vector2(448, 286)
+	story_panel.size = Vector2(732, 104)
 	_shop_ui.add_child(story_panel)
 
 	judgment_panel = JudgmentPanel.new()
@@ -764,7 +796,7 @@ func _show_tutorial_step() -> void:
 	var usable := false
 	for potion in session.potions:
 		var preview := session.preview(Session.TUTORIAL_GUEST_ID, false, potion.id)
-		usable = usable or (not preview.is_empty() and session.is_eligible(preview.after))
+		usable = usable or bool(preview.get("eligible", false))
 	if usable or session.can_release(Session.TUTORIAL_GUEST_ID):
 		_show_tutorial_reception(session.can_release(Session.TUTORIAL_GUEST_ID))
 		return
@@ -822,14 +854,14 @@ func _show_tutorial_reception(ready_to_release: bool) -> void:
 		_show_tutorial_target("放行来客", "按 Shift 或点击「放行」。一剂达标可拿全额奖金，\n从第二剂起，每多用一剂，奖金减半。", _release_button, Vector2(518, 670))
 	elif selected:
 		var preview := session.preview(shop.selected_id, _selected_dose[0], _selected_dose[1])
-		var message := "核对左上角的药效预览，再按 Space 或点击端药。\n给邮差选择能补充情感的成品药，达到当天要求即可。"
-		if not session.is_eligible(preview.after):
+		var message := "核对左上角的药效预览，再按 Space 或点击端药。\n把邮差的情感补到他需要的区间。"
+		if not bool(preview.get("eligible", false)):
 			message = "预览显示这剂药还不能达标。可按 C 取消，\n重新选药，或端药后继续补足没达标的属性。"
-		_show_tutorial_target("端上药剂", message, _serve_button, Vector2(500, 690))
+		_show_tutorial_target("端上药剂", message, _serve_button, Vector2(436, 690))
 	else:
 		var medicine := "选中暖心药或通情药"
-		var message := "按 W / S 或点击%s。绿色区间是当日达标线。\n左上角的半透明预览会显示饮药后是否「→ 达标」。" % medicine
-		_tutorial_overlay.set_step(4, "查看区间与药效", message, _tutorial_rect(soul_hud).merge(_tutorial_rect(_dose_scroll)), Vector2(500, 358))
+		var message := "按 W / S 或点击%s。绿色区间是来客的目标。\n左上角的半透明预览会显示饮药后是否「→ 达标」。" % medicine
+		_tutorial_overlay.set_step(4, "查看区间与药效", message, _tutorial_rect(soul_hud).merge(_tutorial_rect(_dose_scroll)), Vector2(436, 358))
 
 
 func _tutorial_rect(control: Control) -> Rect2:
@@ -842,11 +874,13 @@ func _show_tutorial_target(title: String, message: String, target: Control, card
 
 
 func _check_tutorial_tips() -> void:
-	var upper := session.requirements[1]
+	var guest := session.get_soul(shop.selected_id)
+	var upper := _guest_requirements(guest)[1]
+	var stats: Vector3i = guest.get("stats", Vector3i.ZERO)
 	var conditions := {
 		"tip_mix": current_location == "Alchemy" and session.essences.reduce(func(total: int, count: int) -> int: return total + count, 0) >= 3,
 		"tip_off_river_bite": qte.phase == Fishing.Phase.AWAITING_RETURN,
-		"tip_day2_upper": session.day >= 2 and mini(upper.x, mini(upper.y, upper.z)) < Session.STAT_MAX,
+		"tip_day2_upper": current_location == "Shop" and stats != stats.min(upper),
 		"tip_market_supply": not river.casting and not qte.is_busy() and (qte.durability() <= 2 or qte.bait_stock[qte.bait] == 0),
 		"tip_concentrate": session.concentrate > 0,
 		"tip_story_guest": current_location == "Shop" and session.has_story_case(shop.selected_id),
@@ -1182,7 +1216,7 @@ func load_progress(slot: int) -> bool:
 			if not soul.has("story_case"):
 				fees_to_recalculate.append(soul)
 	for soul in fees_to_recalculate:
-		soul.fee = session.service_fee(soul.before)
+		soul.fee = session.service_fee(soul.before, soul)
 	session.story_state.run["run.day"] = session.day
 	var saved_report = data.get("day_report", {})
 	session.day_story_entries.clear()
@@ -1234,6 +1268,8 @@ func load_progress(slot: int) -> bool:
 	qte.clear_tutorial_catch()
 	qte.restore_pending(saved_fishing)
 	session.restore_rules(data.get("alchemy_rules", {}), legacy_alchemy)
+	if session.souls.any(func(soul: Dictionary) -> bool: return soul.get("story_case", "") == "clara" and not soul.served):
+		session.grant_clara_supply()
 	_restore_tutorial(data.get("tutorial", {}), saved_fishing)
 	river.casting = bool(data.get("casting", false)) and not qte.is_busy()
 	river.cast_elapsed = float(data.get("cast_elapsed", 0.0))
@@ -1557,9 +1593,12 @@ func _set_codex_open(expanded: bool) -> void:
 
 func _refresh_codex_guest() -> void:
 	var guest := session.get_soul(shop.selected_id) if current_location == "Shop" else {}
-	var story = _selected_story_runtime() if not guest.is_empty() else null
-	var bounds: Array[Vector3i] = story.treatment_bounds if story != null and story.uses_treatment() else session.requirements
-	_codex.set_guest(guest, bounds)
+	_codex.set_guest(guest, _guest_requirements(guest))
+
+
+func _guest_requirements(guest: Dictionary) -> Array[Vector3i]:
+	var story = session.get_story_runtime(int(guest.id)) if guest.has("story_case") else null
+	return story.treatment_bounds if story != null and story.uses_treatment() else session.requirements_for(guest)
 
 
 func _toggle_codex_bookmark() -> void:
@@ -1765,12 +1804,96 @@ func _reception_key(code: Key) -> bool:
 
 
 func _switch_guest(direction: int) -> void:
+	if session.souls.is_empty() or session.paused or story_panel.is_typing():
+		return
+	_trigger_queue_flash(direction)
+	if session.souls.size() == 1:
+		_bump_single_queue_card(direction)
+		return
 	for i in session.souls.size():
 		if session.souls[i].id == shop.selected_id:
 			var index := posmod(i + direction, session.souls.size())
+			_queue_slide_dir = direction
 			shop.select_guest(session.souls[index].id)
-			UI.reveal(_queue_box.get_parent() as ScrollContainer, _queue_buttons[index])
 			return
+
+
+func _trigger_queue_flash(direction: int) -> void:
+	_queue_flash_dir = direction
+	_queue_flash_timer = 0.24
+	if _queue_hint_bar != null:
+		_queue_hint_bar.queue_redraw()
+
+
+func _bump_single_queue_card(direction: int) -> void:
+	if _queue_buttons.is_empty():
+		return
+	var btn := _queue_buttons[0]
+	if _queue_slide_tween != null and _queue_slide_tween.is_valid():
+		_queue_slide_tween.kill()
+	btn.position = Vector2.ZERO
+	_queue_slide_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_queue_slide_tween.tween_property(btn, "position:x", float(direction) * 8.0, 0.06)
+	_queue_slide_tween.tween_property(btn, "position:x", 0.0, 0.12)
+
+
+func _update_queue_hint_animation(delta: float) -> void:
+	if current_location != "Shop" or _queue_hint_bar == null:
+		return
+	var has_multi := session.souls.size() > 1 and not session.paused and not story_panel.is_typing()
+	if has_multi:
+		_queue_anim_time += delta
+	if _queue_flash_timer > 0.0:
+		_queue_flash_timer = maxf(_queue_flash_timer - delta, 0.0)
+	var bob := roundf(sin(_queue_anim_time * 4.5) * 2.5) if has_multi else 0.0
+	var flash_ratio := clampf(_queue_flash_timer / 0.24, 0.0, 1.0)
+	var left_kick := -roundf(flash_ratio * 4.0) if _queue_flash_dir < 0 else 0.0
+	var right_kick := roundf(flash_ratio * 4.0) if _queue_flash_dir > 0 else 0.0
+	_queue_hint_left.position.x = 8.0 - bob + left_kick
+	_queue_hint_right.position.x = 288.0 + bob + right_kick
+	var left_col := UI.GOLD if (_queue_flash_dir < 0 and flash_ratio > 0.05) else (UI.MINT if has_multi else UI.MUTED)
+	var right_col := UI.GOLD if (_queue_flash_dir > 0 and flash_ratio > 0.05) else (UI.MINT if has_multi else UI.MUTED)
+	_queue_hint_left.add_theme_color_override("font_color", left_col)
+	_queue_hint_right.add_theme_color_override("font_color", right_col)
+	_queue_hint_center.add_theme_color_override("font_color", UI.CREAM if has_multi else UI.MUTED)
+	_queue_hint_bar.queue_redraw()
+
+
+func _draw_queue_hint_bar() -> void:
+	var has_multi := session.souls.size() > 1 and not session.paused and not story_panel.is_typing()
+	var flash_ratio := clampf(_queue_flash_timer / 0.24, 0.0, 1.0)
+	var left_active := _queue_flash_dir < 0 and flash_ratio > 0.05
+	var right_active := _queue_flash_dir > 0 and flash_ratio > 0.05
+	var left_rect := Rect2(_queue_hint_left.position.x - 2.0, 3.0, 60.0, 24.0)
+	var right_rect := Rect2(_queue_hint_right.position.x - 2.0, 3.0, 60.0, 24.0)
+	_draw_queue_key_pill(left_rect, left_active, has_multi)
+	_draw_queue_key_pill(right_rect, right_active, has_multi)
+
+	var count := session.souls.size()
+	if count > 1:
+		var dot_size := 5.0
+		var gap := 7.0
+		var total_w := count * dot_size + (count - 1) * gap
+		var start_x := floorf((_queue_hint_bar.size.x - total_w) * 0.5)
+		var dot_y := 27.0
+		for i in count:
+			var soul := session.souls[i]
+			var sid := int(soul["id"])
+			var is_sel := sid == shop.selected_id
+			var eligible := not soul.has("story_case") and session.can_release(sid)
+			var col := UI.GOOD if eligible else (UI.GOLD if is_sel else Color(UI.MUTED, 0.45))
+			var rect := Rect2(start_x + i * (dot_size + gap), dot_y - (1.0 if is_sel else 0.0), dot_size + (2.0 if is_sel else 0.0), dot_size + (2.0 if is_sel else 0.0))
+			if is_sel:
+				rect.position.x -= 1.0
+				_queue_hint_bar.draw_rect(rect.grow(1.0), Color("18101c"))
+			_queue_hint_bar.draw_rect(rect, col)
+
+
+func _draw_queue_key_pill(rect: Rect2, active: bool, enabled: bool) -> void:
+	var fill := Color("3b2c20") if active else (Color("241d2c") if enabled else Color("1d1924"))
+	var border := UI.GOLD if active else (Color(UI.MINT, 0.72) if enabled else Color(UI.MUTED, 0.35))
+	_queue_hint_bar.draw_rect(rect, fill)
+	_queue_hint_bar.draw_rect(rect, border, false, 2.0)
 
 
 func _queue_pull(code: int, direction: int) -> void:
@@ -1951,7 +2074,7 @@ func _refresh_shared() -> void:
 			if session.first_service(selected):
 				_service_fee.text += "　首次 +%d 枚" % bonus
 			if session.has_commission(selected):
-				_service_fee.text += "\n个人委托：意志达到 %d　+%d 枚" % [Session.BOATMAN_COMMISSION_WILL, bonus]
+				_service_fee.text += "\n个人委托：意志达到 %d　+%d 枚" % [session.commission_will(), bonus]
 			var dose_count := Session.doses_used(selected)
 			if ready and dose_count > 1:
 				_service_fee.text = "已用 %d 剂　放行奖金 %d 枚" % [dose_count, session.release_reward(selected, selected.stats, dose_count)]
@@ -1979,21 +2102,21 @@ func _refresh_shared() -> void:
 			_dialog.text = "饮药后感觉变化明显：\n%s" % Data.effect_text(selected.stats - selected.before)
 			speaker_name = str(selected.get("name", ""))
 		else:
-			_dialog.text = "请帮我补全灵魂，让我能通过冥府之门。"
+			_dialog.text = session.guest_greeting(selected)
 			speaker_name = str(selected.get("name", ""))
 
 	if speaker_name != "":
 		_dialog_speaker.text = speaker_name
 		_dialog_speaker.add_theme_color_override("font_color", UI.GOLD if speaker_gold else Color("eef2f8"))
 		_dialog_speaker.show()
-		_dialog.position = Vector2(516, 146)
-		_dialog.size = Vector2(530, 50)
+		_dialog.position = Vector2(452, 154)
+		_dialog.size = Vector2(724, 96)
 		_dialog.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	else:
 		_dialog_speaker.text = ""
 		_dialog_speaker.hide()
-		_dialog.position = Vector2(516, 128)
-		_dialog.size = Vector2(530, 68)
+		_dialog.position = Vector2(452, 130)
+		_dialog.size = Vector2(724, 120)
 		_dialog.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 	_sync_story_cues(story if current_location == "Shop" and not session.paused else null)
@@ -2005,24 +2128,101 @@ func _refresh_shared() -> void:
 
 
 func _rebuild_queue() -> void:
-	UI.clear_cards(_queue_box)
-	_queue_buttons.clear()
-	_queue_empty.visible = session.souls.is_empty()
+	var new_ids: Array[int] = []
 	for soul in session.souls:
+		new_ids.append(int(soul["id"]))
+	var same_list := new_ids == _queue_button_ids
+	var locked := session.paused or story_panel.is_typing()
+
+	if not same_list:
+		if _queue_slide_tween != null and _queue_slide_tween.is_valid():
+			_queue_slide_tween.kill()
+		for child in _queue_viewport.get_children():
+			_queue_viewport.remove_child(child)
+			child.queue_free()
+		_queue_buttons.clear()
+		_queue_button_ids = new_ids
+		for soul in session.souls:
+			var sid: int = int(soul["id"])
+			var btn := Button.new()
+			btn.position = Vector2.ZERO
+			btn.size = _queue_viewport.size
+			btn.custom_minimum_size = _queue_viewport.size
+			btn.pressed.connect(func() -> void: shop.select_guest(sid))
+			_queue_viewport.add_child(btn)
+			_queue_buttons.append(btn)
+			var lbl := UI.label(btn, "", Rect2(10, 4, _queue_viewport.size.x - 20.0, _queue_viewport.size.y - 8.0), 16, UI.CREAM)
+			lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			lbl.clip_text = true
+
+	var selected_idx := -1
+	var prev_idx := -1
+	for i in session.souls.size():
+		var soul := session.souls[i]
 		var sid: int = int(soul["id"])
 		var is_sel := sid == shop.selected_id
-		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(224, 30)
-		btn.disabled = session.paused or story_panel.is_typing()
+		if is_sel:
+			selected_idx = i
+		if sid == _queue_last_selected_id:
+			prev_idx = i
+		var btn := _queue_buttons[i]
+		btn.disabled = locked
 		UI.style_slot_button(btn, is_sel, false)
-		btn.pressed.connect(func() -> void: shop.select_guest(sid))
-		_queue_box.add_child(btn)
-		_queue_buttons.append(btn)
 		var eligible := not soul.has("story_case") and session.can_release(sid)
 		var dot_col := UI.GOOD if eligible else UI.GOLD
 		var queue_name := str(soul.get("story_lab_label", soul.name)) if story_lab else str(soul.name)
-		var lbl := UI.label(btn, ("● " if eligible else "") + queue_name, Rect2(10, 2, 204, 26), 15, dot_col if is_sel else UI.CREAM)
-		lbl.clip_text = true
+		for child in btn.get_children():
+			if child is Label:
+				child.text = ("● " if eligible else "") + queue_name
+				child.add_theme_color_override("font_color", dot_col if is_sel else UI.CREAM)
+				break
+
+	_queue_empty.visible = session.souls.is_empty()
+	_queue_title.text = "门前等候" if session.souls.is_empty() else "门前等候  %d / %d" % [maxi(selected_idx + 1, 1), session.souls.size()]
+	var can_switch := not locked and session.souls.size() > 1
+	_queue_prev_btn.disabled = not can_switch
+	_queue_next_btn.disabled = not can_switch
+
+	var slide_dir := _queue_slide_dir
+	_queue_slide_dir = 0
+	var should_slide := same_list and slide_dir != 0 and prev_idx >= 0 and selected_idx >= 0 and prev_idx != selected_idx
+	_queue_last_selected_id = shop.selected_id
+
+	if should_slide:
+		if _queue_slide_tween != null and _queue_slide_tween.is_valid():
+			_queue_slide_tween.kill()
+		for i in _queue_buttons.size():
+			if i != prev_idx and i != selected_idx:
+				_queue_buttons[i].visible = false
+				_queue_buttons[i].position = Vector2.ZERO
+				_queue_buttons[i].modulate.a = 1.0
+		var outgoing := _queue_buttons[prev_idx]
+		var incoming := _queue_buttons[selected_idx]
+		var w := _queue_viewport.size.x
+		outgoing.visible = true
+		outgoing.position = Vector2.ZERO
+		outgoing.modulate.a = 1.0
+		incoming.visible = true
+		incoming.position = Vector2(float(slide_dir) * w, 0.0)
+		incoming.modulate.a = 0.25
+		_queue_slide_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_queue_slide_tween.tween_property(outgoing, "position:x", -float(slide_dir) * w, 0.18)
+		_queue_slide_tween.tween_property(outgoing, "modulate:a", 0.0, 0.14)
+		_queue_slide_tween.tween_property(incoming, "position:x", 0.0, 0.18)
+		_queue_slide_tween.tween_property(incoming, "modulate:a", 1.0, 0.15)
+		_queue_slide_tween.chain().tween_callback(func() -> void:
+			if is_instance_valid(outgoing) and outgoing != incoming:
+				outgoing.visible = false
+				outgoing.position = Vector2.ZERO
+				outgoing.modulate.a = 1.0
+		)
+	elif _queue_slide_tween == null or not _queue_slide_tween.is_running():
+		for i in _queue_buttons.size():
+			_queue_buttons[i].visible = (i == selected_idx)
+			_queue_buttons[i].position = Vector2.ZERO
+			_queue_buttons[i].modulate.a = 1.0
+	if _queue_hint_bar != null:
+		_queue_hint_bar.queue_redraw()
 
 
 func _rebuild_dose_list() -> void:
@@ -2051,18 +2251,18 @@ func _rebuild_dose_list() -> void:
 			continue
 		var is_sel: bool = _selected_dose != null and _selected_dose == key
 		var card := Button.new()
-		card.custom_minimum_size = Vector2(398, 78)
+		card.custom_minimum_size = Vector2(338, 72)
 		card.disabled = session.paused
 		UI.style_slot_button(card, is_sel, false)
 		card.pressed.connect(_select_dose.bind(key))
 		_dose_list.add_child(card)
 		_dose_buttons.append(card)
 
-		UI.icon_rect(card, UI.ICON_ESSENCE if key[0] else UI.ICON_POTION, Rect2(12, 20, 34, 34))
-		var name_lbl := UI.label(card, str(row[0]), Rect2(54, 8, 330, 28), 18, UI.GOLD if is_sel else UI.CREAM)
+		UI.icon_rect(card, UI.ICON_ESSENCE if key[0] else UI.ICON_POTION, Rect2(10, 19, 32, 32))
+		var name_lbl := UI.label(card, str(row[0]), Rect2(48, 7, 280, 26), 17, UI.GOLD if is_sel else UI.CREAM)
 		name_lbl.clip_text = true
-		var eff_row := UI.make_effect_row(dose.effect, 20, 17, false)
-		eff_row.position = Vector2(54, 42)
+		var eff_row := UI.make_effect_row(dose.effect, 18, 16, false)
+		eff_row.position = Vector2(48, 38)
 		card.add_child(eff_row)
 
 
@@ -2108,12 +2308,14 @@ func _refresh_dose() -> void:
 			_dose_preview.text = "预览饮后：%d / %d / %d" % [after.x, after.y, after.z]
 		elif story.can_bypass_treatment():
 			_dose_preview.text = "已恢复真名，可以直接放行"
+		elif str(selected.get("story_case", "")) == "clara" and session.essences[Data.TEAR_MINNOW] >= 3:
+			_dose_preview.text = "接待补给已入库：泪纹原液可炼制减情感药。"
 		else:
 			_dose_preview.text = "按 W / S 选择药剂，预览属性变化"
 		_dose_preview.add_theme_color_override("font_color", UI.GOOD if preview.get("eligible", false) or story.can_bypass_treatment() else UI.MUTED)
 		return
 	if story != null:
-		soul_hud.set_state(selected, {}, session.day, session.requirements)
+		soul_hud.set_state(selected, {}, session.day, session.requirements_for(selected))
 		if judgment_panel != null and judgment_panel.is_active():
 			_serve_button.disabled = true
 			_dose_preview.text = "正在称量……"
@@ -2141,14 +2343,14 @@ func _refresh_dose() -> void:
 	var preview := {}
 	if _selected_dose != null:
 		preview = session.preview(shop.selected_id, _selected_dose[0], _selected_dose[1])
-	soul_hud.set_state(selected, preview, session.day, session.requirements)
+	soul_hud.set_state(selected, preview, session.day, session.requirements_for(selected))
 	_serve_button.disabled = session.paused or preview.is_empty()
 	if preview.is_empty():
 		_dose_preview.text = "按 W / S 选择药剂，预览属性变化"
 		_dose_preview.add_theme_color_override("font_color", UI.MUTED)
 	else:
 		var after: Vector3i = preview.after
-		var ok := session.is_eligible(after)
+		var ok := bool(preview.eligible)
 		_dose_preview.text = "预览饮后：%d / %d / %d　%s" % [after.x, after.y, after.z, "放行 %d 枚" % int(preview.reward) if ok else "仍需继续调整"]
 		_dose_preview.add_theme_color_override("font_color", UI.GOOD if ok else UI.GOLD)
 
@@ -2473,6 +2675,7 @@ func _process(delta: float) -> void:
 		if _bone_notice_remaining == 0.0:
 			_refresh_river_notice()
 	_refresh_river()
+	_update_queue_hint_animation(delta)
 	if story_lab:
 		_arrival.text = "N / 点击：重置全部 NPC"
 	elif session.tutorial_pause_arrivals:

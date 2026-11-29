@@ -107,7 +107,7 @@ func _run() -> void:
 	_check(demo.shop.story_sprite == "wukong_monkey" and demo._story_action_button.text == "拒绝入境", "load restores the revealed portrait and refusal action")
 
 	var restored_clara = demo.session.get_story_runtime(4)
-	_check(restored_clara.flags["clue.braid"] and restored_clara.stats == Vector3i(4, 9, 3), "Clara's clue and partially treated stats survive the save")
+	_check(restored_clara.flags["clue.braid"] and restored_clara.stats == Vector3i(10, 9, 8), "Clara's clue and unresolved fear survive the save")
 	_check(restored_clara.doses_used == 1 and restored_clara.can_feed_potion() and not restored_clara.choose("admit"), "A partially treated soul can get another dose without bypassing the gate")
 	var restored_vera = demo.session.get_story_runtime(5)
 	_check(restored_vera.get_node_id() == "inspect" and restored_vera.is_awaiting_choice(), "A save paused in Vera's old eye clue resumes at her choices")
@@ -116,7 +116,7 @@ func _run() -> void:
 	var ordinary: Dictionary = demo.session.get_soul(3)
 	_check(not ordinary.has("fixed_stats") and not ordinary.has("anubis_disguise") and not ordinary.has("story_case"), "loading retires the old observer flags")
 	_check(ordinary.stats == Vector3i(10, 10, 10), "migration preserves saved guest attributes")
-	_check(int(ordinary.fee) == demo.session.service_fee(ordinary.before), "migration restores ordinary service pricing")
+	_check(int(ordinary.fee) == demo.session.service_fee(ordinary.before, ordinary), "migration restores ordinary service pricing")
 	demo.session._add_potion("test", "旧存档测试药", Vector3i(-1, -1, -1), -1, 0)
 	var potion_id := int(demo.session.potions.back().id)
 	_check(demo.session.preview(3, false, potion_id).after == Vector3i(9, 9, 9), "migrated guest previews normal potion effects")

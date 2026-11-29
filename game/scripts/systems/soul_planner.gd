@@ -2,6 +2,7 @@ extends RefCounted
 ## Generates compatible initial attributes while preserving each person's defect.
 
 const Data := preload("res://scripts/systems/playtest_data.gd")
+const PERSONAL_INTERVAL: Array[Vector3i] = [Vector3i.ONE * 6, Vector3i.ONE * 8]
 
 
 static func eligible(stats: Vector3i, bounds: Array[Vector3i]) -> bool:
@@ -41,7 +42,7 @@ static func template_for(case_id: int, bounds: Array[Vector3i]) -> Dictionary:
 		if bounds[0].z == 0:
 			return {"name": title, "defect": Vector3i(0, -1, 0), "sample": Vector3i(8, 1, 1), "route": ["medicine_02"]}
 		var has_ceiling := bounds[1].y < 10
-		return {"name": title, "defect": Vector3i(0, 1 if has_ceiling else 0, -1), "sample": Vector3i(8, 10, 1), "route": ["medicine_05", "medicine_03"] if has_ceiling else ["medicine_03"]}
+		return {"name": title, "defect": Vector3i(0, 1 if has_ceiling else 0, -1), "sample": Vector3i(8, 10, 1), "route": ["medicine_05", "medicine_03"] if has_ceiling else ["medicine_03"], "greeting": "我还是放不下她。可这回，连再往前走一步的力气也没有了。"}
 	return {}
 
 
@@ -51,6 +52,18 @@ static func matches_defect(stats: Vector3i, defect: Vector3i, bounds: Array[Vect
 		if actual != defect[axis]:
 			return false
 	return true
+
+
+static func personal_bounds(case_id: int) -> Array[Vector3i]:
+	var template := template_for(case_id, PERSONAL_INTERVAL)
+	var defect: Vector3i = template.get("defect", Vector3i.ZERO)
+	var lower := Vector3i.ZERO
+	var upper := Vector3i.ONE * 10
+	for axis in 3:
+		if defect[axis] != 0:
+			lower[axis] = PERSONAL_INTERVAL[0][axis]
+			upper[axis] = PERSONAL_INTERVAL[1][axis]
+	return [lower, upper]
 
 
 static func generate(case_id: int, bounds: Array[Vector3i], rng: RandomNumberGenerator, starter: bool = false) -> Dictionary:
@@ -76,7 +89,7 @@ static func generate(case_id: int, bounds: Array[Vector3i], rng: RandomNumberGen
 				if not eligible(after, bounds) or eligible(initial, bounds):
 					continue
 				var singles := one_dose_solutions(initial, bounds)
-				if route.size() == 1 and (singles.size() != 1 or singles[0] != route[0]):
+				if route.size() == 1 and singles.any(func(id: String) -> bool: return Data.POTIONS[id].tier < Data.POTIONS[route[0]].tier):
 					continue
 				if route.size() > 1 and not singles.is_empty():
 					continue
@@ -106,22 +119,24 @@ static func _starter(case_id: int, template: Dictionary, bounds: Array[Vector3i]
 	if axis < 0:
 		return {}
 	var source: int = [0, 1, 2][axis] if template.defect[axis] < 0 else [5, 6, 7][axis]
-	var initial_axis: int = bounds[0][axis] - 1 if template.defect[axis] < 0 else bounds[1][axis] + 1
-	if initial_axis < 1 or initial_axis > 10:
-		return {}
+	var initial_values: Array = [bounds[0][axis] - 1, bounds[0][axis] - 2] if template.defect[axis] < 0 else [bounds[1][axis] + 1]
 	var outcomes: Array = Data.source_data(source).outcomes
 	var candidates: Array[Vector3i] = []
-	for x in range(1, 11):
-		for y in range(1, 11):
-			for z in range(1, 11):
-				var initial := Vector3i(x, y, z)
-				if initial[axis] != initial_axis or not matches_defect(initial, template.defect, bounds):
-					continue
-				var usable := true
-				for outcome in outcomes:
-					usable = usable and eligible(apply_dose(initial, Data.POTIONS[outcome[0]].effect), bounds)
-				if usable:
+	var first_other := (axis + 1) % 3
+	var second_other := (axis + 2) % 3
+	for initial_axis in initial_values:
+		if initial_axis < 1 or initial_axis > 10:
+			continue
+		for first in range(maxi(1, bounds[0][first_other]), bounds[1][first_other] + 1):
+			for second in range(maxi(1, bounds[0][second_other]), bounds[1][second_other] + 1):
+				var initial := Vector3i.ZERO
+				initial[axis] = initial_axis
+				initial[first_other] = first
+				initial[second_other] = second
+				if outcomes.all(func(outcome: Array) -> bool: return eligible(apply_dose(initial, Data.POTIONS[outcome[0]].effect), bounds)):
 					candidates.append(initial)
+		if not candidates.is_empty():
+			break
 	if candidates.is_empty():
 		return {}
 	return {"case_id": case_id, "stats": candidates[rng.randi_range(0, candidates.size() - 1)], "route": [outcomes[0][0]], "source": source, "fee": 25}

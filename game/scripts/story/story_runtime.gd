@@ -567,7 +567,10 @@ func get_context() -> Dictionary:
 
 
 func _context() -> Dictionary:
-	return shared.context(flags)
+	var values: Dictionary = shared.context(flags)
+	if uses_treatment():
+		values["treatment.ready"] = stats == stats.clamp(treatment_bounds[0], treatment_bounds[1])
+	return values
 
 
 func _test(expression: String) -> bool:

@@ -64,6 +64,7 @@ static func prepare_day(session: Session) -> void:
 				guests.append(soul)
 		session.souls.assign(guests)
 		# The lab tests dialogue freely; normal runs retain their stat checks.
+		session.personal_requirements = false
 		session.requirements = [Vector3i.ZERO, Session.STAT_CEILING]
 		if not guests.is_empty() or session.awaiting_day_report or session.is_complete():
 			break

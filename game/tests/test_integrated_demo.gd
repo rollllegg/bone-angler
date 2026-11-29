@@ -27,7 +27,7 @@ func _run() -> void:
 	root.add_child(demo)
 	await process_frame
 	_freeze()
-	_seed_first_day()
+	demo.session._rng.seed = 0
 	_check(not demo.started and demo._menu.visible, "The cover is the initial entry")
 	var menu_texts := PackedStringArray()
 	for lbl: Label in demo._menu.find_children("*", "Label", true, false):
@@ -113,7 +113,7 @@ func _run() -> void:
 	demo.river.advance_cast(9.0)
 	_check(is_equal_approx(demo.river.cast_elapsed, 0.24), "Scene switching preserves cast progress")
 	demo.session.advance(arrival)
-	_check(demo.session.souls[0].stats.y == 6 and demo.shop.selected_id == 1, "The first configured case arrives while river input is suspended")
+	_check(demo.session.souls[0].stats.y == 4 and demo.shop.selected_id == 1, "The first configured case arrives while river input is suspended")
 	_key(KEY_Q)
 	_check(not demo.river.get_ferry_rect().has_area(), "The ferry is gone once its soul joins the queue")
 	demo.river.advance_cast(0.01)
@@ -237,11 +237,11 @@ func _run() -> void:
 	await _capture("04b-alchemy-mix")
 	_click(demo.alchemy._tab_buttons[0])
 	_key(KEY_Q)
-	_check(demo.soul_hud.soul.stats.y == 6 and demo._dose_buttons.size() == 1, "Reception shows soul stats in the top-left HUD and lists potions directly below")
+	_check(demo.soul_hud.soul.stats.y == 4 and demo._dose_buttons.size() == 1, "Reception shows soul stats in the top-left HUD and lists potions directly below")
 	_check(demo._serve_button.disabled and demo.soul_hud.preview.is_empty(), "No potion preview is active before clicking a potion in the list")
 	_click(demo._dose_buttons[0])
 	await process_frame
-	_check(not demo._serve_button.disabled and session.is_eligible(demo.soul_hud.preview.after) and demo._dose_preview.text.contains("放行"), "Clicking a potion previews all three post-dose values on the top-left HUD")
+	_check(not demo._serve_button.disabled and demo.soul_hud.preview.eligible and demo._dose_preview.text.contains("放行"), "Clicking a potion previews all three post-dose values on the top-left HUD")
 	await _capture("04c-reception-preview")
 	_key(KEY_SPACE)
 	_check(session.can_release(1) and session.essences[1] == 3 and session.potions.is_empty(), "Serving consumes one dose and applies signed effects")
@@ -612,6 +612,7 @@ func _check_save_slots() -> void:
 	_pull(demo.qte.get_expected_direction())
 	_check(demo.qte.phase == Fishing.Phase.CAUGHT and demo.session.catches.is_empty() and demo.session.codex_fish["fish_02"].caught == 1, "The restored capture lands exactly one fish at the new target")
 	demo.session.advance(demo.session.spawn_remaining)
+	demo.session.personal_requirements = false
 	demo.session.requirements.assign([Vector3i(7, 7, 7), Vector3i(9, 9, 9)])
 	var guest: Dictionary = demo.session.souls[0]
 	guest.case_id = 0
@@ -635,6 +636,7 @@ func _check_save_slots() -> void:
 	interim["bait"] = 4
 	var scheduled: Dictionary = interim.day_schedule
 	scheduled.erase("bounds")
+	scheduled.erase("personal_requirements")
 	scheduled.guests = scheduled.guests.map(func(entry: Array) -> Dictionary: return {"case_id": entry[0]})
 	_check(SaveSlots.write(directory, 2, interim) and demo.load_progress(2), "A slot written during the v1.5 trial remains readable after rollback")
 	_check(Session.doses_used(demo.session.get_soul(guest.id)) == 2 and demo.qte.durability() == 7 and demo.qte.bait_stock[0] == 5, "Trial slots retain dose counts, accumulated wear and recovered starter bait")
@@ -747,38 +749,7 @@ func _check_stillfin() -> void:
 	_check(Data.source_data(Data.STILLFIN).outcomes == Data.source_data(7).outcomes, "Stillfin and echo brew the same medicines")
 
 
-func _seed_first_day() -> void:
-	var rng := RandomNumberGenerator.new()
-	for seed in 100:
-		rng.seed = seed
-		if Session.roll_requirements(1, rng)[0] == Vector3i(0, 7, 7):
-			demo.session._rng.seed = seed
-			return
-	_check(false, "Find a deterministic start with the postman and boatman")
-
-
 func _check_daily_rotation(session: Session) -> void:
-	var combinations := {}
-	var shapes_match := true
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 472
-	for sample in 72:
-		for day_number in range(1, 6):
-			var limits := Session.roll_requirements(day_number, rng)
-			var lowers := 0
-			var uppers := 0
-			var ranges := 0
-			for axis in 3:
-				var has_min := limits[0][axis] > 0
-				var has_max := limits[1][axis] < Session.STAT_MAX
-				lowers += int(has_min)
-				uppers += int(has_max)
-				ranges += int(has_min and has_max)
-			var expected: Array = [[2, 0, 0], [1, 1, 0], [2, 1, 0], [3, 3, 3], [3, 3, 3]][day_number - 1]
-			shapes_match = shapes_match and [lowers, uppers, ranges] == expected
-			if day_number == 1:
-				combinations[limits[0]] = true
-	_check(shapes_match and combinations.size() == 3, "Every day uses its intended rule shape and all three pairs can be drawn on day one")
 	_check_starter_cases()
 
 	var snapshot := session.save_day()
@@ -802,7 +773,7 @@ func _check_daily_rotation(session: Session) -> void:
 			if soul.has("story_case"):
 				_check(_resolve_story(session, soul.id), "A scheduled story guest can be resolved")
 				continue
-			soul.stats = session.requirements[0]
+			soul.stats = session.requirements_for(soul)[0]
 			_check(session.release_soul(soul.id), "A guest meeting the inclusive current bounds can be released")
 		if session.awaiting_day_report:
 			session.close_day_report()
@@ -888,7 +859,7 @@ func _check_starter_cases() -> void:
 			model._open_day(day_number)
 			for plan in model._guest_plans.values():
 				for outcome in Data.source_data(plan.source).outcomes:
-					all_compatible = all_compatible and planner.eligible(planner.apply_dose(plan.stats, Data.POTIONS[outcome[0]].effect), model.requirements)
+					all_compatible = all_compatible and planner.eligible(planner.apply_dose(plan.stats, Data.POTIONS[outcome[0]].effect), model.requirements_for(plan))
 		model.free()
 	_check(all_compatible, "Both base and upgrade outcomes solve every early teaching order")
 
