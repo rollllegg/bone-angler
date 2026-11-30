@@ -23,11 +23,29 @@ const STORY_SPRITES := {
 	"anubis": preload("res://assets/art/story/sprites/anubis.png"),
 	"anubis_turn": preload("res://assets/art/story/sprites/anubis_turn.png"),
 	"clara": preload("res://assets/art/story/sprites/clara.png"),
+	"clara_turn": preload("res://assets/art/story/sprites/clara_turn.png"),
+	"clara_back_01": preload("res://assets/art/story/sprites/clara_back_01.png"),
+	"clara_back_02": preload("res://assets/art/story/sprites/clara_back_02.png"),
 	"luca": preload("res://assets/art/story/sprites/luca.png"),
+	"luca_turn": preload("res://assets/art/story/sprites/luca_turn.png"),
+	"luca_back_01": preload("res://assets/art/story/sprites/luca_back_01.png"),
+	"luca_back_02": preload("res://assets/art/story/sprites/luca_back_02.png"),
 	"victor": preload("res://assets/art/story/sprites/victor.png"),
+	"victor_turn": preload("res://assets/art/story/sprites/victor_turn.png"),
+	"victor_back_01": preload("res://assets/art/story/sprites/victor_back_01.png"),
+	"victor_back_02": preload("res://assets/art/story/sprites/victor_back_02.png"),
 	"vera": preload("res://assets/art/story/sprites/vera.png"),
+	"vera_turn": preload("res://assets/art/story/sprites/vera_turn.png"),
+	"vera_back_01": preload("res://assets/art/story/sprites/vera_back_01.png"),
+	"vera_back_02": preload("res://assets/art/story/sprites/vera_back_02.png"),
 	"ward": preload("res://assets/art/story/sprites/ward.png"),
+	"ward_turn": preload("res://assets/art/story/sprites/ward_turn.png"),
+	"ward_back_01": preload("res://assets/art/story/sprites/ward_back_01.png"),
+	"ward_back_02": preload("res://assets/art/story/sprites/ward_back_02.png"),
 	"ash": preload("res://assets/art/story/sprites/ash.png"),
+	"ash_turn": preload("res://assets/art/story/sprites/ash_turn.png"),
+	"ash_back_01": preload("res://assets/art/story/sprites/ash_back_01.png"),
+	"ash_back_02": preload("res://assets/art/story/sprites/ash_back_02.png"),
 }
 const STORY_SHADOWS := {
 	"wukong_disguise": preload("res://assets/art/story/sprites/wukong_disguise_shadow.png"),
@@ -40,11 +58,29 @@ const STORY_SHADOWS := {
 	"anubis": preload("res://assets/art/story/sprites/anubis_shadow.png"),
 	"anubis_turn": preload("res://assets/art/story/sprites/anubis_turn_shadow.png"),
 	"clara": preload("res://assets/art/story/sprites/clara_shadow.png"),
+	"clara_turn": preload("res://assets/art/story/sprites/clara_turn_shadow.png"),
+	"clara_back_01": preload("res://assets/art/story/sprites/clara_back_01_shadow.png"),
+	"clara_back_02": preload("res://assets/art/story/sprites/clara_back_02_shadow.png"),
 	"luca": preload("res://assets/art/story/sprites/luca_shadow.png"),
+	"luca_turn": preload("res://assets/art/story/sprites/luca_turn_shadow.png"),
+	"luca_back_01": preload("res://assets/art/story/sprites/luca_back_01_shadow.png"),
+	"luca_back_02": preload("res://assets/art/story/sprites/luca_back_02_shadow.png"),
 	"victor": preload("res://assets/art/story/sprites/victor_shadow.png"),
+	"victor_turn": preload("res://assets/art/story/sprites/victor_turn_shadow.png"),
+	"victor_back_01": preload("res://assets/art/story/sprites/victor_back_01_shadow.png"),
+	"victor_back_02": preload("res://assets/art/story/sprites/victor_back_02_shadow.png"),
 	"vera": preload("res://assets/art/story/sprites/vera_shadow.png"),
+	"vera_turn": preload("res://assets/art/story/sprites/vera_turn_shadow.png"),
+	"vera_back_01": preload("res://assets/art/story/sprites/vera_back_01_shadow.png"),
+	"vera_back_02": preload("res://assets/art/story/sprites/vera_back_02_shadow.png"),
 	"ward": preload("res://assets/art/story/sprites/ward_shadow.png"),
+	"ward_turn": preload("res://assets/art/story/sprites/ward_turn_shadow.png"),
+	"ward_back_01": preload("res://assets/art/story/sprites/ward_back_01_shadow.png"),
+	"ward_back_02": preload("res://assets/art/story/sprites/ward_back_02_shadow.png"),
 	"ash": preload("res://assets/art/story/sprites/ash_shadow.png"),
+	"ash_turn": preload("res://assets/art/story/sprites/ash_turn_shadow.png"),
+	"ash_back_01": preload("res://assets/art/story/sprites/ash_back_01_shadow.png"),
+	"ash_back_02": preload("res://assets/art/story/sprites/ash_back_02_shadow.png"),
 }
 const PROP_FREE_SPRITES := {
 	"wukong_disguise": preload("res://assets/art/story/sprites/wukong_disguise_no_prop.png"),
@@ -68,6 +104,20 @@ const STORY_TURNS := {
 	"orpheus_front": "orpheus_turn",
 	"orpheus_revealed": "orpheus_turn",
 	"anubis": "anubis_turn",
+	"clara": "clara_turn",
+	"luca": "luca_turn",
+	"victor": "victor_turn",
+	"vera": "vera_turn",
+	"ward": "ward_turn",
+	"ash": "ash_turn",
+}
+const STORY_BACKS := {
+	"clara": ["clara_back_01", "clara_back_02"],
+	"luca": ["luca_back_01", "luca_back_02"],
+	"victor": ["victor_back_01", "victor_back_02"],
+	"vera": ["vera_back_01", "vera_back_02"],
+	"ward": ["ward_back_01", "ward_back_02"],
+	"ash": ["ash_back_01", "ash_back_02"],
 }
 const STORY_SCALE_OVERRIDES := {
 	"clara": 0.88,
@@ -106,6 +156,7 @@ var clock: float = 0.0
 
 func bind(value: Session) -> void:
 	session = value
+	session.has_departure_animations = func() -> bool: return not departure_times.is_empty()
 	session.state_changed.connect(_sync_selection)
 	session.soul_served.connect(_on_served)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -231,7 +282,9 @@ func begin_story_departure() -> bool:
 
 
 func advance_presentation(delta: float) -> void:
-	if not active or session == null or session.paused or delta <= 0.0:
+	if session == null or session.paused or delta <= 0.0:
+		return
+	if not active and (departure_times.is_empty() or not session.souls.is_empty() or not session.is_anubis_next()):
 		return
 	clock += delta
 	fed_flash = maxf(fed_flash - delta, 0.0)
@@ -245,7 +298,7 @@ func advance_presentation(delta: float) -> void:
 				departure_sprites.remove_at(i)
 			if i < departure_ids.size():
 				departure_ids.remove_at(i)
-		elif was_turning and departure_times[i] >= TURN_DURATION:
+		elif active and was_turning and departure_times[i] >= TURN_DURATION:
 			walk_started.emit()
 	if had_departures and departure_times.is_empty():
 		presentation_changed.emit()
@@ -278,16 +331,18 @@ func _draw_departure(elapsed: float, sprite_id: String) -> void:
 	var opacity := 1.0 - clampf((walk_time - WALK_DURATION) / FADE_DURATION, 0.0, 1.0)
 	var step := int(maxf(walk_time, 0.0) / 0.18) % 2
 	var texture: Texture2D = TURN if walk_time < 0.0 else BACK[step]
-	var turn_id := str(STORY_TURNS.get(sprite_id, sprite_id))
+	var frame_id := str(STORY_TURNS.get(sprite_id, sprite_id))
+	if walk_time >= 0.0 and STORY_BACKS.has(sprite_id):
+		frame_id = str(STORY_BACKS[sprite_id][step])
 	if sprite_id == DROWNED_SPRITE:
 		texture = DROWNED_TURN if walk_time < 0.0 else DROWNED_BACK[step]
-	elif STORY_SPRITES.has(turn_id):
-		texture = STORY_SPRITES[turn_id]
+	elif STORY_SPRITES.has(frame_id):
+		texture = STORY_SPRITES[frame_id]
 	point.y -= step * (1.0 - t)
-	var tex_scale := _sprite_scale(texture, turn_id)
+	var tex_scale := _sprite_scale(texture, sprite_id)
 	var tex_offset := _sprite_offset(texture)
 	draw_set_transform(point.round(), 0.0, Vector2.ONE * lerpf(START_SCALE, 0.36, t) * tex_scale)
-	var shadow: Texture2D = STORY_SHADOWS.get(turn_id)
+	var shadow: Texture2D = STORY_SHADOWS.get(frame_id)
 	if shadow != null:
 		draw_texture(shadow, tex_offset, Color(1, 1, 1, 0.35 * opacity))
 	draw_texture(texture, tex_offset, Color(1, 1, 1, opacity))

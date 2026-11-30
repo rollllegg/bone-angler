@@ -1,0 +1,34 @@
+{
+  "id": "ash_flute",
+  "kind": "prop",
+  "prompt": "Use case: stylized-concept. A transparent in-game item sprite to display enlarged in front of a chibi guest in a dim purple wood pixel-art game. A single centered prop, complete and uncropped with generous transparent padding. Crisp chunky 2D pixel art, designed on an approximately 40x40 logical grid then blown up as exact nearest-neighbor square pixel blocks. Strong near-black plum one-pixel outline, carefully clustered pixel shading and very limited intentional ramps, crisp silhouette, orthographic 2D, no antialiasing and no soft gradients. True transparent alpha around the object and in any holes. No person, no hands, no panel, no text, no drop shadow, no dust, no effects, no extra objects. Subject: one soot-blackened vintage slender wooden transverse flute, lying diagonally from lower left to upper right. Short muted warm-brown exposed wood areas at the cracked edge, deep charcoal-brown body, a row of four to five clearly separated small black tone holes, a dark longitudinal split in a burnt patch and sparse muted brass collars. Atmospheric yet readable on a dark purple setting. Rounded, deliberately slim straight flute shape with both ends visible.",
+  "source": "game/art/source/story/inspection-closeups/ash_flute/raw.perfect.png",
+  "source_sha256": "e521e3203d8a38f22160d28f6ed08bcb9992f04459e58ff1a3ac83e569a1db3a",
+  "input_size": [
+    154,
+    111
+  ],
+  "output": "game/assets/art/story/props/ash_flute.png",
+  "output_sha256": "e12b053f831a5da8c73a153c7b7875d81f82accc6ab482b27022ecb649b9e839",
+  "output_size": [
+    48,
+    32
+  ],
+  "pixel_grid": null,
+  "watermark": "none",
+  "watermark_box": null,
+  "threshold": 245,
+  "min_component": 12,
+  "erode": 0,
+  "outline": 0,
+  "white_specks": 0,
+  "shadow": false,
+  "palette": 16,
+  "bbox": [
+    6,
+    18,
+    149,
+    100
+  ],
+  "processed_at_utc": "2026-11-30T13:09:34.628976+00:00"
+}

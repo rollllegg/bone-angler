@@ -3,6 +3,21 @@ extends RefCounted
 const Data := preload("res://scripts/systems/playtest_data.gd")
 
 
+static func guest_id(session, case_id: String) -> int:
+	for soul in session.souls:
+		if soul.get("story_case", "") == case_id:
+			return int(soul.id)
+	return 0
+
+
+static func guest_cases(session) -> Array[String]:
+	var cases: Array[String] = []
+	for soul in session.souls:
+		if soul.has("story_case"):
+			cases.append(str(soul.story_case))
+	return cases
+
+
 static func apply_reference_treatment(session, id: int) -> bool:
 	var runtime = session.get_story_runtime(id)
 	for medicine_id in runtime.case_data.treatment.reference_route:

@@ -196,9 +196,39 @@
           "id": "admit",
           "kind": "accept",
           "text": "anubis.choice.continue",
+          "locked_if": "world.anubis_waiting",
+          "locked_text": "anubis.audit.wait.1",
+          "next": "ending.route"
+        }
+      ]
+    },
+    {
+      "id": "ending.route",
+      "branch": [
+        {
+          "if": "world.perfect_ending_ready",
+          "next": "ending.perfect"
+        },
+        {
+          "if": "world.guest_stories_resolved",
+          "next": "ending.redemption"
+        },
+        {
+          "if": "world.fish_codex_complete",
+          "next": "ending.fish_codex"
+        },
+        {
           "next": "judgment.lead"
         }
       ]
+    },
+    {
+      "id": "ending.perfect",
+      "outcome": "ending.perfect"
+    },
+    {
+      "id": "ending.fish_codex",
+      "outcome": "ending.fish_codex"
     },
     {
       "id": "judgment.lead",
@@ -231,10 +261,6 @@
         {
           "speaker": "阿",
           "text": "anubis.judgment.lead.7"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.lead.8"
         }
       ]
     },
@@ -242,191 +268,44 @@
       "id": "judgment",
       "judgment": {
         "min": 0,
-        "prompt": "anubis.judgment.prompt.1"
+        "prompt": "anubis.judgment.prompt.1",
+        "all_coins": true
       },
-      "branch": [
-        {
-          "if": "offering <= 0",
-          "next": "end.zero"
-        },
-        {
-          "if": "offering >= offering_max",
-          "next": "end.all"
-        },
-        {
-          "next": "end.other"
-        }
-      ]
+      "next": "end.default"
     },
     {
-      "id": "end.zero",
-      "next": "close",
+      "id": "ending.redemption",
+      "outcome": "ending.redemption"
+    },
+    {
+      "id": "end.default",
+      "next": "judged.default",
       "steps": [
         {
           "speaker": "阿",
-          "text": "anubis.judgment.zero.1"
+          "text": "anubis.judgment.result.1"
         },
         {
           "speaker": "阿",
-          "text": "anubis.judgment.zero.2"
+          "text": "anubis.judgment.result.2"
         },
         {
           "speaker": "阿",
-          "text": "anubis.judgment.zero.3"
+          "text": "anubis.judgment.result.3"
         },
         {
           "speaker": "阿",
-          "text": "anubis.judgment.zero.4"
+          "text": "anubis.judgment.result.4"
         },
         {
           "speaker": "阿",
-          "text": "anubis.judgment.zero.5"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.zero.6"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.zero.7"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.zero.named.1",
-          "if": "named"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.zero.named.2",
-          "if": "named"
+          "text": "anubis.judgment.result.5"
         }
       ]
     },
     {
-      "id": "end.all",
-      "next": "close",
-      "steps": [
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.all.1"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.all.2"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.all.3"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.all.4"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.all.5"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.all.6"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.all.7"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.all.8"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.all.named.1",
-          "if": "named"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.all.named.2",
-          "if": "named"
-        }
-      ]
-    },
-    {
-      "id": "end.other",
-      "next": "close",
-      "steps": [
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.other.1"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.other.2"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.other.3"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.other.4"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.other.5"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.other.6"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.other.7"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.other.named.1",
-          "if": "named"
-        },
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.other.named.2",
-          "if": "named"
-        }
-      ]
-    },
-    {
-      "id": "close",
-      "branch": [
-        {
-          "if": "offering <= 0",
-          "next": "judged.zero"
-        },
-        {
-          "if": "offering >= offering_max",
-          "next": "judged.all"
-        },
-        {
-          "next": "judged.other"
-        }
-      ],
-      "steps": [
-        {
-          "speaker": "阿",
-          "text": "anubis.judgment.close.1"
-        }
-      ]
-    },
-    {
-      "id": "judged.zero",
-      "outcome": "judged.zero"
-    },
-    {
-      "id": "judged.all",
-      "outcome": "judged.all"
-    },
-    {
-      "id": "judged.other",
-      "outcome": "judged.other"
+      "id": "judged.default",
+      "outcome": "judged.default"
     },
     {
       "id": "identify",
@@ -443,61 +322,60 @@
     }
   ],
   "outcomes": {
-    "judged.zero": {
-      "result": "judged",
-      "payout": 0,
+    "ending.perfect": {
+      "result": "leave",
+      "tally": false,
       "report": false,
       "effects": [
-        "world.anubis_result = \"zero\""
+        "world.anubis_result = \"perfect\""
       ],
       "ledger": {
         "who": "？？？",
-        "who_if": [
-          {
-            "if": "named",
-            "who": "阿努比斯"
-          }
-        ],
-        "result": "称心",
-        "note": "anubis.ledger.zero.1"
+        "who_if": [{ "if": "named", "who": "阿努比斯" }],
+        "result": "得人如得鱼",
+        "note": "anubis.ledger.perfect.1"
       }
     },
-    "judged.all": {
-      "result": "judged",
-      "payout": 0,
+    "ending.fish_codex": {
+      "result": "leave",
+      "tally": false,
       "report": false,
       "effects": [
-        "world.anubis_result = \"all\""
+        "world.anubis_result = \"fish_codex\""
       ],
       "ledger": {
         "who": "？？？",
-        "who_if": [
-          {
-            "if": "named",
-            "who": "阿努比斯"
-          }
-        ],
-        "result": "称心",
-        "note": "anubis.ledger.all.1"
+        "who_if": [{ "if": "named", "who": "阿努比斯" }],
+        "result": "骨灰级钓手",
+        "note": "anubis.ledger.fish_codex.1"
       }
     },
-    "judged.other": {
+    "ending.redemption": {
+      "result": "leave",
+      "tally": false,
+      "report": false,
+      "effects": [
+        "world.anubis_result = \"redemption\""
+      ],
+      "ledger": {
+        "who": "？？？",
+        "who_if": [{ "if": "named", "who": "阿努比斯" }],
+        "result": "救赎之途",
+        "note": "anubis.ledger.redemption.1"
+      }
+    },
+    "judged.default": {
       "result": "judged",
       "payout": 0,
       "report": false,
       "effects": [
-        "world.anubis_result = \"other\""
+        "world.anubis_result = \"default\""
       ],
       "ledger": {
         "who": "？？？",
-        "who_if": [
-          {
-            "if": "named",
-            "who": "阿努比斯"
-          }
-        ],
+        "who_if": [{ "if": "named", "who": "阿努比斯" }],
         "result": "称心",
-        "note": "anubis.ledger.other.1"
+        "note": "anubis.ledger.default.1"
       }
     }
   },

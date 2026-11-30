@@ -12,6 +12,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	TranslationServer.set_locale("zh_CN")
 	var model := SoulSession.new()
 	root.add_child(model)
 	model.set_process(false)

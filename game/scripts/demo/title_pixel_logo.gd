@@ -2,6 +2,7 @@ extends Control
 ## Each stroke is drawn at the font's native 12px, then enlarged by integer scales.
 
 const FONT := preload("res://assets/fonts/fusion-pixel/fusion-pixel-12px-proportional-zh_hans.otf.woff2")
+const Language := preload("res://scripts/localization/game_language.gd")
 const TITLE := "骨灰级钓手"
 const SUBTITLE := ["Skeletons Have Incredible", "Fishing Talent"]
 const INK := Color("161221")
@@ -38,10 +39,16 @@ func setup() -> void:
 	var lettering := FontVariation.new()
 	lettering.base_font = pixel_font
 	lettering.spacing_glyph = 1
-	var main := _add_line(TITLE, lettering, 166.0, 8.0)
-	_bone_x = main.position.x - 34.0
-	for i in SUBTITLE.size():
-		_add_line(SUBTITLE[i], lettering, 285.0 + i * 39.0, 3.0)
+	if Language.is_english():
+		_add_line("Skeletons Have", lettering, 150.0, 5.0)
+		_add_line("Incredible", lettering, 217.0, 5.0)
+		var main := _add_line("Fishing Talent", lettering, 284.0, 6.0)
+		_bone_x = main.position.x - 38.0
+	else:
+		var main := _add_line(TITLE, lettering, 166.0, 8.0)
+		_bone_x = main.position.x - 34.0
+		for i in SUBTITLE.size():
+			_add_line(SUBTITLE[i], lettering, 285.0 + i * 39.0, 3.0)
 
 
 func _add_line(caption: String, font: FontVariation, top: float, magnification: float) -> PixelLine:
@@ -56,9 +63,10 @@ func _add_line(caption: String, font: FontVariation, top: float, magnification: 
 
 
 func _draw() -> void:
+	var bone_y := 308.0 if Language.is_english() else 199.0
 	for side: float in [-1.0, 1.0]:
 		var center := CENTER_X + side * (CENTER_X - _bone_x)
-		var origin := Vector2(roundf(center - BONE[0].length() * BONE_PIXEL * 0.5), 199.0)
+		var origin := Vector2(roundf(center - BONE[0].length() * BONE_PIXEL * 0.5), bone_y)
 		var pixels := PackedVector2Array()
 		for y in BONE.size():
 			for x in BONE[y].length():

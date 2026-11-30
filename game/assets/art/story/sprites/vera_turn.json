@@ -1,0 +1,35 @@
+{
+  "id": "vera_turn",
+  "kind": "sprite",
+  "prompt": "vera 3/4 转身离场帧（84x112 对齐）。",
+  "source": "game/art/source/characters/npc-departure-v1/vera_turn.png",
+  "source_sha256": "b16dde7df907db6437133569b13552340ecde05d78da8bf8ffd17fa9e5e89c60",
+  "input_size": [
+    84,
+    112
+  ],
+  "output": "game/assets/art/story/sprites/vera_turn.png",
+  "output_sha256": "0b9bb709539a30f686440f4501f7dbb3aa4a06a0cced50a2e42596c426bb7316",
+  "output_size": [
+    84,
+    112
+  ],
+  "pixel_grid": null,
+  "watermark": "none",
+  "watermark_box": null,
+  "threshold": 245,
+  "min_component": 12,
+  "erode": 0,
+  "outline": 0,
+  "white_specks": 0,
+  "shadow": true,
+  "palette": 0,
+  "bbox": [
+    16,
+    15,
+    68,
+    109
+  ],
+  "processed_at_utc": "2026-11-29T15:53:18.591727+00:00",
+  "keep_canvas": true
+}

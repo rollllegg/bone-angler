@@ -14,6 +14,14 @@ var _hover := -1
 var _label: Label
 
 
+func _view_scale() -> float:
+	if _shop != null and _shop.get_viewport() != null:
+		var width := float(_shop.get_viewport().get_visible_rect().size.x)
+		if width > 0.0:
+			return 1620.0 / width
+	return VIEW_SCALE
+
+
 func setup(shop) -> void:
 	_shop = shop
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -39,7 +47,7 @@ func refresh(story) -> void:
 	mouse_default_cursor_shape = Control.CURSOR_ARROW
 	if _label != null:
 		_label.hide()
-	if _shop == null or story == null or not story.is_awaiting_choice():
+	if _shop == null or story == null or not story.can_operate():
 		hide()
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		return
@@ -49,11 +57,12 @@ func refresh(story) -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		return
 	var sprite_scale := portrait.size.x / 48.0
-	var stage_scale := sprite_scale * VIEW_SCALE
-	var stage_origin := portrait.position * VIEW_SCALE
+	var view_scale := _view_scale()
+	var stage_scale := sprite_scale * view_scale
+	var stage_origin := portrait.position * view_scale
 	var flip: bool = _shop.is_story_sprite_flipped()
 	var bounds := Rect2()
-	for choice in story.visible_choices():
+	for choice in story.operable_choices():
 		var kind := str(choice.get("kind", ""))
 		if kind == "accept" or kind == "refuse":
 			continue
@@ -132,10 +141,10 @@ func _set_hover(point: Vector2) -> void:
 	_hover = next
 	if _hover >= 0:
 		var entry: Dictionary = _entries[_hover]
-		var text := str(entry.text)
+		var text := tr(str(entry.text))
 		if bool(entry.locked):
 			var reason := str(entry.reason)
-			text += "（%s）" % reason if reason != "" else "（已调查）"
+			text += tr("（%s）") % tr(reason) if reason != "" else tr("（已调查）")
 		_label.text = text
 		_label.size = Vector2(LABEL_WIDTH, 28)
 		_label.position = Vector2((size.x - LABEL_WIDTH) * 0.5, size.y + 4.0)

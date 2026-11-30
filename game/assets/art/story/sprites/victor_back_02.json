@@ -1,0 +1,35 @@
+{
+  "id": "victor_back_02",
+  "kind": "sprite",
+  "prompt": "victor 背身行走第 2 帧（84x112 对齐）。",
+  "source": "game/art/source/characters/npc-departure-v1/victor_back_02.png",
+  "source_sha256": "593fad3f8d67cef97dc3de6be8b6be57ca36eadabbd02b10a62e995b16edbf41",
+  "input_size": [
+    84,
+    112
+  ],
+  "output": "game/assets/art/story/sprites/victor_back_02.png",
+  "output_sha256": "76af99abf64cb48e5b98b184263572394284871a471e0b8093b8aeebf7fb7eea",
+  "output_size": [
+    84,
+    112
+  ],
+  "pixel_grid": null,
+  "watermark": "none",
+  "watermark_box": null,
+  "threshold": 245,
+  "min_component": 12,
+  "erode": 0,
+  "outline": 0,
+  "white_specks": 0,
+  "shadow": true,
+  "palette": 0,
+  "bbox": [
+    16,
+    19,
+    68,
+    109
+  ],
+  "processed_at_utc": "2026-11-29T15:53:18.483940+00:00",
+  "keep_canvas": true
+}

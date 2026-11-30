@@ -11,6 +11,10 @@ const TEXTURES := {
 	"peach": preload("res://assets/art/story/props/peach.png"),
 	"cloud": preload("res://assets/art/story/props/cloud.png"),
 	"scale": preload("res://assets/art/story/props/scale.png"),
+	"victor_ribbon": preload("res://assets/art/story/props/victor_ribbon.png"),
+	"ash_flute": preload("res://assets/art/story/props/ash_flute.png"),
+	"ash_whistle": preload("res://assets/art/story/props/ash_whistle.png"),
+	"vera_crystal": preload("res://assets/art/story/props/vera_crystal.png"),
 }
 
 const BEHIND := ["tail", "cloud"]

@@ -1,0 +1,35 @@
+{
+  "id": "ward_back_02",
+  "kind": "sprite",
+  "prompt": "ward 背身行走第 2 帧（84x112 对齐）。",
+  "source": "game/art/source/characters/npc-departure-v1/ward_back_02.png",
+  "source_sha256": "f8a05c67cfb6e9db7a4d6a167be67858dd00e244fdf78d42e54478f760f8a1bf",
+  "input_size": [
+    84,
+    112
+  ],
+  "output": "game/assets/art/story/sprites/ward_back_02.png",
+  "output_sha256": "6324ad9c7a9756ee2cc814756ee90e2745a6c79a03fa0d76f66e4b612db8bb89",
+  "output_size": [
+    84,
+    112
+  ],
+  "pixel_grid": null,
+  "watermark": "none",
+  "watermark_box": null,
+  "threshold": 245,
+  "min_component": 12,
+  "erode": 0,
+  "outline": 0,
+  "white_specks": 0,
+  "shadow": true,
+  "palette": 0,
+  "bbox": [
+    17,
+    18,
+    67,
+    109
+  ],
+  "processed_at_utc": "2026-11-29T15:53:19.092656+00:00",
+  "keep_canvas": true
+}

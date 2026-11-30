@@ -119,17 +119,21 @@ func setup(stage_size: Vector2, audio: Audio) -> void:
 
 func set_step(number: int, title: String, instructions: String, target: Rect2, card_origin: Vector2) -> void:
 	_step_number = clampi(number, 1, TOTAL_STEPS)
-	_step.text = "引导 %d / %d" % [_step_number, TOTAL_STEPS]
+	_step.text = tr("引导 %d / %d") % [_step_number, TOTAL_STEPS]
 	_step_icon.texture = STEP_ICONS[_step_number - 1]
 	_heading.text = title
 	_instructions.text = instructions
 
 	var is_final := _step_number == TOTAL_STEPS
-	var card_height := FINAL_CARD_HEIGHT if is_final else CARD_SIZE.y
+	var base_text_height := 90.0 if is_final else 66.0
+	var line_count := _instructions.get_line_count()
+	var wrapped_height := line_count * _instructions.get_line_height() + maxi(0, line_count - 1) * 3
+	var extra_height := maxf(0, wrapped_height - base_text_height)
+	var card_height := (FINAL_CARD_HEIGHT if is_final else CARD_SIZE.y) + extra_height
 	_card.size = Vector2(CARD_SIZE.x, card_height)
 	_card_decor.size = _card.size
-	_body_box.size.y = 100.0 if is_final else 76.0
-	_instructions.size.y = 90.0 if is_final else 66.0
+	_body_box.size.y = base_text_height + extra_height + 10.0
+	_instructions.size.y = base_text_height + extra_height
 	_finish_button.position.y = card_height - 56.0
 	_finish_button.visible = is_final
 	_skip_button.visible = not is_final

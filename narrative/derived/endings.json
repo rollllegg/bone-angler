@@ -3,15 +3,68 @@
     {
       "id": "true_ending",
       "priority": 40,
-      "if": "world.orpheus_reunion",
-      "requires_all_true_names": true
+      "if": "world.anubis_result == \"perfect\"",
+      "title": "得人如得鱼",
+      "dialogue": [
+        "ending.perfect.dialogue.1",
+        "ending.perfect.dialogue.2",
+        "ending.perfect.dialogue.3",
+        "ending.perfect.dialogue.4",
+        "ending.perfect.dialogue.5",
+        "ending.perfect.dialogue.6",
+        "ending.perfect.dialogue.7",
+        "ending.perfect.dialogue.8"
+      ],
+      "name_reveal_after": 6,
+      "text": "ending.perfect.1"
+    },
+    {
+      "id": "redemption",
+      "priority": 38,
+      "if": "world.anubis_result == \"redemption\"",
+      "title": "救赎之途",
+      "dialogue": [
+        "ending.redemption.dialogue.1",
+        "ending.redemption.dialogue.2",
+        "ending.redemption.dialogue.3",
+        "ending.redemption.dialogue.4",
+        "ending.redemption.dialogue.5",
+        "ending.redemption.dialogue.6",
+        "ending.redemption.dialogue.7",
+        "ending.redemption.dialogue.8"
+      ],
+      "invitation": ["ending.duat.redemption.invitation.1", "ending.duat.redemption.invitation.2"],
+      "farewell": "anubis.judgment.close.1",
+      "text": "ending.redemption.1",
+      "bonus_text": "ending.duat.redemption.1"
+    },
+    {
+      "id": "fish_codex",
+      "priority": 35,
+      "if": "world.anubis_result == \"fish_codex\"",
+      "title": "骨灰级钓手",
+      "dialogue": [
+        "ending.fish_codex.dialogue.1",
+        "ending.fish_codex.dialogue.2",
+        "ending.fish_codex.dialogue.3",
+        "ending.fish_codex.dialogue.4",
+        "ending.fish_codex.dialogue.5",
+        "ending.fish_codex.dialogue.6"
+      ],
+      "invitation": ["ending.duat.fish_codex.invitation.1"],
+      "farewell": "anubis.judgment.close.1",
+      "text": "ending.fish_codex.1",
+      "bonus_text": "ending.duat.fish_codex.1"
     },
     {
       "id": "anubis",
       "priority": 30,
-      "if": "world.anubis_result != \"\"",
+      "if": "world.anubis_result == \"default\" or world.anubis_result == \"zero\" or world.anubis_result == \"all\" or world.anubis_result == \"other\"",
+      "title": "普通结局",
+      "invitation": ["ending.duat.default.invitation.1", "ending.duat.default.invitation.2"],
+      "farewell": "anubis.judgment.close.1",
       "text": "ending.anubis.1",
-      "epilogue": []
+      "bonus_text": "ending.duat.default.1"
     },
     {
       "id": "hades_rampage",

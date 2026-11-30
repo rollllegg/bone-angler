@@ -2,6 +2,7 @@ extends Control
 ## The playable fishing, alchemy and soul reception loop with pixel-art UI.
 
 const UI := preload("res://scripts/demo/demo_ui.gd")
+const Language := preload("res://scripts/localization/game_language.gd")
 const Audio := preload("res://scripts/demo/demo_audio.gd")
 const TitleMenu := preload("res://scripts/demo/title_menu.gd")
 const TitleSettings := preload("res://scripts/demo/title_settings.gd")
@@ -13,6 +14,7 @@ const Shop := preload("res://scripts/demo/pixel_shop.gd")
 const Alchemy := preload("res://scripts/demo/alchemy_panel.gd")
 const Market := preload("res://scripts/demo/market_panel.gd")
 const StoryPanel := preload("res://scripts/demo/story_panel.gd")
+const LetterBubbleRow := preload("res://scripts/demo/letter_bubble_row.gd")
 const StoryLab := preload("res://scripts/demo/story_lab.gd")
 const StoryHotspotLayer := preload("res://scripts/demo/story_hotspot_layer.gd")
 const JudgmentPanel := preload("res://scripts/demo/judgment_panel.gd")
@@ -28,11 +30,13 @@ const Session := preload("res://scripts/systems/playtest_session.gd")
 const Fishing := preload("res://scripts/systems/playtest_fishing.gd")
 const BASE_SIZE := Vector2(1620, 972)
 const STORY_LAB_ARG := "--story-lab"
+const LANGUAGE_RELOAD_AUTO_PAUSE := &"language_reload_auto_pause"
 const LEGACY_DUPLICATE_GRIP_PRICE := 30
 const LOCATION_ORDER := ["River", "Shop", "Alchemy", "Market"]
 const RIVER_ALERT_COLOR := Color("ff5353")
 const PAUSE_ICON := preload("res://assets/art/ui/icon_pause.png")
 const RESUME_ICON := preload("res://assets/art/ui/icon_resume.png")
+const PERFECT_HIT_SHADER := preload("res://assets/shaders/fishing_perfect.gdshader")
 const BONE_NOTICE_DURATION := 4.0
 const BOBBER_WAIT_INTERVAL := 1.8
 const FONT := preload("res://assets/fonts/fusion-pixel/fusion-pixel-12px-proportional-zh_hans.otf.woff2")
@@ -147,7 +151,10 @@ var _river_status: Label
 var _river_hint: Label
 var _beat_info: Label
 var _beat_panel: Panel
+var _fish_name_bubbles: LetterBubbleRow
+var _fish_name_timer: Label
 var _hit: Label
+var _perfect_hit_material: ShaderMaterial
 var _rig: Array[Button] = []
 var _rig_value_labels: Array[Label] = []
 var _rig_badge_labels: Array[Label] = []
@@ -192,6 +199,8 @@ var _service_fee: Label
 var _dialog: Label
 var _dialog_speaker: Label
 var _dialog_hint: Label
+var _dialog_line_key := ""
+var _dialog_reveal_progress := 0.0
 var _payout_notice: Label
 var _dose_scroll: ScrollContainer
 var _dose_list: VBoxContainer
@@ -210,6 +219,11 @@ var _requires_release := false
 
 
 func _ready() -> void:
+	var tree := get_tree()
+	if tree.has_meta(LANGUAGE_RELOAD_AUTO_PAUSE):
+		auto_pause_on_focus_loss = bool(tree.get_meta(LANGUAGE_RELOAD_AUTO_PAUSE))
+		tree.remove_meta(LANGUAGE_RELOAD_AUTO_PAUSE)
+	get_window().title = tr("骨灰级钓手")
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_audio = Audio.new()
 	_audio.name = "DemoAudio"
@@ -240,7 +254,7 @@ func _ready() -> void:
 	river.bind(qte)
 	river.cast_finished.connect(_audio.play.bind(Audio.Cue.BOBBER_SPLASH))
 
-	var shop_display := _pixel_display(Shop)
+	var shop_display := _pixel_display(Shop, 4)
 	shop = shop_display["world"]
 	_shop_image = shop_display["image"]
 	_shop_viewport = shop_display["viewport"]
@@ -296,6 +310,7 @@ func _ready() -> void:
 	day_report = DayReportPanel.new()
 	day_report.name = "DayReport"
 	_stage.add_child(day_report)
+	day_report.set_story_cases(session.story_db.cases)
 	day_report.closed.connect(_close_day_report)
 
 	_save_menu = SaveMenu.new()
@@ -330,14 +345,15 @@ func _ready() -> void:
 		_start_story_lab.call_deferred()
 
 
-func _pixel_display(world_script: Script) -> Dictionary:
+func _pixel_display(world_script: Script, pixel_scale: int = 1) -> Dictionary:
 	var viewport := SubViewport.new()
-	viewport.size = Vector2i(405, 243)
+	viewport.size = Vector2i(405, 243) * pixel_scale
 	viewport.disable_3d = true
 	viewport.gui_disable_input = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_stage.add_child(viewport)
 	var world: Node2D = world_script.new()
+	world.scale = Vector2.ONE * float(pixel_scale)
 	viewport.add_child(world)
 	var display := TextureRect.new()
 	display.size = BASE_SIZE
@@ -369,7 +385,7 @@ func _build_title_modals() -> void:
 	_start_mode_modal.mode_selected.connect(_start_game)
 	_settings_modal = TitleSettings.new()
 	_stage.add_child(_settings_modal)
-	_settings_modal.setup(BASE_SIZE, _set_display_mode, _set_auto_pause, _audio)
+	_settings_modal.setup(BASE_SIZE, _set_display_mode, _set_auto_pause, _set_language, _audio)
 	_settings_panel = _settings_modal.panel
 	_refresh_settings_ui()
 
@@ -393,6 +409,7 @@ func _refresh_continue_button() -> void:
 
 
 func _open_settings() -> void:
+	_settings_modal.set_language_available(not started)
 	_refresh_settings_ui()
 	_settings_modal.open()
 
@@ -411,6 +428,19 @@ func _set_auto_pause(enabled: bool) -> void:
 	_refresh_settings_ui()
 
 
+func _set_language(locale: String) -> void:
+	if started or locale == TranslationServer.get_locale():
+		return
+	var error := Language.save_language(locale, _audio.settings_path)
+	if error != OK:
+		_settings_modal.show_language_error()
+		return
+	TranslationServer.set_locale(locale)
+	var tree := get_tree()
+	tree.set_meta(LANGUAGE_RELOAD_AUTO_PAUSE, auto_pause_on_focus_loss)
+	tree.reload_current_scene.call_deferred()
+
+
 func _refresh_settings_ui() -> void:
 	var fullscreen := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 	_settings_modal.sync_options(fullscreen, auto_pause_on_focus_loss)
@@ -423,16 +453,16 @@ func _build_hud() -> void:
 	UI.panel(_hud, Rect2(24, 18, 1572, 78), "dark_wood")
 	_summary = UI.label(_hud, "", Rect2(103, 34, 874, 44), 20, UI.GOLD)
 	_previous_location_button = UI.button(_hud, "< Q", Rect2(1012, 32, 54, 48), _cycle_location.bind(-1))
-	_previous_location_button.accessibility_name = "上一个地点"
+	_previous_location_button.accessibility_name = tr("上一个地点")
 	_next_location_button = UI.button(_hud, "E >", Rect2(1522, 32, 54, 48), _cycle_location.bind(1))
-	_next_location_button.accessibility_name = "下一个地点"
+	_next_location_button.accessibility_name = tr("下一个地点")
 	_next_location_button.tooltip_text = "下一个地点（E）"
 	_river_button = UI.tab_button(_hud, "河岸", Rect2(1074, 32, 104, 48), _show_location.bind("River", true), true)
 	_shop_button = UI.tab_button(_hud, "接待", Rect2(1186, 32, 104, 48), _show_location.bind("Shop", true))
 	_alchemy_button = UI.tab_button(_hud, "炼药", Rect2(1298, 32, 104, 48), _show_location.bind("Alchemy", true))
 	_market_button = UI.tab_button(_hud, "市场", Rect2(1410, 32, 104, 48), _show_location.bind("Market", true))
 	for b in [_river_button, _shop_button, _alchemy_button, _market_button]:
-		b.add_theme_font_size_override("font_size", 24)
+		b.add_theme_font_size_override("font_size", 20 if Language.is_english() else 24)
 	_river_bite_alert = UI.label(_river_button, "!", Rect2(8, 0, 18, 48), 24, RIVER_ALERT_COLOR)
 	var alert_font := FontVariation.new()
 	alert_font.base_font = FONT
@@ -535,7 +565,17 @@ func _build_river_ui() -> void:
 	_beat_panel = UI.panel(_river_ui, Rect2(470, 112, 680, 64), "parchment")
 	_beat_info = UI.label(_river_ui, "", Rect2(494, 122, 632, 44), 22, UI.CREAM)
 	_beat_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hit = UI.label(_river_ui, "", Rect2(1010, 616, 220, 52), 30, UI.GOLD)
+	_fish_name_bubbles = LetterBubbleRow.new()
+	_fish_name_bubbles.position = Vector2(194, 11)
+	_fish_name_bubbles.size = Vector2(188, 42)
+	_beat_panel.add_child(_fish_name_bubbles)
+	_fish_name_bubbles.setup(42, 22, true)
+	_fish_name_timer = UI.label(_beat_panel, "", Rect2(400, 11, 94, 42), 22, UI.CREAM)
+	_fish_name_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hit = UI.label(_river_ui, "", Rect2(354, 526, 220, 52), 30, Color.WHITE)
+	_hit.hide()
+	_perfect_hit_material = ShaderMaterial.new()
+	_perfect_hit_material.shader = PERFECT_HIT_SHADER
 
 	# Bottom left status box
 	UI.panel(_river_ui, Rect2(28, 808, 960, 138), "dark_wood")
@@ -602,6 +642,7 @@ func _build_shop_ui() -> void:
 	_dose_scroll.add_child(_dose_list)
 	_dose_empty = UI.label(_shop_ui, "暂无成品药\n按 E 前往炼药台，用三份原液炼药", Rect2(48, 536, 344, 86), 18, UI.MUTED)
 	_dose_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_dose_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	UI.panel(_shop_ui, Rect2(42, 828, 356, 38), "wood_inset")
 	_dose_preview = UI.label(_shop_ui, "点击上方药剂查看属性变化预览", Rect2(50, 830, 340, 34), 16, UI.CREAM)
@@ -617,6 +658,7 @@ func _build_shop_ui() -> void:
 	_dialog_speaker.hide()
 	_dialog = UI.label(_shop_ui, "", Rect2(452, 154, 724, 96), 23, UI.CREAM)
 	_dialog.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_dialog.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 	_dialog.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_dialog.gui_input.connect(_on_dialog_input)
 	_dialog_hint = UI.label(_shop_ui, "F 继续", Rect2(1070, 248, 106, 22), 16, UI.GOLD)
@@ -692,6 +734,7 @@ func _build_shop_ui() -> void:
 	_ending_screen = EndingScreen.new()
 	_ending_screen.name = "EndingScreen"
 	_ending_screen.finished.connect(_return_to_title)
+	_ending_screen.name_revealed.connect(func() -> void: _audio.play(Audio.Cue.STRENGTHEN))
 	_stage.add_child(_ending_screen)
 
 
@@ -827,15 +870,16 @@ func _show_tutorial_fishing() -> void:
 		]
 		var message: String = prompts[qte.round_action]
 		if qte.needs_rehold:
-			message = qte.get_action_prompt() + "\n重新按住后，从这一拍继续。"
+			message = qte.get_action_prompt() + tr("\n重新按住后，从这一拍继续。")
 		elif qte.phase == Fishing.Phase.RELEASE_WAIT:
-			message = qte.get_action_prompt() + "\n金环已经亮起，鱼线变金。现在松手！"
+			message = qte.get_action_prompt() + tr("\n金环已经亮起，鱼线变金。现在松手！")
 		elif qte.last_judgement == Fishing.Judgement.MISS and qte.phase in [Fishing.Phase.REELING, Fishing.Phase.FEEDBACK]:
-			message += "\n" + qte.last_message + "，松开按键后重练本拍。"
+			message += "\n" + tr(qte.last_message) + tr("，松开按键后重练本拍。")
 		var scale_to_stage := Transform2D(0.0, BASE_SIZE / Vector2(_river_viewport.size), 0.0, Vector2.ZERO)
 		var timing := scale_to_stage * River.TIMING_FRAME.grow(12).merge(Rect2(270, 120, 24, 26))
 		var title: String = ["点拉", "持续绷线", "猛冲时松手"][qte.round_action]
-		_tutorial_overlay.set_step(2, title, message, timing.merge(_tutorial_rect(_beat_panel)), Vector2(530, 796))
+		var highlight := timing.merge(_tutorial_rect(_beat_panel)).merge(_tutorial_rect(_hit))
+		_tutorial_overlay.set_step(2, title, message, highlight, Vector2(530, 796))
 	elif river.casting or qte.phase == Fishing.Phase.WAITING:
 		_show_tutorial_target("等鱼上钩", "浮漂入水后稍等片刻。\n鱼咬钩后，留意河面判定框和右侧的方向箭头。", _river_status, Vector2(82, 610))
 	elif not qte.can_cast():
@@ -859,8 +903,8 @@ func _show_tutorial_reception(ready_to_release: bool) -> void:
 			message = "预览显示这剂药还不能达标。可按 C 取消，\n重新选药，或端药后继续补足没达标的属性。"
 		_show_tutorial_target("端上药剂", message, _serve_button, Vector2(436, 690))
 	else:
-		var medicine := "选中暖心药或通情药"
-		var message := "按 W / S 或点击%s。绿色区间是来客的目标。\n左上角的半透明预览会显示饮药后是否「→ 达标」。" % medicine
+		var medicine := tr("选中暖心药或通情药")
+		var message := tr("按 W / S 或点击%s。绿色区间是来客的目标。\n左上角的半透明预览会显示饮药后是否「→ 达标」。") % medicine
 		_tutorial_overlay.set_step(4, "查看区间与药效", message, _tutorial_rect(soul_hud).merge(_tutorial_rect(_dose_scroll)), Vector2(436, 358))
 
 
@@ -989,7 +1033,7 @@ func has_save() -> bool:
 
 
 func _open_save_slots(for_save: bool) -> void:
-	_save_menu.open(for_save, _save_slot_entries())
+	_save_menu.open(for_save, _save_slot_entries(), started)
 
 
 func _save_slot_entries() -> Array[Dictionary]:
@@ -1001,7 +1045,7 @@ func _save_slot_entries() -> Array[Dictionary]:
 		if not data.is_empty():
 			var day: Dictionary = data.get("day_schedule", {})
 			var day_number := int(day.get("number", mini(Session.DAY_COUNT, 1 + floori(float(data.released_count) / Session.GUESTS_PER_DAY))))
-			summary = "第 %d 天　渡魂币 %d" % [day_number, int(data.coins)]
+			summary = tr("第 %d 天　渡魂币 %d") % [day_number, int(data.coins)]
 			if data.has("saved_at"):
 				summary += "　%s" % data.saved_at
 		entries.append({"summary": summary, "occupied": not path.is_empty()})
@@ -1029,7 +1073,7 @@ func _save_to_slot(slot: int) -> void:
 		return
 	_audio.play(Audio.Cue.UI_CONFIRM)
 	_save_menu.update_slots(_save_slot_entries())
-	_save_menu.show_status("已保存到存档 %d。" % (slot + 1))
+	_save_menu.show_status(tr("已保存到存档 %d。") % (slot + 1))
 	_refresh_continue_button()
 	_pause_buttons[1].disabled = false
 
@@ -1041,7 +1085,7 @@ func _delete_save_slot(slot: int) -> void:
 	_pause_buttons[1].disabled = continue_button.disabled
 	if removed:
 		_audio.play(Audio.Cue.UI_CONFIRM)
-		_save_menu.show_status("已删除存档 %d。" % (slot + 1))
+		_save_menu.show_status(tr("已删除存档 %d。") % (slot + 1))
 	else:
 		_save_menu.show_status("删除失败，请重试。", true)
 
@@ -1145,6 +1189,7 @@ func load_progress(slot: int) -> bool:
 	session.last_story_outcome = ""
 	shop.selected_id = -1
 	shop.departure_times.clear()
+	_dialog_line_key = ""
 	shop.fed_flash = 0.0
 	_selected_dose = null
 	_bone_notice_remaining = 0.0
@@ -1239,9 +1284,7 @@ func load_progress(slot: int) -> bool:
 	var ro: Array = data.get("rods_owned", [true, false])
 	for i in qte.rods_owned.size():
 		qte.rods_owned[i] = bool(ro[i]) if i < ro.size() else i == 0
-	var ho: Array = data.get("hooks_owned", [true, false, false])
-	for i in qte.hooks_owned.size():
-		qte.hooks_owned[i] = bool(ho[i]) if i < ho.size() else i == 0
+	qte.restore_hook_inventory(data.get("hooks_owned", []), int(data.get("hook", 0)))
 	_restore_grip(data)
 	qte.charms_owned = clampi(int(data.get("charms_owned", 0)), 0, Data.CHARM_LIMIT)
 	var stock: Array = data.get("bait_stock", [])
@@ -1256,7 +1299,6 @@ func load_progress(slot: int) -> bool:
 	qte.restore_bait_inventory(stock, equipped_bait)
 	qte.variant_craft_unlocked = bool(data.get("variant_craft_unlocked", legacy_alchemy and qte.bait_stock[Data.VARIANT_BAIT] > 0))
 	qte.rod = clampi(int(data.get("rod", 0)), 0, qte.rods_owned.size() - 1)
-	qte.hook = clampi(int(data.get("hook", 0)), 0, qte.hooks_owned.size() - 1)
 	var saved_fishing: Dictionary = data.get("fishing", {})
 	if from_v15 and saved_fishing.get("snapshot") is Dictionary:
 		saved_fishing.snapshot.bait = qte.bait
@@ -1313,6 +1355,10 @@ func _show_location(value: String, from_input: bool = false) -> void:
 		return
 	if judgment_panel != null and judgment_panel.is_active():
 		return
+	var from_stillfin_catch := (
+		value == "Alchemy" and current_location != "Alchemy" and qte.phase == Fishing.Phase.CAUGHT
+		and int(qte.locked.get("species", -1)) == Data.STILLFIN
+	)
 	if from_input and current_location != value:
 		_audio.play(Audio.Cue.MARKET_OPEN if value == "Market" else Audio.Cue.PAGE_TURN)
 	_close_rig_popup()
@@ -1322,6 +1368,8 @@ func _show_location(value: String, from_input: bool = false) -> void:
 		market.reset_to_all()
 	_update_activation()
 	_refresh_shared()
+	if from_stillfin_catch:
+		alchemy._select_source(Data.STILLFIN, true)
 	_refresh_river()
 
 
@@ -1329,6 +1377,7 @@ func _update_activation() -> void:
 	var ending := _ending_screen.is_active()
 	var playing := started and not ending
 	_menu.visible = not started
+	_audio.sync_bgm(Audio.Cue.TITLE_BGM, _menu.visible)
 	_hud.visible = playing
 	_river_image.visible = playing and current_location == "River"
 	_shop_image.visible = ending or (playing and current_location != "River")
@@ -1357,7 +1406,7 @@ func _update_activation() -> void:
 	_pause_button.icon = RESUME_ICON if session.paused else PAUSE_ICON
 	_pause_button.focus_mode = Control.FOCUS_ALL if session.paused else Control.FOCUS_NONE
 	_pause_button.accessibility_name = "继续游戏" if session.paused else "暂停游戏"
-	_pause_button.tooltip_text = "%s（Esc）" % _pause_button.accessibility_name
+	_pause_button.tooltip_text = tr("%s（Esc）") % tr(_pause_button.accessibility_name)
 	_pause_button.add_theme_color_override("icon_normal_color", UI.MINT if session.paused else UI.CREAM)
 	_refresh_river_notice()
 	_update_scene_audio(0.0)
@@ -1442,7 +1491,7 @@ func _populate_rig_popup(slot: int) -> void:
 				_equip_rig(qte.rod, i, qte.bait)
 			)
 	elif slot == 2:
-		var status := "耐久 %d / %d · 归零后可到市场维修" % [qte.durability(), Data.GRIP_CAPACITY]
+		var status := tr("耐久 %d / %d · 归零后可到市场维修") % [qte.durability(), Data.GRIP_CAPACITY]
 		_add_rig_option(UI.ICON_GRIP, "基础握柄", status, "已装备", true, false, Vector2(342, 68), _close_rig_popup)
 	elif slot == 3:
 		for i in Data.BAITS.size():
@@ -1580,7 +1629,7 @@ func _animate_pause_bar() -> void:
 
 
 func _can_open_codex() -> bool:
-	return started and not day_report.visible and not _save_menu.is_open and not story_panel.is_typing() and qte.phase != Fishing.Phase.TRUE_NAME
+	return started and not _ending_screen.is_active() and not day_report.visible and not _save_menu.is_open and not story_panel.is_typing() and qte.phase != Fishing.Phase.TRUE_NAME
 
 
 func _set_codex_open(expanded: bool) -> void:
@@ -1681,10 +1730,10 @@ func _handle_game_key(code: Key) -> bool:
 			_save_menu.handle_key(code)
 		return true
 	if _ending_screen != null and _ending_screen.is_active():
-		if story_lab and code == KEY_N:
+		if story_lab and code == KEY_N and not _ending_screen.is_typing_name():
 			_reset_story_lab()
-		elif code in [KEY_SPACE, KEY_ENTER, KEY_ESCAPE]:
-			_ending_screen.advance()
+		else:
+			_ending_screen.handle_key(code)
 		return true
 	if started and not session.paused and current_location == "Shop" and story_panel != null and story_panel.is_typing():
 		if code >= KEY_A and code <= KEY_Z:
@@ -1708,6 +1757,8 @@ func _handle_game_key(code: Key) -> bool:
 	if code == KEY_ESCAPE:
 		_set_paused(true)
 		return true
+	if current_location == "River" and qte.phase == Fishing.Phase.TRUE_NAME and code >= KEY_A and code <= KEY_Z and code != KEY_Q:
+		return _river_key(code)
 	if tutorial_active and _tutorial_overlay.handle_key(code):
 		return true
 	if _rig_slot_cursor >= 0:
@@ -1782,7 +1833,7 @@ func _river_key(code: Key) -> bool:
 
 func _reception_key(code: Key) -> bool:
 	var story = _selected_story_runtime()
-	if story != null and story.has_pending_steps() and code == KEY_F:
+	if code == KEY_F and (_dialog.visible_characters >= 0 or (story != null and story.has_pending_steps())):
 		_story_advance()
 		return true
 	match code:
@@ -1935,9 +1986,9 @@ func _clear_pull_input() -> void:
 
 func _refresh_summary() -> void:
 	if story_lab:
-		_summary.text = "剧情测试　第 %d 天　等候 %d　渡魂币 %d　N 重置全部" % [session.day, session.souls.size(), session.coins]
+		_summary.text = tr("剧情测试　第 %d 天　等候 %d　渡魂币 %d　N 重置全部") % [session.day, session.souls.size(), session.coins]
 		return
-	_summary.text = "第 %d 天　原液 %d　等候 %d　放行 %d / %d　渡魂币 %d" % [session.day, session.essences.reduce(func(total: int, count: int) -> int: return total + count, 0), session.souls.size(), session.released_count, session.total_guests(), session.coins]
+	_summary.text = tr("第 %d 天　原液 %d　等候 %d　放行 %d / %d　渡魂币 %d") % [session.day, session.essences.reduce(func(total: int, count: int) -> int: return total + count, 0), session.souls.size(), session.released_count, session.total_guests(), session.coins]
 
 
 func _show_bone_notice() -> void:
@@ -1967,6 +2018,11 @@ func _refresh_shared() -> void:
 	_refresh_economy()
 	_rebuild_queue()
 	_rebuild_dose_list()
+	var anubis_arrived := (
+		bool(session.story_state.world.get("world.anubis_case_seen", false))
+		or session.souls.any(func(soul: Dictionary) -> bool: return soul.get("story_case", "") == "anubis")
+	)
+	_audio.sync_bgm(Audio.Cue.ANUBIS_BGM, started and anubis_arrived)
 
 	var report: Dictionary = session.get_day_report()
 	var report_visible := not report.is_empty()
@@ -2003,16 +2059,18 @@ func _refresh_shared() -> void:
 			judgment_panel.close()
 		judging = false
 	session.set_story_open(typing or judging)
-	_dialog_hint.visible = story != null and story.has_pending_steps() and not session.paused and not typing and not judging
 	var revealed: bool = story != null and story.is_identity_revealed()
 	var linear := story != null and bool(story.case_data.get("linear", false))
 	var treatment: bool = story != null and story.uses_treatment()
 	var hearing_done := linear and bool(story.flags.get("judgment.done", false))
+	var waiting_for_guests: bool = linear and not hearing_done and not story.is_closed() and bool(session.story_state.world.get("world.anubis_waiting", false))
 	_story_action_button.visible = story != null and not story.is_closed() and ((not linear and not treatment) or not revealed) and not hearing_done and not judging
 	_story_action_button.disabled = session.paused or judging or (treatment and not typing and not story.can_callout())
 	_release_button.size.x = 196 if _story_action_button.visible else 404
 	var speaker_name := ""
 	var speaker_gold := false
+	var dialog_line := ""
+	var dialog_line_key := ""
 	if story != null:
 		if not story.changed.is_connected(_refresh_shared):
 			story.changed.connect(_refresh_shared)
@@ -2023,20 +2081,25 @@ func _refresh_shared() -> void:
 			shop.set_story_sprite(portrait)
 		var step: Dictionary = story.current_step()
 		speaker_name = str(step.get("speaker_name", ""))
-		var line := str(step.get("text", ""))
-		if line == "":
-			_dialog.text = _story_last_text if _story_last_text != "" else story.get_greeting()
+		dialog_line = str(step.get("text", ""))
+		if dialog_line.is_empty():
+			if _story_last_text.is_empty():
+				dialog_line = story.get_greeting()
+				dialog_line_key = "%d|greeting" % story.get_instance_id()
+			else:
+				dialog_line = _story_last_text
 			if speaker_name == "" and not selected.is_empty():
 				speaker_name = str(selected.get("name", ""))
 		else:
-			_dialog.text = line
-			_story_last_text = _dialog.text
+			dialog_line_key = "%d|%s|%d" % [story.get_instance_id(), story.get_node_id(), story.step_index]
+			_story_last_text = dialog_line
 		speaker_gold = revealed and speaker_name != ""
-		_dialog.mouse_filter = Control.MOUSE_FILTER_STOP if story.has_pending_steps() and not judging else Control.MOUSE_FILTER_IGNORE
 		if judging:
 			_guest_state.text = "将渡魂币放上天平"
 		elif story.is_awaiting_choice():
-			if story.can_bypass_treatment():
+			if waiting_for_guests:
+				_guest_state.text = "接待完其他来客后再继续。"
+			elif story.can_bypass_treatment():
 				_guest_state.text = "真名已解放 · 可直接放行"
 			else:
 				_guest_state.text = "按 Shift 继续" if linear else "点击可疑处调查"
@@ -2047,20 +2110,19 @@ func _refresh_shared() -> void:
 		else:
 			_guest_state.text = "特殊来客"
 		_guest_state.add_theme_color_override("font_color", UI.GOOD if revealed else UI.GOLD)
-		_service_fee.text = "用天平完成称心" if linear else "结果记入账本"
+		_service_fee.text = "用天平完成称心" if judging else "结果记入账本"
 		if story.is_closed():
 			_release_button.text = "Shift  结束接待"
 		elif linear:
 			_release_button.text = "Shift  继续"
 		else:
 			_release_button.text = "Shift  放行"
-		_release_button.disabled = session.paused or typing or judging
+		_release_button.disabled = session.paused or typing or judging or waiting_for_guests
 		if treatment and not story.is_closed():
-			_release_button.disabled = _release_button.disabled or not story.is_awaiting_choice() or not story.meets_treatment_requirements(story.stats)
+			_release_button.disabled = _release_button.disabled or not story.can_operate() or not story.meets_treatment_requirements(story.stats)
 		_story_action_button.text = "取消（Esc）" if typing else ("拒绝入境" if revealed and not linear else story.get_callout_button_text())
 	else:
 		shop.clear_story_sprite()
-		_dialog.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var ready := session.can_release(shop.selected_id)
 		_guest_state.text = "达到要求 · 可以放行" if ready else ("窗口空闲" if selected.is_empty() else "等待调配药剂")
 		_guest_state.add_theme_color_override("font_color", UI.GOOD if ready else UI.GOLD)
@@ -2069,42 +2131,42 @@ func _refresh_shared() -> void:
 
 		_service_fee.text = ""
 		if not selected.is_empty():
-			_service_fee.text = "基础服务费 %d 枚" % selected.fee
+			_service_fee.text = tr("基础服务费 %d 枚") % selected.fee
 			var bonus := session.service_bonus(selected)
 			if session.first_service(selected):
-				_service_fee.text += "　首次 +%d 枚" % bonus
+				_service_fee.text += tr("　首次 +%d 枚") % bonus
 			if session.has_commission(selected):
-				_service_fee.text += "\n个人委托：意志达到 %d　+%d 枚" % [session.commission_will(), bonus]
+				_service_fee.text += tr("\n个人委托：意志达到 %d　+%d 枚") % [session.commission_will(), bonus]
 			var dose_count := Session.doses_used(selected)
 			if ready and dose_count > 1:
-				_service_fee.text = "已用 %d 剂　放行奖金 %d 枚" % [dose_count, session.release_reward(selected, selected.stats, dose_count)]
+				_service_fee.text = tr("已用 %d 剂　放行奖金 %d 枚") % [dose_count, session.release_reward(selected, selected.stats, dose_count)]
 			elif dose_count > 0 and not ready:
-				_service_fee.text += "\n已用 %d 剂　再次用药奖金减半" % dose_count
+				_service_fee.text += tr("\n已用 %d 剂　再次用药奖金减半") % dose_count
 
 	if not shop.departure_times.is_empty():
 		if session.last_story_outcome == "judged":
 			_payout_notice.text = "称心结束　天平归位"
 		else:
-			_payout_notice.text = "未放行　账本已记" if session.last_story_outcome in ["reject", "leave"] else "放行成功　渡魂币 +%d" % session.last_payout
+			_payout_notice.text = "未放行　账本已记" if session.last_story_outcome in ["reject", "leave"] else tr("放行成功　渡魂币 +%d") % session.last_payout
 	else:
 		_payout_notice.text = ""
 	if session.is_complete():
 		if not session.awaiting_day_report:
 			_show_ending()
-		_dialog.text = "第三天的接待已结束。"
+		dialog_line = "第三天的接待已结束。"
+		dialog_line_key = ""
 		speaker_name = ""
 		speaker_gold = false
 	elif story == null:
 		if selected.is_empty():
-			_dialog.text = "还没有来客，可以先去冥河备料。"
-			speaker_name = ""
-		elif selected.served:
-			_dialog.text = "饮药后感觉变化明显：\n%s" % Data.effect_text(selected.stats - selected.before)
-			speaker_name = str(selected.get("name", ""))
+			dialog_line = "还没有来客，可以先去冥河备料。"
 		else:
-			_dialog.text = session.guest_greeting(selected)
+			dialog_line = tr("我现在好多了，谢谢你") if selected.served else session.guest_greeting(selected)
+			dialog_line_key = str(shop.selected_id)
 			speaker_name = str(selected.get("name", ""))
 
+	_show_dialog_line(dialog_line, dialog_line_key)
+	_refresh_dialog_controls(story)
 	if speaker_name != "":
 		_dialog_speaker.text = speaker_name
 		_dialog_speaker.add_theme_color_override("font_color", UI.GOLD if speaker_gold else Color("eef2f8"))
@@ -2171,14 +2233,16 @@ func _rebuild_queue() -> void:
 		var eligible := not soul.has("story_case") and session.can_release(sid)
 		var dot_col := UI.GOOD if eligible else UI.GOLD
 		var queue_name := str(soul.get("story_lab_label", soul.name)) if story_lab else str(soul.name)
+		if story_lab and soul.get("story_case", "") == "anubis":
+			queue_name = tr(session.story_db.get_title("anubis")) + tr("（终审）")
 		for child in btn.get_children():
 			if child is Label:
-				child.text = ("● " if eligible else "") + queue_name
+				child.text = ("● " if eligible else "") + tr(queue_name)
 				child.add_theme_color_override("font_color", dot_col if is_sel else UI.CREAM)
 				break
 
 	_queue_empty.visible = session.souls.is_empty()
-	_queue_title.text = "门前等候" if session.souls.is_empty() else "门前等候  %d / %d" % [maxi(selected_idx + 1, 1), session.souls.size()]
+	_queue_title.text = "门前等候" if session.souls.is_empty() else tr("门前等候  %d / %d") % [maxi(selected_idx + 1, 1), session.souls.size()]
 	var can_switch := not locked and session.souls.size() > 1
 	_queue_prev_btn.disabled = not can_switch
 	_queue_next_btn.disabled = not can_switch
@@ -2305,7 +2369,7 @@ func _refresh_dose() -> void:
 		_serve_button.disabled = session.paused or not story.can_feed_potion() or preview.is_empty()
 		if not preview.is_empty():
 			var after: Vector3i = preview.after
-			_dose_preview.text = "预览饮后：%d / %d / %d" % [after.x, after.y, after.z]
+			_dose_preview.text = tr("预览饮后：%d / %d / %d") % [after.x, after.y, after.z]
 		elif story.can_bypass_treatment():
 			_dose_preview.text = "已恢复真名，可以直接放行"
 		elif str(selected.get("story_case", "")) == "clara" and session.essences[Data.TEAR_MINNOW] >= 3:
@@ -2332,7 +2396,7 @@ func _refresh_dose() -> void:
 			_dose_preview.add_theme_color_override("font_color", UI.GOLD)
 		elif story.has_fed_potion():
 			_serve_button.disabled = true
-			_dose_preview.text = "他喝过了：%s　%s %+d" % [story.get_dose_label(), story.get_score_name(), story.get_dose_score()]
+			_dose_preview.text = tr("他喝过了：%s　%s %+d") % [tr(story.get_dose_label()), tr(story.get_score_name()), story.get_dose_score()]
 			_dose_preview.add_theme_color_override("font_color", UI.MINT)
 		else:
 			_serve_button.disabled = true
@@ -2351,7 +2415,8 @@ func _refresh_dose() -> void:
 	else:
 		var after: Vector3i = preview.after
 		var ok := bool(preview.eligible)
-		_dose_preview.text = "预览饮后：%d / %d / %d　%s" % [after.x, after.y, after.z, "放行 %d 枚" % int(preview.reward) if ok else "仍需继续调整"]
+		var result := tr("放行 %d 枚") % int(preview.reward) if ok else tr("仍需继续调整")
+		_dose_preview.text = tr("预览饮后：%d / %d / %d　%s") % [after.x, after.y, after.z, result]
 		_dose_preview.add_theme_color_override("font_color", UI.GOOD if ok else UI.GOLD)
 
 
@@ -2362,6 +2427,8 @@ func _serve_dose() -> void:
 	_selected_dose = null
 	var story = _selected_story_runtime()
 	if story != null:
+		if story.has_pending_steps() and not story.is_awaiting_choice():
+			story.skip_dialogue()
 		session.feed_story_potion(shop.selected_id, chosen[0], chosen[1])
 	else:
 		session.serve(shop.selected_id, chosen[0], chosen[1])
@@ -2388,7 +2455,9 @@ func _release_guest() -> void:
 	if not story.is_closed():
 		story.choose("admit")
 	if story.is_closed():
-		if shop.begin_story_departure() and session.last_payout > 0:
+		if story.case_data.get("id", "") == "anubis" and story.get_outcome_id().begins_with("ending."):
+			session.finish_story(shop.selected_id)
+		elif shop.begin_story_departure() and session.last_payout > 0:
 			_audio.play(Audio.Cue.COINS)
 
 
@@ -2412,19 +2481,18 @@ func _story_action() -> void:
 
 
 func _on_judgment_submitted(amount: int) -> void:
-	var story = _selected_story_runtime()
-	if story == null or not story.judgment_active:
-		return
-	story.resolve_judgment(amount)
-	_refresh_shared()
+	if session.submit_story_judgment(shop.selected_id, amount) and amount > 0:
+		_audio.play(Audio.Cue.COINS)
 
 
 func _on_story_hotspot(choice_id: String) -> void:
 	if session.paused or story_panel.is_typing():
 		return
 	var story = _selected_story_runtime()
-	if story == null or not story.is_awaiting_choice():
+	if story == null or not story.can_operate():
 		return
+	if not story.is_awaiting_choice():
+		story.skip_dialogue()
 	if story.choose(choice_id):
 		_refresh_shared()
 
@@ -2433,6 +2501,12 @@ func _story_advance() -> void:
 	if session.paused or story_panel.is_typing() or judgment_panel.is_active():
 		return
 	var story = _selected_story_runtime()
+	if _dialog.visible_characters >= 0:
+		_dialog.visible_characters = -1
+		_refresh_dialog_controls(story)
+		if story_director != null and story_director.blocks_advance():
+			story_director.skip()
+		return
 	if story == null or story.is_closed() or not story.has_pending_steps():
 		return
 	if story_director != null and story_director.blocks_advance():
@@ -2450,6 +2524,36 @@ func _on_dialog_input(event: InputEvent) -> void:
 		_dialog.accept_event()
 
 
+func _show_dialog_line(line: String, line_key: String) -> void:
+	if _dialog_line_key == line_key and _dialog.text == line:
+		return
+	_dialog_line_key = line_key
+	_dialog_reveal_progress = 0.0
+	_dialog.text = line
+	_dialog.visible_characters = -1 if line_key.is_empty() or line.is_empty() else 0
+
+
+func _refresh_dialog_controls(story) -> void:
+	var revealing := _dialog.visible_characters >= 0
+	var can_advance: bool = story != null and story.has_pending_steps()
+	var can_press := (revealing or can_advance) and not session.paused and not story_panel.is_typing() and not judgment_panel.is_active()
+	_dialog_hint.text = "F 显示全文" if revealing else "F 继续"
+	_dialog_hint.visible = can_press
+	_dialog.mouse_filter = Control.MOUSE_FILTER_STOP if can_press else Control.MOUSE_FILTER_IGNORE
+
+
+func _update_dialog_reveal(delta: float) -> void:
+	if _dialog.visible_characters < 0 or session.paused or not _shop_ui.is_visible_in_tree() or day_report.visible:
+		return
+	_dialog_reveal_progress += delta * UI.DIALOG_CHARACTERS_PER_SECOND
+	var character_count := int(_dialog_reveal_progress)
+	if character_count >= _dialog.get_total_character_count():
+		_dialog.visible_characters = -1
+		_refresh_dialog_controls(_selected_story_runtime())
+	else:
+		_dialog.visible_characters = character_count
+
+
 func _sync_story_cues(story) -> void:
 	if story_director == null:
 		return
@@ -2459,17 +2563,22 @@ func _sync_story_cues(story) -> void:
 		story_stage.finish_inspection()
 		return
 	var step: Dictionary = story.current_step()
-	var identity := "%s|%d|%s" % [story.get_node_id(), story.step_index, str(step.get("key", ""))]
+	var node_id: String = story.get_node_id()
+	var identity := "%s|%d|%s" % [node_id, story.step_index, str(step.get("key", ""))]
 	if identity == _story_cue_key:
 		return
-	if _story_cue_key.get_slice("|", 0) != story.get_node_id():
+	if _story_cue_key.get_slice("|", 0) != node_id:
 		story_director.cancel()
 		story_stage.finish_inspection()
 	_story_cue_key = identity
 	if step.is_empty():
 		story_director.cancel()
 		return
-	story_director.play(str(step.get("key", "")), step.get("cues", []), story.get_context())
+	var cues: Array = step.get("cues", [])
+	if node_id.begins_with("inspect.") and not cues.any(func(cue: Dictionary) -> bool: return cue.get("type") == "zoom"):
+		cues = cues.duplicate()
+		cues.append({"type": "zoom", "scale": 1.12, "duration": 0.25})
+	story_director.play(str(step.get("key", "")), cues, story.get_context())
 
 
 func _on_story_view_changed() -> void:
@@ -2481,8 +2590,10 @@ func _show_ending() -> void:
 	if _ending_screen.is_active():
 		return
 	var ending := session.get_ending()
-	var anubis := str(session.story_state.world.get("world.anubis_result", "")) != ""
-	_ending_screen.show_ending(session.get_ending_lines(ending), ending.get("id", "") == "true_ending", anubis, story_lab)
+	var dialogue: PackedStringArray = session.story_db.ending_dialogue_for(ending, session.story_state)
+	var bonus: String = session.story_db.ending_bonus_for(ending, session.story_state)
+	var anubis_named := bool(session.story_state.history.get("case.anubis.named", false))
+	_ending_screen.show_ending(ending, session.get_ending_lines(ending), dialogue, bonus, anubis_named, story_lab)
 	_update_activation()
 	shop.clear_departures()
 	shop.selected_id = -1
@@ -2514,7 +2625,7 @@ func _refresh_rig_slots() -> void:
 	]
 	var badges := [
 		"深水" if qte.rod == 1 else "浅水",
-		"偏大" if qte.hook == 2 else ("正常" if qte.hook == 1 else "偏小"),
+		"偏大" if qte.hook == Data.Hook.LARGE else "偏小",
 		"%d/%d" % [qte.durability(), Data.GRIP_CAPACITY],
 		"×%d" % qte.bait_stock[qte.bait],
 	]
@@ -2585,33 +2696,37 @@ func _refresh_river() -> void:
 	_retract_button.disabled = not busy or session.paused
 
 	_refresh_rig_slots()
-	_rig_status.text = "握柄耐久 %d / %d　　鱼饵 ×%d" % [qte.durability(), Data.GRIP_CAPACITY, qte.bait_stock[qte.bait]]
-	_rig_hint.text = "稳魂指骨自动装配 %d / %d" % [qte.equipped_charms(), qte.rod + 1]
+	_rig_status.text = tr("握柄耐久 %d / %d　　鱼饵 ×%d") % [qte.durability(), Data.GRIP_CAPACITY, qte.bait_stock[qte.bait]]
+	_rig_hint.text = tr("稳魂指骨自动装配 %d / %d") % [qte.equipped_charms(), qte.rod + 1]
 	_rig_hint.add_theme_color_override("font_color", UI.MUTED)
 	if qte.bait == Data.VARIANT_BAIT and qte.rod == 0:
 		_rig_hint.text = "提示：巨刺入口仅在深水开放。"
 		_rig_hint.add_theme_color_override("font_color", UI.WARN)
 
+	var naming := qte.phase == Fishing.Phase.TRUE_NAME
 	_beat_panel.visible = qte.phase in [Fishing.Phase.REELING, Fishing.Phase.HOLDING, Fishing.Phase.RELEASE_WAIT, Fishing.Phase.FEEDBACK, Fishing.Phase.TRUE_NAME] and not river.casting
-	_beat_info.visible = _beat_panel.visible
-	_beat_info.text = "进度 %d / %d　失误 %d / %d　剩余 %.1f 秒" % [qte.progress, qte.target, qte.mistakes, Data.MISTAKE_LIMIT, qte.get_capture_time()]
-	if qte.has_tutorial_catch():
-		_beat_info.text = "引导练习　%d / %d　失误可重试" % [qte.progress, qte.target]
-	if qte.phase == Fishing.Phase.TRUE_NAME:
-		_beat_info.text = "%s　　%.1f 秒" % [qte.true_name_hint(), qte.remaining]
-	_hit.text = ""
-	if river.hit_timer > 0.0 and not river.casting and qte.phase in [Fishing.Phase.REELING, Fishing.Phase.HOLDING, Fishing.Phase.RELEASE_WAIT, Fishing.Phase.FEEDBACK, Fishing.Phase.CAUGHT, Fishing.Phase.ESCAPED]:
-		_hit.text = "完美 +%d" % qte.last_progress_gain if qte.last_judgement == Fishing.Judgement.PERFECT else ("+%d" % qte.last_progress_gain if qte.last_success else "失误")
+	_beat_info.visible = _beat_panel.visible and not naming
+	_fish_name_bubbles.visible = naming
+	_fish_name_timer.visible = naming
+	if naming:
+		var letters := qte.true_name_progress()
+		_fish_name_bubbles.render(Fishing.VARIANT_WORD, letters.x, letters.y)
+		_fish_name_timer.text = tr("%.1f 秒") % qte.remaining
+	elif qte.has_tutorial_catch():
+		_beat_info.text = tr("引导练习　%d / %d　失误可重试") % [qte.progress, qte.target]
+	else:
+		_beat_info.text = tr("进度 %d / %d　失误 %d / %d　剩余 %.1f 秒") % [qte.progress, qte.target, qte.mistakes, Data.MISTAKE_LIMIT, qte.get_capture_time()]
+	_refresh_river_hit()
 	if _rig_slot_cursor >= 0:
 		_river_status.text = "更换钓组部件"
 		if _rig_open_slot >= 0:
 			var keys := "WASD" if _rig_popup_grid.columns > 1 else "W / S"
-			_river_hint.text = "%s 选择　空格 确认更换　C 返回槽位" % keys
+			_river_hint.text = tr("%s 选择　空格 确认更换　C 返回槽位") % keys
 		else:
 			_river_hint.text = "W / S 选槽位　空格 查看可选部件　C 结束换件"
 		return
 	if river.casting:
-		_river_status.text = "抛竿中　%d / 4" % (river.get_cast_frame() + 1)
+		_river_status.text = tr("抛竿中　%d / 4") % (river.get_cast_frame() + 1)
 		_river_hint.text = "浮漂入水后开始候鱼。"
 		return
 	match qte.phase:
@@ -2622,14 +2737,15 @@ func _refresh_river() -> void:
 			_river_status.text = "候鱼中…"
 			_river_hint.text = "按 X 收竿。离开河岸后看到上钩气泡，请在 3 秒内按 Q 返回。"
 		Fishing.Phase.PREPARING, Fishing.Phase.REELING, Fishing.Phase.HOLDING, Fishing.Phase.RELEASE_WAIT, Fishing.Phase.FEEDBACK:
-			_river_status.text = "四向绷线 · " + ["点拉", "持续绷线", "绷住后松线"][qte.round_action]
+			var action: String = ["点拉", "持续绷线", "绷住后松线"][qte.round_action]
+			_river_status.text = tr("四向绷线 · ") + tr(action)
 			_river_hint.text = qte.get_action_prompt()
 			if qte.phase == Fishing.Phase.PREPARING:
 				_river_status.text = "有鱼上钩了！"
 				_river_hint.text = "读方向后逆向拉鱼：点拉 / 按住绷线 / 金环亮时松手。"
 			elif qte.phase == Fishing.Phase.FEEDBACK:
 				var next := "重练本拍" if qte.has_tutorial_catch() and not qte.last_success else "准备下一轮"
-				_river_hint.text = "%s · 进度 %d / %d，松开按键%s。" % [qte.last_message, qte.progress, qte.target, next]
+				_river_hint.text = tr("%s · 进度 %d / %d，松开按键%s。") % [tr(qte.last_message), qte.progress, qte.target, tr(next)]
 		Fishing.Phase.TRUE_NAME:
 			_river_status.text = "神秘鱼影 · 真名捕获"
 			_river_hint.text = "依次输入出现的字母，输错后从头开始。"
@@ -2645,9 +2761,26 @@ func _refresh_river() -> void:
 		elif qte.durability() == 0:
 			_river_hint.text = "当前握柄耐久已耗尽，按 Q 去市场维修，或按 Shift 更换备用握柄。"
 		elif qte.has_any_bait():
-			_river_hint.text = "当前「%s」已耗尽，按 Shift 换饵，或按 Q 去市场购买。" % Data.BAITS[qte.bait]
+			_river_hint.text = tr("当前「%s」已耗尽，按 Shift 换饵，或按 Q 去市场购买。") % tr(Data.BAITS[qte.bait])
 		else:
-			_river_hint.text = "当前「%s」已耗尽，按 Q 去市场补充鱼饵。" % Data.BAITS[qte.bait]
+			_river_hint.text = tr("当前「%s」已耗尽，按 Q 去市场补充鱼饵。") % tr(Data.BAITS[qte.bait])
+
+
+func _refresh_river_hit() -> void:
+	_hit.visible = river.hit_timer > 0.0 and not river.casting and qte.phase in [
+		Fishing.Phase.REELING, Fishing.Phase.HOLDING, Fishing.Phase.RELEASE_WAIT,
+		Fishing.Phase.FEEDBACK, Fishing.Phase.CAUGHT, Fishing.Phase.ESCAPED,
+	]
+	if not _hit.visible:
+		return
+	var perfect := qte.last_judgement == Fishing.Judgement.PERFECT
+	_hit.material = _perfect_hit_material if perfect else null
+	if perfect:
+		_hit.text = tr("完美 +%d") % qte.last_progress_gain
+		var elapsed := 1.0 - river.hit_timer / River.HIT_DURATION
+		_perfect_hit_material.set_shader_parameter("reflection_x", lerpf(-24.0, _hit.size.x, elapsed))
+	else:
+		_hit.text = "+%d" % qte.last_progress_gain if qte.last_success else "失误"
 
 
 func _update_scene_audio(delta: float) -> void:
@@ -2669,6 +2802,7 @@ func _process(delta: float) -> void:
 		return
 	if story_director != null:
 		story_director.tick(delta)
+	_update_dialog_reveal(delta)
 	_update_scene_audio(delta)
 	if _bone_notice_remaining > 0.0 and not session.paused:
 		_bone_notice_remaining = maxf(_bone_notice_remaining - delta, 0.0)
@@ -2680,5 +2814,8 @@ func _process(delta: float) -> void:
 		_arrival.text = "N / 点击：重置全部 NPC"
 	elif session.tutorial_pause_arrivals:
 		_arrival.text = "正在接待首单"
+	elif not session.has_more_arrivals():
+		_arrival.text = "本班来客已全部到达"
 	else:
-		_arrival.text = "本班来客已全部到达" if not session.has_more_arrivals() else "%.0f 秒后有新来客" % ceilf(session.spawn_remaining)
+		var remaining := session.anubis_arrival_remaining if session.is_anubis_next() else session.spawn_remaining
+		_arrival.text = "等待来客离场" if remaining < 0.0 else tr("%.0f 秒后有新来客") % ceilf(remaining)

@@ -10,6 +10,8 @@ const SaveSlots := preload("res://scripts/demo/save_slots.gd")
 const SLOT_TOP := 86
 const SLOT_STEP := 74
 
+enum Confirmation { OVERWRITE, DELETE, LOAD }
+
 var saving := false
 var slot_buttons: Array[Button] = []
 var delete_buttons: Array[Button] = []
@@ -24,7 +26,8 @@ var _detail: Label
 var _slot_cursor := 0
 var _confirm_cursor := 0
 var _confirmation_slot := 0
-var _deleting := false
+var _confirmation_action := Confirmation.OVERWRITE
+var _confirm_load := false
 var _audio: Audio
 
 
@@ -40,13 +43,13 @@ func setup(stage_size: Vector2, audio: Audio) -> void:
 	UI.modal_button(_panel, "×", Rect2(606, 18, 46, 38), _close)
 	for slot in SaveSlots.COUNT:
 		var top := SLOT_TOP + slot * SLOT_STEP
-		var button := UI.modal_button(_panel, "存档 %d" % (slot + 1), Rect2(34, top, 512, 59), _choose_slot.bind(slot))
+		var button := UI.modal_button(_panel, tr("存档 %d") % (slot + 1), Rect2(34, top, 512, 59), _choose_slot.bind(slot))
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.clip_text = true
 		button.mouse_entered.connect(_select_slot.bind(slot))
 		slot_buttons.append(button)
 		var delete_button := UI.modal_button(_panel, "删除", Rect2(558, top, 88, 59), _ask_delete.bind(slot))
-		delete_button.accessibility_name = "删除存档 %d" % (slot + 1)
+		delete_button.accessibility_name = tr("删除存档 %d") % (slot + 1)
 		delete_button.mouse_entered.connect(_select_slot.bind(slot))
 		delete_buttons.append(delete_button)
 	_status = UI.label(_panel, "", Rect2(34, footer_top, 612, 34), 19, UI.MINT)
@@ -62,7 +65,7 @@ func setup(stage_size: Vector2, audio: Audio) -> void:
 	])
 	for index in confirm_buttons.size():
 		confirm_buttons[index].mouse_entered.connect(func() -> void:
-			if not _deleting:
+			if _confirmation_action == Confirmation.OVERWRITE:
 				_select_confirmation(index))
 	_show_key_hints(_confirmation, 195, ["A", "D"])
 	_panel.hide()
@@ -78,8 +81,9 @@ func _show_key_hints(parent: Control, y: float, navigation: Array[String], show_
 		UI.key_hint(parent, ["Del"], "删除", Vector2(left, y))
 
 
-func open(for_save: bool, entries: Array[Dictionary]) -> void:
+func open(for_save: bool, entries: Array[Dictionary], confirm_load: bool = false) -> void:
 	saving = for_save
+	_confirm_load = not for_save and confirm_load
 	_heading.text = "保存游戏" if saving else "读取存档"
 	_status.text = ""
 	_slot_cursor = 0
@@ -92,7 +96,7 @@ func update_slots(entries: Array[Dictionary]) -> void:
 		var entry := entries[slot]
 		var button := slot_buttons[slot]
 		var occupied := bool(entry["occupied"])
-		button.text = "存档 %d　　%s" % [slot + 1, entry["summary"]]
+		button.text = tr("存档 %d　　%s") % [slot + 1, tr(entry["summary"])]
 		button.disabled = not saving and not occupied
 		delete_buttons[slot].disabled = not occupied
 	if slot_buttons[_slot_cursor].disabled:
@@ -106,7 +110,7 @@ func show_status(message: String, failed: bool = false) -> void:
 
 
 func ask_overwrite(slot: int) -> void:
-	_ask_confirmation(slot, false)
+	_ask_confirmation(slot, Confirmation.OVERWRITE)
 
 
 func _ask_delete(slot: int) -> void:
@@ -114,16 +118,21 @@ func _ask_delete(slot: int) -> void:
 		return
 	_select_slot(slot)
 	_audio.play(Audio.Cue.UI_CLICK)
-	_ask_confirmation(slot, true)
+	_ask_confirmation(slot, Confirmation.DELETE)
 
 
-func _ask_confirmation(slot: int, deleting: bool) -> void:
+func _ask_confirmation(slot: int, action: Confirmation) -> void:
 	_confirmation_slot = slot
-	_deleting = deleting
-	var action := "删除" if deleting else "覆盖"
-	_prompt.text = "%s存档 %d？" % [action, slot + 1]
-	_detail.text = "本槽存档删除后无法恢复。" if deleting else "覆盖后将替换这个位置的存档。"
-	confirm_buttons[1].text = action + "存档"
+	_confirmation_action = action
+	if action == Confirmation.LOAD:
+		_prompt.text = tr("读取存档 %d？") % (slot + 1)
+		_detail.text = "读取后，当前未保存的进度将丢失。"
+		confirm_buttons[1].text = "读取存档"
+	else:
+		var verb := "删除" if action == Confirmation.DELETE else "覆盖"
+		_prompt.text = tr("%s存档 %d？") % [tr(verb), slot + 1]
+		_detail.text = "本槽存档删除后无法恢复。" if action == Confirmation.DELETE else "覆盖后将替换这个位置的存档。"
+		confirm_buttons[1].text = tr("%s存档") % tr(verb)
 	_select_confirmation(0)
 	present(_confirmation)
 
@@ -156,7 +165,11 @@ func handle_key(code: Key) -> void:
 func _choose_slot(slot: int) -> void:
 	_select_slot(slot)
 	_status.text = ""
-	slot_selected.emit(slot)
+	if _confirm_load:
+		_audio.play(Audio.Cue.UI_CLICK)
+		_ask_confirmation(slot, Confirmation.LOAD)
+	else:
+		slot_selected.emit(slot)
 
 
 func _select_slot(slot: int) -> void:
@@ -190,7 +203,10 @@ func _cancel_confirmation() -> void:
 
 func _confirm_change() -> void:
 	present(_panel)
-	if _deleting:
-		delete_confirmed.emit(_confirmation_slot)
-	else:
-		overwrite_confirmed.emit(_confirmation_slot)
+	match _confirmation_action:
+		Confirmation.OVERWRITE:
+			overwrite_confirmed.emit(_confirmation_slot)
+		Confirmation.DELETE:
+			delete_confirmed.emit(_confirmation_slot)
+		Confirmation.LOAD:
+			slot_selected.emit(_confirmation_slot)

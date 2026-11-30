@@ -11,9 +11,9 @@ const DIRECTION_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D]
 const ARROW_KEYS := [KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT]
 const RETURN_LIMIT := 3.0
 const TUTORIAL_WAIT := 2.0
-# Temporary special-fish values for the playable test.
-const VARIANT_WORD := "FISH"
+const VARIANT_WORD := "ACHE"
 const VARIANT_LIMIT := 20.0
+const RETIRED_MEDIUM_HOOK_PRICE := 50
 
 enum Phase { READY, WAITING, AWAITING_RETURN, PREPARING, REELING, FEEDBACK, TRUE_NAME, CAUGHT, ESCAPED, HOLDING, RELEASE_WAIT }
 enum Action { TAP, HOLD, SURGE }
@@ -27,7 +27,7 @@ var rod := 0
 var hook := 0
 var bait := 0
 var rods_owned: Array[bool] = [true, false]
-var hooks_owned: Array[bool] = [true, false, false]
+var hooks_owned: Array[bool] = [true, false]
 var grip_durability := Data.GRIP_CAPACITY
 var quick_repair_available := true
 var charms_owned := 0
@@ -155,6 +155,15 @@ func buy_bait(index: int, quantity: int) -> bool:
 	return true
 
 
+func restore_hook_inventory(saved_owned: Array, equipped_hook: int) -> void:
+	var had_medium_slot := saved_owned.size() == 3
+	var large_slot := 2 if had_medium_slot else Data.Hook.LARGE
+	hooks_owned[Data.Hook.LARGE] = saved_owned.size() > large_slot and bool(saved_owned[large_slot])
+	hook = Data.Hook.LARGE if equipped_hook == large_slot and hooks_owned[Data.Hook.LARGE] else Data.Hook.SMALL
+	if had_medium_slot and bool(saved_owned[1]):
+		session.coins += RETIRED_MEDIUM_HOOK_PRICE
+
+
 func restore_bait_inventory(saved_stock: Array, equipped_bait: int) -> void:
 	bait_stock.fill(0)
 	if saved_stock.is_empty():
@@ -188,6 +197,7 @@ func save_pending() -> Dictionary:
 			"judgement": last_judgement, "progress_gain": last_progress_gain, "message": last_message,
 		})
 		if phase == Phase.TRUE_NAME:
+			data["true_name"] = _typing.current_word
 			data["typed"] = _typing.typed_count
 			data["revealed"] = _typing.revealed_count
 			data["hint_remaining"] = _typing._hint_remaining
@@ -204,8 +214,10 @@ func restore_pending(data: Dictionary) -> void:
 		locked.species = int(locked.species)
 		locked.size = int(locked.size)
 	if _snapshot.has("rod"):
-		for key in ["rod", "hook", "bait", "attachments"]:
+		for key in ["rod", "bait", "attachments"]:
 			_snapshot[key] = int(_snapshot[key])
+		# The equipped hook cannot change during a cast and may have been migrated on load.
+		_snapshot["hook"] = hook
 	scare = float(data.get("scare", 0.0))
 	remaining = float(data.get("remaining", 0.0))
 	wait_extension = float(data.get("wait_extension", 0.0))
@@ -238,10 +250,11 @@ func restore_pending(data: Dictionary) -> void:
 	bone_bonus = 0
 	if phase == Phase.TRUE_NAME:
 		_typing.restart_session()
-		_typing.typed_count = int(data.get("typed", 0))
-		_typing.revealed_count = int(data.get("revealed", 1))
-		_typing._hint_remaining = float(data.get("hint_remaining", 0.0))
-		_typing._hint_pending = bool(data.get("hint_pending", false))
+		if data.get("true_name", "") == _typing.current_word:
+			_typing.typed_count = int(data.get("typed", 0))
+			_typing.revealed_count = int(data.get("revealed", 1))
+			_typing._hint_remaining = float(data.get("hint_remaining", 0.0))
+			_typing._hint_pending = bool(data.get("hint_pending", false))
 
 
 func has_any_bait() -> bool:
@@ -255,7 +268,7 @@ func can_buy_device(index: int) -> bool:
 	match index:
 		0, 1:
 			return not rods_owned[index]
-		2, 3, 4:
+		2, 3:
 			return not hooks_owned[index - 2]
 		Data.STEADY_CHARM:
 			return charms_owned < Data.CHARM_LIMIT
@@ -268,7 +281,7 @@ func buy_device(index: int) -> bool:
 	match index:
 		0, 1:
 			rods_owned[index] = true
-		2, 3, 4:
+		2, 3:
 			hooks_owned[index - 2] = true
 		Data.STEADY_CHARM:
 			charms_owned += 1
@@ -484,12 +497,14 @@ func get_hold_ratio() -> float:
 func get_action_prompt() -> String:
 	var key: String = ["W / ↑", "A / ←", "S / ↓", "D / →"][get_expected_direction()]
 	if needs_rehold and is_holding():
-		return "重新按住 %s 继续" % key
+		return tr("重新按住 %s 继续") % key
 	if phase == Phase.RELEASE_WAIT:
-		return "松开 %s · 让过猛冲！" % key
+		return tr("松开 %s · 让过猛冲！") % key
 	if is_holding():
-		return "按住 %s · %s" % [key, "等金环亮起再松手" if round_action == Action.SURGE else "绷住鱼线，等拖拽条耗尽"]
-	return "%s · %s" % [key, ["到边界点拉", "到边界按住", "到边界按住，金环亮起再松手"][round_action]]
+		var instruction := tr("等金环亮起再松手") if round_action == Action.SURGE else tr("绷住鱼线，等拖拽条耗尽")
+		return tr("按住 %s · %s") % [key, instruction]
+	var action: String = ["到边界点拉", "到边界按住", "到边界按住，金环亮起再松手"][round_action]
+	return "%s · %s" % [key, tr(action)]
 
 
 func submit_letter(value: String) -> void:
@@ -497,22 +512,20 @@ func submit_letter(value: String) -> void:
 		_typing.submit_letter(value)
 
 
-func true_name_hint() -> String:
-	var letters := PackedStringArray()
-	for index in VARIANT_WORD.length():
-		letters.append(VARIANT_WORD[index] if index < _typing.revealed_count else "○")
-	return "　".join(letters)
+func true_name_progress() -> Vector2i:
+	return Vector2i(_typing.typed_count, _typing.revealed_count)
 
 
 func _bite() -> void:
 	var selected_bait: int = _snapshot.bait
 	var water: int = _snapshot.rod
+	var roll_bait: int = Data.Bait.DEFAULT if selected_bait == Data.VARIANT_BAIT and not variant_craft_unlocked else selected_bait
 	if has_tutorial_catch():
 		locked = _fish_of_size(_tutorial_catch.x, _tutorial_catch.y)
-	elif water == 1 and selected_bait == Data.VARIANT_BAIT and variant_craft_unlocked and _rng.randf() < Data.VARIANT_CHANCE:
+	elif water == 1 and roll_bait == Data.VARIANT_BAIT and _rng.randf() < Data.VARIANT_CHANCE:
 		locked = {"species": Data.VARIANT, "size": 3, "cm": _rng.randf_range(30.0001, 38.0)}
 	else:
-		locked = _roll_fish(water, selected_bait)
+		locked = _roll_fish(water, roll_bait)
 	if locked.is_empty():
 		phase = Phase.READY
 		last_message = "此处没有可上钩的鱼。"
@@ -557,9 +570,13 @@ func _start_fish_capture() -> void:
 
 func fish_weights(water: int, selected_bait: int, selected_school: int = 0) -> Array[float]:
 	var weights: Array[float] = []
+	var variant_pool := water == 1 and selected_bait == Data.VARIANT_BAIT
 	for index in Data.FISH.size():
-		var weight: float = Data.FISH[index]["water"][water]
-		if Data.bait_matches_fish(selected_bait, index):
+		var water_weights: Array = Data.FISH[index]["water"]
+		var weight: float = water_weights[water]
+		if variant_pool and water_weights[0] == 0 and weight > 0.0:
+			weight = Data.VARIANT_DEEP_ONLY_WEIGHT
+		elif Data.bait_matches_fish(selected_bait, index):
 			weight *= Data.ATTRIBUTE_BAIT_MULTIPLIER
 		if Data.SCHOOL_SPECIES[selected_school] == index:
 			weight *= 3.0
@@ -673,9 +690,12 @@ func _land() -> void:
 		locked["finger_bones"] = bone_bonus
 		disturb([15.0, 20.0, 25.0, 30.0][size])
 		session.record_catch(locked)
-		last_message = "%s　%s，%s ×%d 已入库。" % [Data.fish_name(species, size), Data.size_label(locked), Data.FISH[species].essence, session.yield_for(locked)]
+		last_message = tr("%s　%s，%s ×%d 已入库。") % [
+			tr(Data.fish_name(species, size)), Data.size_label(locked),
+			tr(Data.FISH[species].essence), session.yield_for(locked),
+		]
 		if bone_bonus > 0:
-			last_message += " 指骨 +%d" % bone_bonus
+			last_message += tr(" 指骨 +%d") % bone_bonus
 	state_changed.emit()
 
 

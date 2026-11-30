@@ -5,6 +5,7 @@ const Data := preload("res://scripts/systems/playtest_data.gd")
 const Fishing := preload("res://scripts/systems/playtest_fishing.gd")
 const Session := preload("res://scripts/systems/playtest_session.gd")
 const SaveSlots := preload("res://scripts/demo/save_slots.gd")
+const StoryTest := preload("res://tests/story_test_support.gd")
 
 var demo: Demo
 var checks := 0
@@ -17,6 +18,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	TranslationServer.set_locale("zh_CN")
 	root.size = Vector2i(1620, 972)
 	await _check_entry_and_settings()
 	await _check_first_order()
@@ -159,7 +161,7 @@ func _check_first_order() -> void:
 	fishing.advance(fishing._surge_duration - fishing._release_lead)
 	_check(fishing.phase == Fishing.Phase.RELEASE_WAIT and demo._tutorial_overlay._instructions.text.contains("松开"), "The gold ring updates the guide with the release prompt")
 	_release_pull()
-	_check(demo.tutorial_step == 3 and session.catches.is_empty() and session.essences[1] == 6 and not fishing.has_tutorial_catch(), "Landing the carp ends fishing protection and advances directly to brewing")
+	_check(demo.tutorial_step == 3 and session.catches.is_empty() and session.essences[1] == 4 and not fishing.has_tutorial_catch(), "Landing the carp ends fishing protection and advances directly to brewing")
 
 	_click(demo._alchemy_button)
 	_check(demo._tutorial_overlay._opening.has_point(demo.alchemy.mix_button.get_rect().get_center()), "The brewing spotlight exposes the real action button")
@@ -167,7 +169,7 @@ func _check_first_order() -> void:
 	_check(demo._tutorial_overlay._heading.text.contains("纯炼制药"), "The guide can recover from a different alchemy tab")
 	_click(demo.alchemy._tab_buttons[0])
 	_click(demo.alchemy.mix_button)
-	_check(demo.tutorial_step == 4 and session.essences[Data.RIVER_CARP] == 3 and session.souls.size() == 1, "Refining yields two doses and guides reception")
+	_check(demo.tutorial_step == 4 and session.essences[Data.RIVER_CARP] == 1 and session.souls.size() == 1, "Brewing one dose leaves one unit of essence and guides reception")
 	_key(KEY_Q)
 	_check(demo._tutorial_overlay._opening.has_point(demo.soul_hud.get_rect().get_center())
 		and demo._tutorial_overlay._opening.has_point(demo._dose_scroll.get_rect().get_center()), "Reception exposes the stat ranges and the medicine list together")
@@ -177,7 +179,7 @@ func _check_first_order() -> void:
 	_check(demo.tutorial_step == 4, "Cancelling a selected dose returns to preview")
 	_key(KEY_S)
 	_click(demo._serve_button)
-	_check(session.can_release(Session.TUTORIAL_GUEST_ID) and session.essences[Data.RIVER_CARP] == 3 and session.potions.is_empty()
+	_check(session.can_release(Session.TUTORIAL_GUEST_ID) and session.essences[Data.RIVER_CARP] == 1 and session.potions.is_empty()
 		and demo._tutorial_overlay._opening.has_point(demo._release_button.get_rect().get_center()), "One dose qualifies the postman and exposes release")
 	_key(KEY_SHIFT)
 	_check(demo.tutorial_step == 6 and session.released_count == 1 and session.tutorial_pause_arrivals and not demo._tutorial_overlay._opening.has_area(),
@@ -190,13 +192,13 @@ func _check_first_order() -> void:
 	session.advance(Data.ARRIVAL_MAX * 5)
 	_check(session.souls.size() == 5 and not session.has_more_arrivals()
 		and not session.souls[1].has("story_case")
-		and session.souls[2].get("story_case") == "clara" and session.souls[3].get("story_case") == "vera"
-		and session.souls[4].get("story_case") == "wukong",
-		"Five guests remain after the tutorial, with the two story introductions before Wukong")
+		and StoryTest.guest_id(session, "clara") > 0 and StoryTest.guest_id(session, "vera") > 0
+		and StoryTest.guest_id(session, "wukong") > 0,
+		"Five guests remain after the tutorial, including all three first-day stories")
 	session._open_day(2)
 	session.souls.clear()
 	session.advance(6.0 * Data.ARRIVAL_MAX)
-	_check(session.souls.size() == 6 and session.souls.back().get("story_case") == "orpheus", "Orpheus keeps the sixth seat on day two")
+	_check(session.souls.size() == 6 and StoryTest.guest_id(session, "orpheus") > 0, "Orpheus arrives on day two")
 
 
 func _check_skipping() -> void:
@@ -287,7 +289,7 @@ func _check_tips() -> void:
 	demo.shop.select_guest(int(story_soul.id))
 	_expect_tip("tip_story_guest")
 	_close_tip()
-	demo.shop.select_guest(4)
+	demo.shop.select_guest(StoryTest.guest_id(session, "clara"))
 	_expect_tip("tip_day2_upper")
 	_close_tip()
 	demo._show_location("Alchemy")

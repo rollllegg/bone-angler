@@ -22,7 +22,6 @@ const DEVICE_DESCS := [
 	"浅水区基础骨竿 · 1 个指骨挂槽",
 	"深水长杆 · 2 个指骨挂槽，可钓深水鱼与异变种",
 	"偏向钓起小型鱼获",
-	"偏向钓起正常体型鱼获",
 	"偏向钓起大型鱼获",
 	"每件扩大拉鱼判定窗口 10%，按竿体槽位自动装配。",
 ]
@@ -264,7 +263,7 @@ func _build_right_column() -> void:
 	_detail_meta.clip_text = true
 
 	_detail_desc = UI.label(self, "", Rect2(1108, 382, 458, 56), 18, UI.CREAM)
-	_detail_desc.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	_detail_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	# Quantity selector row (visible when selecting a bait)
 	_qty_row = Control.new()
@@ -337,7 +336,7 @@ func _device_filter(index: int) -> int:
 	match index:
 		0, 1:
 			return Filter.ROD
-		2, 3, 4:
+		2, 3:
 			return Filter.HOOK
 		_:
 			return Filter.CHARM
@@ -347,7 +346,7 @@ func _device_icon(index: int) -> Texture2D:
 	match index:
 		0, 1:
 			return UI.ICON_ROD
-		2, 3, 4:
+		2, 3:
 			return UI.ICON_HOOK
 		_:
 			return UI.ICON_CONCENTRATE
@@ -369,7 +368,7 @@ func _rebuild_catalog() -> void:
 		var available := fishing.can_buy_device(i)
 		var stock_text := "未拥有" if available else "已拥有"
 		if i == Data.STEADY_CHARM:
-			stock_text = "已拥有 %d / %d" % [fishing.charms_owned, Data.CHARM_LIMIT]
+			stock_text = tr("已拥有 %d / %d") % [fishing.charms_owned, Data.CHARM_LIMIT]
 		_catalog.append({
 			"key": "device:%d" % i,
 			"kind": "device",
@@ -411,7 +410,7 @@ func _rebuild_catalog() -> void:
 		"icon": UI.ICON_WRENCH,
 		"preview_icon": UI.ICON_WRENCH,
 		"name": "临修",
-		"desc": "耐久归零时可修至 %d / %d，消耗一次临修机会。" % [Data.GRIP_QUICK_REPAIR_DURABILITY, Data.GRIP_CAPACITY],
+		"desc": tr("耐久归零时可修至 %d / %d，消耗一次临修机会。") % [Data.GRIP_QUICK_REPAIR_DURABILITY, Data.GRIP_CAPACITY],
 		"stock_text": durability_text,
 		"unit_price": Data.GRIP_QUICK_REPAIR_COST,
 		"available": fishing.can_repair(false),
@@ -425,7 +424,7 @@ func _rebuild_catalog() -> void:
 		"icon": UI.ICON_WRENCH,
 		"preview_icon": UI.ICON_WRENCH,
 		"name": "整修",
-		"desc": "耐久归零时可修至 %d / %d，并恢复一次临修机会。" % [Data.GRIP_CAPACITY, Data.GRIP_CAPACITY],
+		"desc": tr("耐久归零时可修至 %d / %d，并恢复一次临修机会。") % [Data.GRIP_CAPACITY, Data.GRIP_CAPACITY],
 		"stock_text": durability_text,
 		"unit_price": Data.GRIP_FULL_REPAIR_COST,
 		"available": fishing.can_repair(true),
@@ -555,19 +554,19 @@ func refresh() -> void:
 		_cost_value.add_theme_color_override("font_color", UI.GOLD if can_act else UI.WARN)
 
 		if kind == "bait":
-			_detail_meta.text = "当前库存 %s　｜　单价 %d" % [selected["stock_text"], int(selected["unit_price"])]
-			action_button.text = "确认购买 ×%d" % selected_quantity
+			_detail_meta.text = tr("当前库存 %s　｜　单价 %d") % [selected["stock_text"], int(selected["unit_price"])]
+			action_button.text = tr("确认购买 ×%d") % selected_quantity
 		elif kind == "craft":
 			_detail_meta.text = str(selected["stock_text"])
 			action_button.text = "解锁异刺工艺" if bool(selected["available"]) else str(selected["stock_text"])
 		elif kind == "device":
-			_detail_meta.text = "状态：%s" % selected["stock_text"]
+			_detail_meta.text = tr("状态：%s") % tr(selected["stock_text"])
 			action_button.text = "确认购买钓具" if bool(selected["available"]) else "已拥有该钓具"
 			if int(selected["index"]) == Data.STEADY_CHARM:
 				action_button.text = "购买 1 件稳魂指骨" if bool(selected["available"]) else "稳魂指骨已购满"
 		else:
 			var quick_repairs := int(fishing.quick_repair_available)
-			_detail_meta.text = "基础握柄 · 临修剩余 %d 次" % quick_repairs
+			_detail_meta.text = tr("基础握柄 · 临修剩余 %d 次") % quick_repairs
 			if fishing.is_busy():
 				action_button.text = "请先回河岸收竿"
 			elif fishing.durability() > 0:
@@ -585,14 +584,14 @@ func refresh() -> void:
 	if browsing_wares:
 		_controls_hint.text = "W / S 选商品　空格 购买／维修　C 返回类别"
 		if _qty_row.visible:
-			_controls_hint.text += "　A / D 数量"
+			_controls_hint.text = tr(_controls_hint.text) + tr("　A / D 数量")
 
 	# Update Right-Bottom Current Rig Summary
-	_rig_lines[0].text = "竿体：%s" % Data.RODS[fishing.rod]
-	_rig_lines[1].text = "鱼钩：%s" % Data.HOOKS[fishing.hook]
-	_rig_lines[2].text = "基础握柄：%d/%d" % [fishing.durability(), Data.GRIP_CAPACITY]
+	_rig_lines[0].text = tr("竿体：%s") % tr(Data.RODS[fishing.rod])
+	_rig_lines[1].text = tr("鱼钩：%s") % tr(Data.HOOKS[fishing.hook])
+	_rig_lines[2].text = tr("基础握柄：%d/%d") % [fishing.durability(), Data.GRIP_CAPACITY]
 	_rig_lines[2].add_theme_color_override("font_color", UI.WARN if fishing.durability() == 0 else UI.CREAM)
-	_rig_lines[3].text = "鱼饵：%s ×%d" % [Data.BAITS[fishing.bait], fishing.bait_stock[fishing.bait]]
+	_rig_lines[3].text = tr("鱼饵：%s ×%d") % [tr(Data.BAITS[fishing.bait]), fishing.bait_stock[fishing.bait]]
 	_rig_lines[3].add_theme_color_override("font_color", UI.WARN if fishing.bait_stock[fishing.bait] == 0 else UI.MINT)
 
 	_durability_bar.queue_redraw()
@@ -630,16 +629,16 @@ func _execute_selected() -> void:
 			if idx == Data.STEADY_CHARM:
 				_status.text = "已购入稳魂指骨，按竿体槽位自动装配。"
 			else:
-				_status.text = "已购入「%s」，按 E 返回河岸即可在钓组中装备。" % Data.DEVICES[idx][0]
+				_status.text = tr("已购入「%s」，按 E 返回河岸即可在钓组中装备。") % tr(Data.DEVICES[idx][0])
 	elif kind == "bait":
 		var idx: int = int(selected["index"])
 		var was_empty := fishing.bait_stock[fishing.bait] == 0 and not fishing.is_busy()
 		if fishing.buy_bait(idx, selected_quantity):
 			_audio.play(Audio.Cue.PURCHASE)
 			if was_empty and fishing.bait == idx:
-				_status.text = "购入 %s ×%d，已自动装配到当前钓组。" % [Data.BAITS[idx], selected_quantity]
+				_status.text = tr("购入 %s ×%d，已自动装配到当前钓组。") % [tr(Data.BAITS[idx]), selected_quantity]
 			else:
-				_status.text = "购入 %s ×%d（可在河岸右侧「鱼饵」槽切换）。" % [Data.BAITS[idx], selected_quantity]
+				_status.text = tr("购入 %s ×%d（可在河岸右侧「鱼饵」槽切换）。") % [tr(Data.BAITS[idx]), selected_quantity]
 	elif kind == "craft":
 		if fishing.unlock_variant_craft():
 			_audio.play(Audio.Cue.PURCHASE)
@@ -647,4 +646,4 @@ func _execute_selected() -> void:
 	elif kind == "repair":
 		if fishing.repair(bool(selected["full"])):
 			_audio.play(Audio.Cue.PURCHASE)
-			_status.text = "%s完成，基础握柄当前耐久 %d / %d。" % [selected["name"], fishing.durability(), Data.GRIP_CAPACITY]
+			_status.text = tr("%s完成，基础握柄当前耐久 %d / %d。") % [tr(selected["name"]), fishing.durability(), Data.GRIP_CAPACITY]

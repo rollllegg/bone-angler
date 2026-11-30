@@ -24,6 +24,8 @@ static func populate(session: Session) -> void:
 	session._open_day(1)
 	prepare_day(session)
 	session.coins = 200
+	session.catches.clear()
+	session.codex_fish.clear()
 	session.essences.fill(0)
 	session.potions.clear()
 	session._next_item_id = 1
@@ -55,8 +57,6 @@ static func prepare_day(session: Session) -> void:
 					guests.append(soul)
 					continue
 				label = str(data.get("title", soul.name))
-				if str(soul.story_case) == "anubis":
-					label += "（终审）"
 			elif str(soul.get("story_echo", "")) == "orpheus":
 				label = "殉情的琴手（回访）"
 			if label != "":

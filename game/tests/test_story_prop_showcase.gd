@@ -1,6 +1,8 @@
 extends SceneTree
 ## Verifies prop-free portraits through real investigation and true-name input.
 
+const StoryTest := preload("res://tests/story_test_support.gd")
+
 var _demo
 var _checks := 0
 var _failures := 0
@@ -22,16 +24,17 @@ func _run() -> void:
 		_demo._reset_story_lab()
 		var wukong := str(sprite_id).begins_with("wukong")
 		var named: bool = sprite_id in ["wukong_monkey", "orpheus_revealed"]
-		var soul_id := 6 if wukong else 12
 		var prop_id := "staff" if wukong else "lyre"
 		if not wukong:
 			_open_orpheus_day()
+		var soul_id := StoryTest.guest_id(_demo.session, "wukong" if wukong else "orpheus")
 		_demo.shop.select_guest(soul_id)
 		if named:
 			_demo._story_action()
 			var answer := "SUNWUKONG" if wukong else "ORPHEUS"
 			for letter in answer:
 				_demo._handle_game_key(OS.find_keycode_from_string(letter))
+			_demo._update_dialog_reveal(10.0)
 			_demo.story_director.skip()
 			_demo._handle_game_key(KEY_F)
 		_check(_demo.shop.story_sprite == sprite_id, "the expected identity is selected: " + str(sprite_id))
@@ -55,6 +58,7 @@ func _run() -> void:
 			var path := ProjectSettings.globalize_path("res://build/validation/story-showcase-%s.png" % str(sprite_id))
 			root.get_texture().get_image().save_png(path)
 		for _step in 2:
+			_demo._update_dialog_reveal(10.0)
 			_demo.story_director.skip()
 			_demo._handle_game_key(KEY_F)
 		_check(not _demo.shop.is_showing_held_prop() and _demo.shop.get_story_texture() == resting, "ending the inspection puts the object back: " + str(sprite_id))
@@ -64,14 +68,18 @@ func _run() -> void:
 			# Click the visible upper edge of the face after the zoom-out.
 			# A stale enlarged hitbox misses this point.
 			var portrait: Rect2 = _demo.shop.get_story_portrait_rect()
-			var point := (portrait.position + Vector2(24, 22.25) * portrait.size.x / 48.0) * 4.0
+			var view_scale := 1620.0 / float(_demo._shop_viewport.size.x)
+			var point := (portrait.position + Vector2(24, 22.25) * portrait.size.x / 48.0) * view_scale
 			var click := InputEventMouseButton.new()
 			click.button_index = MOUSE_BUTTON_LEFT
 			click.pressed = true
 			click.position = point - _demo.story_hotspots.position
 			_demo.story_hotspots._gui_input(click)
 			_check(_demo.session.get_story_runtime(soul_id).get_node_id() == "inspect.photo", "investigation hitboxes follow the returning camera")
+			await create_timer(0.3).timeout
+			_check(is_equal_approx(_demo.story_stage.get_zoom_scale(), 1.12), "Wukong's face clue zooms in as well")
 	_demo._reset_story_lab()
+	_demo.shop.select_guest(StoryTest.guest_id(_demo.session, "wukong"))
 	_click_hotspot("staff")
 	await create_timer(0.3).timeout
 	_demo._set_paused(true)
@@ -95,7 +103,12 @@ func _run() -> void:
 
 
 func _open_orpheus_day() -> void:
-	var wukong = _demo.session.get_story_runtime(6)
+	var session = _demo.session
+	for case_id in ["clara", "vera"]:
+		_check(StoryTest.resolve_treatment_guest(session, StoryTest.guest_id(session, case_id)), "Resolve %s before moving to day two" % case_id)
+	var wukong_id := StoryTest.guest_id(session, "wukong")
+	_demo.shop.select_guest(wukong_id)
+	var wukong = session.get_story_runtime(wukong_id)
 	wukong.skip_dialogue()
 	_check(wukong.choose("admit"), "Wukong's actual result opens the next story day")
 	wukong.skip_dialogue()

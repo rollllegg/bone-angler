@@ -20,6 +20,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	TranslationServer.set_locale("zh_CN")
 	root.size = Vector2i(1620, 972)
 	demo = preload("res://scenes/demo/demo.tscn").instantiate()
 	demo.auto_pause_on_focus_loss = false
@@ -151,7 +152,7 @@ func _run() -> void:
 	await _capture("02-river")
 	_check_attribute_baits(fishing)
 	var small_hook := fishing.size_weights(0)
-	_check(small_hook[0] == 80.0 and small_hook[1] == 65.0 and is_equal_approx(small_hook[2], 1.5) and fishing.size_weights(2)[2] == 60.0, "Only the hook multiplies the base size weights")
+	_check(small_hook[0] == 80.0 and small_hook[1] == 65.0 and is_equal_approx(small_hook[2], 1.5) and fishing.size_weights(Data.Hook.LARGE)[2] == 60.0, "Only the hook multiplies the base size weights")
 	fishing.cast()
 	_key(KEY_E)
 	var wait_before := fishing.remaining
@@ -227,7 +228,7 @@ func _run() -> void:
 	_check(demo.alchemy.essence_cards.size() == 11 and session.catches.is_empty(), "Alchemy displays the caught fish sprite and previews its potion")
 	await _capture("04-alchemy")
 	_key(KEY_SPACE)
-	_check(session.catches.is_empty() and session.essences[1] == 3 and session.potions.size() == 1, "The captured fish supplies three materials and one pure brew consumes exactly three")
+	_check(session.catches.is_empty() and session.essences[1] == 1 and session.potions.size() == 1, "The captured fish supplies three materials and one pure brew consumes exactly three")
 	_click(demo.alchemy._tab_buttons[1])
 	await process_frame
 	if not demo.alchemy.essence_cards.is_empty():
@@ -244,7 +245,7 @@ func _run() -> void:
 	_check(not demo._serve_button.disabled and demo.soul_hud.preview.eligible and demo._dose_preview.text.contains("放行"), "Clicking a potion previews all three post-dose values on the top-left HUD")
 	await _capture("04c-reception-preview")
 	_key(KEY_SPACE)
-	_check(session.can_release(1) and session.essences[1] == 3 and session.potions.is_empty(), "Serving consumes one dose and applies signed effects")
+	_check(session.can_release(1) and session.essences[1] == 1 and session.potions.is_empty(), "Serving consumes one dose and applies signed effects")
 	demo.shop.advance_presentation(1.0)
 	_check(session.released_count == 0 and not demo._release_button.disabled, "An eligible soul requires explicit release")
 	await _capture("05-ready-to-release")
@@ -278,8 +279,8 @@ func _run() -> void:
 	_key(KEY_S)
 	_check(demo.market.active_filter == demo.market.Filter.ROD, "S selects the next market category after backing out")
 	demo.market.select_filter(demo.market.Filter.HOOK)
-	ware_keys = demo.market._filtered_catalog().map(func(item: Dictionary) -> String: return item.key)
-	_check(ware_keys == ["device:3", "device:4", "device:2"], "The hook category puts the owned hook after hooks still for sale")
+	var hook_names: Array = demo.market._filtered_catalog().map(func(item: Dictionary) -> String: return item.name)
+	_check(hook_names == ["大号钩", "小号钩"], "The market offers the large hook and puts the owned small hook last")
 	demo.market.select_device(Data.STEADY_CHARM)
 	_check(demo.market.active_filter == demo.market.Filter.CHARM and demo.market.ware_buttons.size() == 1, "The charm category lists only the steady charm")
 	_check(demo.market._detail_meta.text.contains("0 / 2") and demo.market._cost_value.text == "70", "The market shows both charms available for individual purchase")
@@ -580,7 +581,17 @@ func _check_save_slots() -> void:
 	_check(menu.visible and not menu.saving, "R opens Load directly alongside Save and Return to Title")
 	_key(KEY_S)
 	_key(KEY_SPACE)
-	_check(not menu.is_open and not demo.session.paused and demo.current_location == "Alchemy" and demo.session.coins == 205 and demo.session.essences[0] == 0, "Reading the second slot restores its wallet, inventory and location")
+	_check(menu._confirmation.visible and menu._confirm_cursor == 0 and menu._prompt.text == "读取存档 2？"
+		and menu._detail.text.contains("未保存的进度将丢失") and demo.session.coins == 999,
+		"Selecting an in-game load slot warns about unsaved progress and defaults to Cancel before loading")
+	_key(KEY_SPACE)
+	_check(menu.is_open and not menu._confirmation.visible and menu._slot_cursor == 1 and demo.session.paused
+		and demo.session.coins == 999 and demo.session.essences[0] == 12,
+		"Cancel keeps current progress and returns to the selected slot")
+	_key(KEY_SPACE)
+	_key(KEY_D)
+	_key(KEY_SPACE)
+	_check(not menu.is_open and not demo.session.paused and demo.current_location == "Alchemy" and demo.session.coins == 205 and demo.session.essences[0] == 1, "Reading the second slot restores its wallet, inventory and location")
 	_check(demo.qte.phase == Fishing.Phase.WAITING and is_equal_approx(demo.qte.remaining, wait), "Reading restores the unfinished fishing timer without charging for another cast")
 	_key(KEY_Q)
 	_key(KEY_Q)
@@ -768,13 +779,17 @@ func _check_daily_rotation(session: Session) -> void:
 		_check(session.day == day_number, "The previous day's last release opens exactly one new day")
 		session.advance(300.0)
 		var already_released := session.released_count + session.rejected_count - (day_number - 1) * Session.GUESTS_PER_DAY
-		_check(session.souls.size() + already_released == 6 and not session.has_more_arrivals(), "The day's arrivals stop after six guests")
+		var pending_hearing := int(session.is_anubis_next())
+		_check(session.souls.size() + already_released + pending_hearing == 6, "The day's roster has six guests including the final hearing")
 		for soul in session.souls.duplicate():
 			if soul.has("story_case"):
 				_check(_resolve_story(session, soul.id), "A scheduled story guest can be resolved")
 				continue
 			soul.stats = session.requirements_for(soul)[0]
 			_check(session.release_soul(soul.id), "A guest meeting the inclusive current bounds can be released")
+		if pending_hearing > 0:
+			session.advance(Session.ANUBIS_ARRIVAL_DELAY)
+			_check(_resolve_story(session, StoryTest.guest_id(session, "anubis")), "Anubis resolves after the other guests leave")
 		if session.awaiting_day_report:
 			session.close_day_report()
 	_check(session.is_complete() and session.day == 3 and session.released_count + session.rejected_count == 18 and session.total_guests() == 18, "The shift finishes after eighteen arrivals across three days")
@@ -793,13 +808,15 @@ func _check_smaller_roster_save() -> void:
 	var upgraded := model.save_day()
 	_check(model.day == 3 and upgraded.bounds == old_day.bounds and upgraded.guests.slice(0, 2) == old_day.guests and upgraded.guests.size() == 6, "An older day keeps its rules and lineup and gains enough guests to reach six")
 	model.advance(160.0)
-	_check(model.souls.size() == 6 and model.total_guests() == 10 and model.souls[0].id == 5 and model.souls[1].case_id == 0, "Migration preserves the pending guest, future arrival order and historic service counts")
+	_check(model.souls.size() == 5 and model.is_anubis_next() and model.total_guests() == 10 and model.souls[0].id == 5 and model.souls[1].case_id == 0, "Migration preserves the pending guest, future arrival order and historic service counts")
 	for soul in model.souls.duplicate():
 		if soul.has("story_case"):
 			_check(_resolve_story(model, soul.id), "A newly scheduled story guest in a migrated shift can be treated")
 			continue
 		soul.stats = model.requirements[0]
 		model.release_soul(soul.id)
+	model.advance(Session.ANUBIS_ARRIVAL_DELAY)
+	_check(_resolve_story(model, StoryTest.guest_id(model, "anubis")), "The migrated queue finishes with the delayed hearing")
 	if model.awaiting_day_report:
 		model.close_day_report()
 	_check(model.day == 3 and model.total_guests() == 10 and model.is_complete(), "Migrated progress completes on the third day")
@@ -824,7 +841,8 @@ func _resolve_story(session, id: int) -> bool:
 			var config: Dictionary = runtime.start_judgment(session.coins)
 			if config.is_empty():
 				break
-			runtime.resolve_judgment(int(config.get("max", 0)) / 2)
+			if not session.submit_story_judgment(id, int(config.get("max", 0))):
+				break
 			continue
 		var choices: Array = runtime.visible_choices()
 		if choices.is_empty():
@@ -866,9 +884,10 @@ func _check_starter_cases() -> void:
 
 func _check_attribute_baits(fishing: Fishing) -> void:
 	_check(Data.BAITS.size() == 5 and Data.BAIT_PRICES == [2,4,4,4,8], "Five baits use the approved prices")
-	_check(fishing.fish_weights(0, Data.Bait.WILL)[Data.STILLFIN] == 15.0 and fishing.fish_weights(1, Data.Bait.WILL)[Data.STILLFIN] == 0.0, "Will bait attracts the shallow Stillfin")
-	_check(fishing.fish_weights(0, Data.Bait.WISDOM)[5] == 60.0 and fishing.fish_weights(0, Data.Bait.WISDOM)[0] == 75.0, "Attribute bait includes both directions")
-	_check(fishing.size_weights(0)[0] == 80.0 and is_equal_approx(fishing.size_weights(0)[2], 1.5) and fishing.size_weights(1)[1] == 260.0, "Only hooks determine small, medium and large fish weights")
+	_check(fishing.fish_weights(0, Data.Bait.WILL)[Data.STILLFIN] == 45.0 and fishing.fish_weights(1, Data.Bait.WILL)[Data.STILLFIN] == 0.0, "Will bait attracts the shallow Stillfin")
+	var wisdom_weights := fishing.fish_weights(0, Data.Bait.WISDOM)
+	_check(wisdom_weights[5] == 45.0 and wisdom_weights[0] == 45.0, "Attribute bait includes both directions")
+	_check(fishing.size_weights(Data.Hook.SMALL)[0] == 80.0 and is_equal_approx(fishing.size_weights(Data.Hook.SMALL)[2], 1.5) and fishing.size_weights(Data.Hook.LARGE)[2] == 60.0, "Only hooks determine small, medium and large fish weights")
 
 
 func _check_ferry_crossing() -> void:
@@ -980,12 +999,36 @@ func _check_special_cases(fishing: Fishing, session: Session) -> void:
 		_check(not fishing.locked.has("bone"), "Ordinary bites always enter the fish branch")
 	_check(session.recovered_bones == bones, "Retired bone events cannot add resources")
 	fishing.phase = Fishing.Phase.READY
-	fishing.set_at_river(true)
+	demo._show_location("River")
 	fishing._snapshot = {"rod": 1, "hook": 0, "bait": Data.VARIANT_BAIT, "attachments": 0}
 	fishing.locked = {"species": Data.VARIANT, "size": 3, "cm": 35.0}
 	fishing._start_fish_capture()
 	_check(fishing.phase == Fishing.Phase.TRUE_NAME, "The giant retains its true-name capture")
-	fishing.retract()
+	demo._refresh_river()
+	var bubbles: HBoxContainer = demo._fish_name_bubbles
+	var first_letter := bubbles.get_child(0).get_child(0) as Label
+	var hidden_bubble := bubbles.get_child(1) as PanelContainer
+	var hidden_letter := hidden_bubble.get_child(0) as Label
+	var hidden_style := hidden_bubble.get_theme_stylebox("panel") as StyleBoxFlat
+	_check(bubbles.is_visible_in_tree() and bubbles.get_child_count() == 4 and first_letter.text == "A", "ACHE opens with A and four letter bubbles")
+	_check(hidden_letter.text == "" and hidden_style.bg_color.b > hidden_style.bg_color.r, "Unrevealed letters are empty blue bubbles")
+	await _capture("07c-greatspine-true-name")
+	_key(KEY_A)
+	fishing.advance(0.25)
+	demo._refresh_river()
+	_check(hidden_letter.text == "C" and fishing.true_name_progress() == Vector2i(1, 2), "Typing A reveals C after its hint delay")
+	var saved := fishing.save_pending()
+	var legacy := saved.duplicate(true)
+	legacy.erase("true_name")
+	fishing.restore_pending(legacy)
+	_check(fishing.true_name_progress() == Vector2i(0, 1) and fishing.remaining == saved.remaining, "Old captures restart their letters with the remaining time preserved")
+	fishing.restore_pending(saved)
+	_check(fishing.true_name_progress() == Vector2i(1, 2), "Saves for ACHE keep their typing and hint progress")
+	var essence_before := session.essences[Data.VARIANT]
+	for code in [KEY_C, KEY_H, KEY_E]:
+		_key(code)
+	_check(demo.current_location == "River" and fishing.phase == Fishing.Phase.CAUGHT, "Typing ACHE catches the giant and E stays in the challenge")
+	_check(session.essences[Data.VARIANT] == essence_before + 3, "The completed true name awards the giant's materials")
 
 
 func _check_missed_bite(fishing: Fishing, session: Session) -> void:

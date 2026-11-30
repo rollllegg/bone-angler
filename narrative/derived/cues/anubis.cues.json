@@ -36,21 +36,7 @@
       "duration": 0.25
     }
   ],
-  "anubis.judgment.zero.1": [
-    {
-      "type": "shake",
-      "strength": 3,
-      "duration": 0.3
-    }
-  ],
-  "anubis.judgment.all.1": [
-    {
-      "type": "shake",
-      "strength": 3,
-      "duration": 0.3
-    }
-  ],
-  "anubis.judgment.other.1": [
+  "anubis.judgment.lead.4": [
     {
       "type": "flash",
       "color": "#9ac47a",

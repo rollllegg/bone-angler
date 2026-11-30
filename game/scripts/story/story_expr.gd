@@ -307,11 +307,10 @@ static func assign(statement: String, flags: Dictionary) -> bool:
 
 static func identifiers(source: String) -> PackedStringArray:
 	var result := PackedStringArray()
-	var regex := RegEx.new()
-	regex.compile("[A-Za-z_][A-Za-z0-9_.]*")
+	var regex := RegEx.create_from_string(r"""(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|([A-Za-z_][A-Za-z0-9_.]*)""")
 	for found in regex.search_all(source):
-		var name := found.get_string()
-		if name in ["true", "false", "and", "or", "not"]:
+		var name := found.get_string(1)
+		if name in ["", "true", "false", "and", "or", "not"]:
 			continue
 		if not result.has(name):
 			result.append(name)

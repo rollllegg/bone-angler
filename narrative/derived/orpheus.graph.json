@@ -1,6 +1,6 @@
 {
   "id": "orpheus",
-  "title": "俄耳普斯",
+  "title": "俄耳甫斯",
   "queue_name": "亚历克斯",
   "portrait": {
     "default": "orpheus_front",
@@ -20,7 +20,7 @@
       "name_if": [
         {
           "if": "named",
-          "name": "俄耳普斯"
+          "name": "俄耳甫斯"
         }
       ]
     },
@@ -225,7 +225,7 @@
         "who_if": [
           {
             "if": "named",
-            "who": "俄耳普斯"
+            "who": "俄耳甫斯"
           }
         ],
         "result": "已入境",
@@ -249,7 +249,7 @@
         "who_if": [
           {
             "if": "named",
-            "who": "俄耳普斯"
+            "who": "俄耳甫斯"
           }
         ],
         "result": "已入境",
@@ -273,7 +273,7 @@
         "who_if": [
           {
             "if": "named",
-            "who": "俄耳普斯"
+            "who": "俄耳甫斯"
           }
         ],
         "result": "已入境",
@@ -297,7 +297,7 @@
         "who_if": [
           {
             "if": "named",
-            "who": "俄耳普斯"
+            "who": "俄耳甫斯"
           }
         ],
         "result": "未入境",

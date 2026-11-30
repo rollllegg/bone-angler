@@ -35,7 +35,7 @@ func get_text(key: String) -> String:
 		return str(entries[key])
 	if not missing.has(key):
 		missing.append(key)
-	return "【缺失 %s】" % key
+	return tr("【缺失 %s】") % key
 
 
 func render(raw: String, values: Dictionary) -> String:

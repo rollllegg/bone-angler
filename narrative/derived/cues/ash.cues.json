@@ -1,0 +1,8 @@
+{
+  "ash.inspect.flute.1": [
+    { "type": "prop", "id": "ash_flute", "position": [229, 165], "scale": 1.2 }
+  ],
+  "ash.inspect.whistle.1": [
+    { "type": "prop", "id": "ash_whistle", "position": [225, 169], "scale": 0.96 }
+  ]
+}

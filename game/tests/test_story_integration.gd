@@ -23,11 +23,11 @@ func _run() -> void:
 	for _guest in 6:
 		session.spawn_remaining = 0.0
 		session.advance(0.01)
-	_check(session.souls.size() == 6 and str(session.souls[5].get("story_case", "")) == "wukong", "Wukong is the sixth and final guest on day one")
+	_check(session.souls.size() == 6 and StoryTest.guest_id(session, "wukong") > 0, "Wukong arrives on day one")
 	for index in 3:
 		var guest: Dictionary = session.souls[index]
 		_check(not guest.has("story_case") and not guest.has("anubis_disguise") and not guest.has("fixed_stats"), "day one's first three guests are ordinary NPCs")
-	_check(session.souls[3].story_case == "clara" and session.souls[4].story_case == "vera", "The two story lines both start on day one")
+	_check(StoryTest.guest_id(session, "clara") > 0 and StoryTest.guest_id(session, "vera") > 0, "The two story lines both start on day one")
 	var ordinary: Dictionary = session.souls[2]
 	_check(not session.can_release(int(ordinary.id)), "The third guest must meet ordinary stat requirements")
 	session._add_potion("test", "劣药", Vector3i(-5, -5, -5), -1, 0)
@@ -42,8 +42,7 @@ func _run() -> void:
 	session.release_soul(int(ordinary.id))
 	_check(session.get_soul(int(ordinary.id)).is_empty(), "The third guest leaves after ordinary reception")
 	var coins_before_story := session.coins
-	var story_soul := session.get_soul(6)
-	_check(str(story_soul.get("story_case", "")) == "wukong", "the final day-one guest is Wukong")
+	var story_soul := session.get_soul(StoryTest.guest_id(session, "wukong"))
 	_check(str(story_soul.get("name", "")) == "史密斯", "queue name is the disguise")
 	_check(not session.can_release(int(story_soul.id)), "story guest bypasses the normal release gate")
 
@@ -98,7 +97,7 @@ func _run() -> void:
 	for _guest in 6:
 		session.spawn_remaining = 0.0
 		session.advance(0.01)
-	_check(session.souls.size() == 6 and str(session.souls[5].get("story_case", "")) == "orpheus", "Orpheus is the sixth guest on day two")
+	_check(session.souls.size() == 6 and StoryTest.guest_id(session, "orpheus") > 0, "Orpheus arrives on day two")
 	var coins_before_orpheus := session.coins
 	var orpheus_soul: Dictionary = {}
 	for soul in session.souls:
@@ -133,6 +132,7 @@ func _run() -> void:
 	_check_orpheus_loss("admit", false, "accepted.confused")
 	_check_orpheus_loss("admit", true, "accepted.clear", true)
 	_check_orpheus_loss("refuse", false, "refused")
+	_check_shuffled_arrivals()
 
 	# Story panel suspends the shift clock.
 	var clock := Session.new()
@@ -156,6 +156,41 @@ func _run() -> void:
 	quit(0 if _failures == 0 else 1)
 
 
+func _check_shuffled_arrivals() -> void:
+	var session := Session.new()
+	root.add_child(session)
+	session.set_process(false)
+	session.active = true
+	var expected := [["clara", "vera", "wukong"], ["luca", "orpheus", "ward"], ["ash", "victor"]]
+	for day in range(1, Session.DAY_COUNT + 1):
+		var orders := {}
+		for seed_value in range(12):
+			session.souls.clear()
+			session._rng.seed = seed_value
+			session._open_day(day)
+			var saved := session.save_day()
+			session.restore_day(JSON.parse_string(JSON.stringify(saved)))
+			_check(session.save_day() == saved, "Day %d keeps its unarrived story order through a save" % day)
+			session.spawn_remaining = 0.0
+			session.advance(Session.GUESTS_PER_DAY * Data.ARRIVAL_MAX + 1.0)
+			var order := StoryTest.guest_cases(session)
+			orders["/".join(order)] = true
+			order.sort()
+			var pending := int(day == Session.DAY_COUNT and session.is_anubis_next())
+			_check(session.souls.size() + pending == Session.GUESTS_PER_DAY and order == expected[day - 1], "Day %d keeps its guest count and story cast" % day)
+		_check(orders.size() > 1, "Day %d has more than one story arrival order" % day)
+	session.souls.clear()
+	session._open_day(Session.DAY_COUNT)
+	var old_roster := session.save_day()
+	old_roster.guests[3] = [-1, 5]
+	old_roster.guests[4] = [-1, 4]
+	old_roster.guests[5] = [-1, 3]
+	old_roster.arrivals = 3
+	session.restore_day(old_roster)
+	_check(session._scheduled_story_case(3) == "ash" and session._scheduled_story_case(4) == "victor" and session._scheduled_story_case(5) == "anubis", "An old save moves the pending hearing behind the other guests in their saved order")
+	session.free()
+
+
 func _check_orpheus_loss(choice: String, clear_head: bool, outcome: String, identify := false) -> void:
 	var session := Session.new()
 	root.add_child(session)
@@ -163,7 +198,7 @@ func _check_orpheus_loss(choice: String, clear_head: bool, outcome: String, iden
 	session._open_day(2)
 	session.active = true
 	session.advance(6.0 * Data.ARRIVAL_MAX + 1.0)
-	var soul := session.souls.back() as Dictionary
+	var soul := session.get_soul(StoryTest.guest_id(session, "orpheus"))
 	var runtime = session.get_story_runtime(int(soul.id))
 	_settle(runtime)
 	if clear_head:
@@ -186,13 +221,14 @@ func _check_orpheus_loss(choice: String, clear_head: bool, outcome: String, iden
 	if identify:
 		# An older save can lack the conditional guest in its saved roster.
 		itinerary.guests[2] = [0, -1]
-		itinerary.guests[5] = [0, -1]
+		for slot in range(3, 6):
+			itinerary.guests[slot] = [-1, -1]
 		itinerary.plans.erase("2")
 	session.restore_day(itinerary)
 	_check_lyre_echo(session)
 	if choice == "admit":
 		var diary := str(session.get_day_report().entries[0].aftermath[0])
-		_check(diary.contains("俄耳普斯（Orpheus）转世") == (not identify), "The deferred diary remembers whether Orpheus was identified")
+		_check(diary.contains("俄耳甫斯（Orpheus）转世") == (not identify), "The deferred diary remembers whether Orpheus was identified")
 	session.free()
 
 
@@ -220,9 +256,10 @@ func _check_lyre_echo(session: Session) -> void:
 	session.restore_story(session.story_state.snapshot())
 	session.restore_day(session.save_day())
 	session.advance(6.0 * Data.ARRIVAL_MAX + 1.0)
-	_check(session.souls.size() == 5 and not session.has_more_arrivals(), "Day three still has six total arrivals")
-	_check(session.souls[2].get("story_case", "") == "victor" and session.souls[3].get("story_case", "") == "ash", "Victor and Ash retain their places after the lyre player leaves")
-	_check(session.souls[4].get("story_case", "") == "anubis", "Anubis still arrives last")
+	_check(session.souls.size() == 4 and session.is_anubis_next(), "Day three still has six total arrivals including the served return and the pending hearing")
+	var story_cases := StoryTest.guest_cases(session)
+	story_cases.sort()
+	_check(story_cases == ["ash", "victor"], "The two witnesses still arrive after the lyre player's return")
 	_release_remaining(session)
 	_check(session.get_day_report().day == 3 and session.get_day_report().entries.size() == 3, "Day three's closing report includes the two stories and Orpheus' deferred epilogue")
 	var entry: Dictionary = session.get_day_report().entries[0]
@@ -232,28 +269,33 @@ func _check_lyre_echo(session: Session) -> void:
 
 func _release_remaining(session: Session) -> void:
 	for soul in session.souls.duplicate():
-		if soul.get("story_case", "") == "anubis":
-			var runtime = session.get_story_runtime(int(soul.id))
-			_settle(runtime)
-			_check(runtime.choose("admit"), "The final hearing can begin")
-			_settle(runtime)
-			runtime.start_judgment(session.coins)
-			_check(runtime.resolve_judgment(0), "The hearing accepts an offering")
-			_settle(runtime)
-			_check(session.finish_story(int(soul.id)), "The hearing closes the final day")
-		elif soul.has("story_case"):
+		if soul.has("story_case"):
 			_check(StoryTest.resolve_treatment_guest(session, int(soul.id)), "Scheduled soul can be treated and released")
 		else:
 			soul.stats = session.requirements_for(soul)[0]
 			_check(session.release_soul(int(soul.id)), "Eligible ordinary guest can be released")
+	if session.is_anubis_next():
+		session.advance(Session.ANUBIS_ARRIVAL_DELAY)
+	var anubis_id := StoryTest.guest_id(session, "anubis")
+	if anubis_id > 0:
+		var runtime = session.get_story_runtime(anubis_id)
+		_settle(runtime)
+		_check(runtime.choose("admit"), "The final hearing can begin")
+		_settle(runtime)
+		runtime.start_judgment(session.coins)
+		_check(session.submit_story_judgment(anubis_id, session.coins), "The hearing accepts an offering")
+		_settle(runtime)
+		_check(session.finish_story(anubis_id), "The hearing closes the final day")
 
 
 func _check_normal_day_three(session: Session) -> void:
 	session.advance(6.0 * Data.ARRIVAL_MAX + 1.0)
-	_check(session.souls.size() == 6 and not session.has_more_arrivals(), "Day %d has exactly six guests" % session.day)
+	_check(session.souls.size() == 5 and session.is_anubis_next(), "Day %d reserves the sixth guest for the hearing" % session.day)
 	var lyre_players := session.souls.filter(func(soul: Dictionary) -> bool: return soul.case_id == Data.DROWNED_LYRE_PLAYER)
 	_check(lyre_players.is_empty(), "The lyre player only arrives after a tragic outcome")
-	_check(session.souls[3].get("story_case", "") == "victor" and session.souls[4].get("story_case", "") == "ash" and session.souls[5].get("story_case", "") == "anubis", "Without the return, Victor and Ash still precede the final hearing")
+	var story_cases := StoryTest.guest_cases(session)
+	story_cases.sort()
+	_check(story_cases == ["ash", "victor"], "Without the return, both witnesses still arrive before the hearing")
 
 
 func _settle(runtime) -> void:

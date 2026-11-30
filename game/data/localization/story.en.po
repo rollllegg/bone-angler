@@ -1,0 +1,1009 @@
+# Dialogue keys are the rendered Chinese lines. Older saves store the same
+# lines in their day reports, so those reports also follow the current locale.
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. anubis.arrival.1
+msgid "小骷髅，你也许听过我，不认识也不要紧。"
+msgstr "Little skeleton. You may have heard of me—and if not, no matter."
+
+#. ending.perfect.dialogue.1
+msgid "原本我来这一趟，是打算拿出天平，用你攒下的渡魂币来称量你的善行的。"
+msgstr "I came here to put the coins you've earned on my scales and weigh your good deeds."
+
+#. ending.perfect.dialogue.2
+msgid "但现在看来——我已经没有资格称量你了。"
+msgstr "Now, though, I see I have no right to weigh you."
+
+#. ending.perfect.dialogue.3
+msgid "无论是寻常亡灵，还是那些背负着沉重执念的特殊过客，你都没有敷衍了事，而是看破了他们的真名，对每一位过客都帮到了底。"
+msgstr "You helped the humblest shades and those with the heaviest burdens. You saw through to their true names and saw every one of them through."
+
+#. ending.perfect.dialogue.4
+msgid "还有那条深藏在冥河底部的巨刺异鱼——它其实是一个在冥界久久不散的冤魂。包括我，没有人知道它的故事……但你做到了，你叫出了它的名字，你净化了它！"
+msgstr "And that spined creature at the bottom of the river? A wronged soul that had lingered here for ages. No one knew its story, myself included. Yet you called it by name and set it free!"
+
+#. ending.perfect.dialogue.5
+msgid "能让每一个途经此地的灵魂都得偿所愿、不留遗憾地离去，这枚砝码已经超过了我的天平的称量范围……"
+msgstr "Every soul that passed through here left at peace, with nothing left unsaid. My scales could never hold a weight like that…"
+
+#. ending.perfect.dialogue.6
+msgid "哦，来了！看看你自己吧！"
+msgstr "Ah, there it is! Look at yourself!"
+
+#. ending.perfect.dialogue.7
+msgid "你生前便是渔猎的英雄、半神……如今你已经践行了“垂钓”的真正含义……"
+msgstr "In life you were a great fisherman and hunter, a demigod… and now you know what it truly means to cast a line…"
+
+#. ending.perfect.dialogue.8
+msgid "得人如得鱼啊……"
+msgstr "A fisher of men…"
+
+#. ending.perfect.1
+msgid "在这之后很长时间，你虽然不再做一个小小的冥界守卫，但你依然守在冥河旁问人、识人、渡人。民间逐渐流行起一个传说：人在死后会像条鱼一样在冥河里浮沉，但一位长着骷髅脑袋却背生双翼的天使会用温暖的怀抱帮魂灵解开心结、渡过彼岸……"
+msgstr "Long after you left your modest post, you still kept watch by the river, listening to the dead, getting to know them, and seeing them across. A legend began to spread. After death, you drift in the river like a fish. Then an angel with a skull for a head and wings upon his back draws you into a warm embrace, untangles what holds you here, and carries you to the farther shore…"
+
+#. ending.fish_codex.dialogue.1
+msgid "原本我来这一趟，是看看你们冥界守卫是如何工作的。"
+msgstr "I came to see how you guards of the Underworld do your work."
+
+#. ending.fish_codex.dialogue.2
+msgid "我观察了你这么些天，别的守卫守在冥河边，只觉得这漫长的差事枯燥无味；唯独你，直接把整条冥河钓了个底朝天！"
+msgstr "I've watched you for days. The other guards find this long watch by the river dreadfully dull. You went and fished the whole river dry!"
+
+#. ending.fish_codex.dialogue.3
+msgid "无论是那些寻常的冥河鱼，还是深藏在河底的异变鱼「巨刺灰鳞鱼」，全都被你一竿拉上了岸！"
+msgstr "From the common river fish to the Greatspine Grayscale hiding in the depths, you reeled them all in with that rod of yours!"
+
+#. ending.fish_codex.dialogue.4
+msgid "说实话，你称不称职姑且不论。你的钓鱼技巧，连我都对你刮目相看。"
+msgstr "As for how fit you are for the job, I'll leave that aside. Your fishing, though? Even I have to take my hat off to you."
+
+#. ending.fish_codex.dialogue.5
+msgid "有趣，实在有趣。看来杜阿特的守卫们都要学学你的精神状态！"
+msgstr "Marvelous, truly. Duat's guards could use half your spirit!"
+
+#. ending.fish_codex.dialogue.6
+msgid "你不仅是个小小的冥界守卫，更是连神明都要服气的“骨灰级钓手”！"
+msgstr "You're no mere Underworld guard—you're living proof that skeletons have incredible fishing talent. Even the gods have to admit it!"
+
+#. ending.fish_codex.1
+msgid "在这之后很长时间，你虽然依旧守在冥河渡口，但你的名号早已响彻整个冥界。往来的亡灵们不再惧怕冰冷的河水，反而总会兴致勃勃地围在你的身旁，看你甩出那根传说中的骨雕钓竿。冥界逐渐流传起一个全新的传说：无论多么狡猾、多么罕见的冥河异鱼，只要遇上那位浑身散发着蓝光的骷髅钓手，都只有乖乖咬钩的份——毕竟，这可是连阿努比斯都亲口认证的“骨灰级钓手”啊！"
+msgstr "For years you kept your post at the crossing, long after your name had spread through the Underworld. The dead lost their fear of the cold water. They gathered eagerly to watch you cast your fabled bone rod. A new legend spread: however sly or rare a river fish might be, it would bite the moment it met the skeleton angler with the blue glow. Anubis himself vouched for that skeleton's incredible fishing talent!"
+
+#. anubis.ledger.perfect.1
+msgid "来客免去了称心。"
+msgstr "The visitor waived the Weighing of the Heart."
+
+#. anubis.ledger.fish_codex.1
+msgid "来客称赞了你钓遍冥河的本事。"
+msgstr "The visitor praised you for fishing the whole river."
+
+#. anubis.audit.wait.1
+msgid "接待完其他来客后再继续。"
+msgstr "Finish serving the other guests first."
+
+#. anubis.arrival.2
+msgid "自我介绍一下，我是卢苇原的死者守护者，称心者。"
+msgstr "I guard the dead of the Field of Reeds. I am the Weigher of Hearts."
+
+#. anubis.arrival.3
+msgid "你这几天的工作，我已经有所了解。"
+msgstr "I've been watching your work these past few days."
+
+#. anubis.identify.1
+msgid "是的，我就是阿努比斯，同样是木乃伊之神与防腐的保护者、开路者。"
+msgstr "Yes, I am Anubis. Protector of embalmers, god of mummies, and Opener of the Ways."
+
+#. anubis.judgment.all.1
+msgid "所有？！"
+msgstr "All of it?!"
+
+#. anubis.judgment.all.2
+msgid "……"
+msgstr "…"
+
+#. anubis.judgment.all.3
+msgid "哈哈哈哈哈哈哈！"
+msgstr "Ha ha ha ha!"
+
+#. anubis.judgment.all.4
+msgid "好吧，天平确实平衡了，那说明你问心无愧。"
+msgstr "Well. The scales have balanced. Your conscience is clear."
+
+#. anubis.judgment.all.5
+msgid "我简直没见过比你更无私的亡灵。"
+msgstr "I've never met a soul so selfless."
+
+#. anubis.judgment.all.6
+msgid "不仅外快，连基本工资你都真心觉得不该拿？"
+msgstr "You believe you don't deserve your wages, let alone what you earned on the side?"
+
+#. anubis.judgment.all.7
+msgid "即使杜纳米斯不够维持你自己的存在你也不在乎？"
+msgstr "Even if it leaves you too little dynamis to hold yourself together?"
+
+#. anubis.judgment.all.8
+msgid "我没有资格评价你这样的灵魂。"
+msgstr "I have no right to pass judgment on a soul like yours."
+
+#. anubis.judgment.all.named.1
+msgid "来卢苇原吧，如果你愿意的话。在那里你可以更好的帮助死者。"
+msgstr "Come to the Field of Reeds if you wish. You could do even more for the dead there."
+
+#. anubis.judgment.all.named.2
+msgid "别做一个小小的守卫了。我在杜阿特等待你的答复。"
+msgstr "You have more to offer than this guard post. I'll await your answer in Duat."
+
+#. anubis.judgment.close.1
+msgid "再见了，有着惊人钓鱼天赋的骷髅。"
+msgstr "Farewell, little skeleton—the one with the incredible fishing talent."
+
+#. anubis.judgment.lead.1
+msgid "至于其他的真正的亡灵，我知道你对他们做了什么。你钓鱼，炼药，把他们残缺的灵魂补全。"
+msgstr "I know what you did for the other souls, the ones who were truly dead. You fished, brewed potions, and made them whole."
+
+#. anubis.judgment.lead.2
+msgid "但按你们的规矩，亡灵进来是什么样，就该是什么样。"
+msgstr "Your rules say a soul should enter exactly as it arrived."
+
+#. anubis.judgment.lead.3
+msgid "“如果一个亡灵在生前遭受伤害，那么没有理由不在死后给予他们关怀”？"
+msgstr "“If a soul suffered in life, why deny it care in death?”"
+
+#. anubis.judgment.lead.4
+msgid "好了，我并不是想责问或是惩罚你，我也管不着你们冥界守卫。"
+msgstr "I'm here neither to scold nor to punish you. Your guards don't answer to me."
+
+#. anubis.judgment.lead.5
+msgid "虽然你是骷髅，没有心脏，不过这就是你的灵魂，你的“心”。"
+msgstr "A skeleton has no heart in its ribs. But this is your soul. It is your heart."
+
+#. anubis.judgment.lead.6
+msgid "现在，请你想想这段时间你本职工作应赚得多少钱。实际拿到的是多少呢？"
+msgstr "Think what your work here should have earned you. Now think what you actually took home."
+
+#. anubis.judgment.lead.7
+msgid "你觉得你的违反规矩的善良值得被奖赏吗？"
+msgstr "Do you believe that kindness, even when it breaks the rules, deserves a reward?"
+
+#. anubis.judgment.lead.8
+msgid "把你觉得不该拿的部分放到天平的另一头，让我们看看你是否问心无愧。"
+msgstr "Put what you think you shouldn't have kept on the other pan. Let's see how it weighs on your conscience."
+
+#. anubis.judgment.other.2
+msgid "天平平衡了，那说明你问心无愧。"
+msgstr "The scales have balanced. Your conscience is clear."
+
+#. anubis.judgment.other.3
+msgid "看来你不仅知道自己在做好事，也没忘自己也违反了规矩。"
+msgstr "You knew that you were doing good. You also knew that you were breaking the rules."
+
+#. anubis.judgment.other.4
+msgid "不管你放到秤上的渡魂币是多是少，你清楚地知道那些你不该拿。"
+msgstr "However many Fare Coins you set down, you knew which ones weren't yours to keep."
+
+#. anubis.judgment.other.5
+msgid "你们有一句箴言，“认识你自己”。"
+msgstr "You have a saying here: “Know thyself.”"
+
+#. anubis.judgment.other.6
+msgid "你做到了，这很罕见。"
+msgstr "You've done it. That's rare."
+
+#. anubis.judgment.other.7
+msgid "也许，你真的可以当好你们冥界的“称心者”……"
+msgstr "Perhaps you really could weigh hearts in this Underworld."
+
+#. anubis.judgment.other.named.1
+msgid "或者，来卢苇原吧。我需要一个像你一样的优秀的接班人。"
+msgstr "Or come to the Field of Reeds. I could use a worthy successor like you."
+
+#. anubis.judgment.other.named.2
+msgid "我很欣赏你。我在杜阿特等着你的答复。"
+msgstr "I admire you. I'll await your answer in Duat."
+
+#. anubis.judgment.prompt.1
+msgid "把你觉得不该拿的部分放到天平的另一头。"
+msgstr "Put what you think you shouldn't have kept on the other pan."
+
+#. anubis.judgment.zero.1
+msgid "一枚都不放？！"
+msgstr "Not a single coin?!"
+
+#. anubis.judgment.zero.5
+msgid "也许你是对的，帮助补全灵魂是因为你心善，但收费也是必要的。"
+msgstr "Perhaps you're right. You restored those souls out of kindness, and it's only fair that you were paid."
+
+#. anubis.judgment.zero.6
+msgid "你听说过东方的“子路受牛”故事吗？"
+msgstr "Have you heard the tale of Zilu accepting an ox as a reward?"
+
+#. anubis.judgment.zero.7
+msgid "有你这样的榜样，也许会有更多的冥界守卫自发帮助残缺的灵魂吧……"
+msgstr "With your example, perhaps more of your guards will choose to make wounded souls whole."
+
+#. anubis.judgment.zero.named.1
+msgid "对了，卢苇原正缺精通补全灵魂的炼药师。"
+msgstr "The Field of Reeds could use an alchemist who knows how to restore souls, by the way."
+
+#. anubis.judgment.zero.named.2
+msgid "如果你觉得当一个冥界守卫屈才的话，去给卢苇原投简历吧。"
+msgstr "If you feel your talents go to waste on guard duty, send us your résumé."
+
+#. anubis.ledger.all.1
+msgid "把全部渡魂币放上了天平。"
+msgstr "All Fare Coins placed on the scales."
+
+#. anubis.ledger.other.1
+msgid "把一部分渡魂币放上了天平。"
+msgstr "Some Fare Coins placed on the scales."
+
+#. anubis.ledger.zero.1
+msgid "一枚也没有放上天平。"
+msgstr "No coins placed on the scales."
+
+#. anubis.orpheus.1
+msgid "那位琴手的爱情故事还真令人动容。"
+msgstr "That musician's love story was quite moving."
+
+#. anubis.orpheus.clear.1
+msgid "俄耳甫斯这次没有重蹈命运的覆辙，他没有回头……"
+msgstr "Orpheus refused to repeat his mistake this time. He kept his eyes ahead…"
+
+#. anubis.orpheus.clear.2
+msgid "但她的妻子还是永远留在了这里，这就是冥界的秩序啊……"
+msgstr "His wife stayed here forever all the same. Those are the ways of the Underworld."
+
+#. anubis.orpheus.return.1
+msgid "可惜，俄耳甫斯和欧律狄刻都无法逃脱他们的命运……"
+msgstr "Alas, Orpheus and Eurydice could never escape their fate…"
+
+#. anubis.orpheus.reunion.1
+msgid "那只猴子竟然无意间打破了这对夫妻的命运……难道这就是佛陀们所说的“因果”？"
+msgstr "That monkey broke the couple's fate without even meaning to. Is that what the Buddhas call karma?"
+
+#. anubis.orpheus.reunion.2
+msgid "总之，我得多留意卢苇原有没有这样的外来危险分子了……"
+msgstr "I suppose I'd better keep an eye out for unruly outsiders like him in the Field of Reeds…"
+
+#. anubis.wukong.1
+msgid "那只猴子，还记得吗？"
+msgstr "The monkey. Do you remember him?"
+
+#. anubis.wukong.2
+msgid "他虽然是位佛陀，脾气可不怎么样。"
+msgstr "A Buddha, yes, and quite a temper."
+
+#. anubis.wukong.calm.1
+msgid "你能让他消气，本事不一般啊。"
+msgstr "It's no small thing to cool that temper. You have talent."
+
+#. anubis.wukong.rampage.1
+msgid "听说哈迪斯可被他折腾的不轻。"
+msgstr "I hear he gave Hades an awful time."
+
+#. anubis.wukong.rampage.2
+msgid "所幸你们的冥界秩序不会因为一本本子上的名字被划掉就大乱。"
+msgstr "Fortunately your Underworld can survive a name being crossed out of a book."
+
+#. ash.arrival.2
+msgid "眼泪滴在他怀里的焦黑长笛上。"
+msgstr "Tears drip onto the charred flute in his arms."
+
+#. ash.callout.fail.1
+msgid "您是在叫我吗？"
+msgstr "Are you calling me?"
+
+#. ash.choice.admit
+msgid "放行"
+msgstr "Admit"
+
+#. ash.choice.flute
+msgid "烧焦的长笛"
+msgstr "Charred Flute"
+
+#. ash.choice.flute.locked
+msgid "已调查"
+msgstr "Investigated"
+
+#. ash.choice.whistle
+msgid "攥在手里的铜哨"
+msgstr "Clutched Brass Whistle"
+
+#. ash.end.admitted.named.1
+msgid "艾什将铜哨轻轻放在窗台上，深吸一口气，第一次在离开前把那首挽歌哼完了。"
+msgstr "Ash set the brass whistle on the sill, drew a breath, and hummed the elegy to its end for the first time before leaving."
+
+#. ash.end.admitted.normal.1
+msgid "乐师攥紧铜哨，低头哼着那段没有结尾的调子，缓缓走过了门。"
+msgstr "The musician clutched his whistle and bowed his head. Still humming the unfinished tune, he walked slowly through the gate."
+
+#. ash.identify.1
+msgid "……艾什？"
+msgstr "…Ash?"
+
+#. ash.identify.2
+msgid "好久没人这么叫我了。"
+msgstr "No one's called me that in a long time."
+
+#. ash.identify.3
+msgid "那晚老剧场失火，逃生门的门梁快塌了。老护卫沃德用肩膀死死顶住横梁，一腿把我踢出了门外。"
+msgstr "When the old theater caught fire, the beam over the exit nearly came down. Ward held it up with his shoulder and kicked me out the door."
+
+#. ash.identify.4
+msgid "他把这枚铜哨塞进我手里，吼着让我快跑去叫人。我回头想拉妹妹薇拉，却看见门里全是浓烟。"
+msgstr "He shoved this brass whistle into my hand and shouted at me to run for help. I turned to grab my sister Vera, but the doorway was all smoke."
+
+#. ash.identify.5
+msgid "我拼命吹响哨子，可还没等救火的人赶到，门梁就轰然塌了下来。"
+msgstr "I blew the whistle as hard as I could. The beam came crashing down before help arrived."
+
+#. ash.identify.6
+msgid "他们俩……都没能出来。"
+msgstr "Neither of them… made it out."
+
+#. ash.identify.7
+msgid "……我也终于走到河边，来见他们了。"
+msgstr "…And now I've finally found my way to the river to see them."
+
+#. ash.inspect.flute.1
+msgid "笛身烧裂了……那晚木板烧裂的声音，我到现在还听得见……"
+msgstr "The flute split in the fire. I still hear the boards cracking that night…"
+
+#. ash.inspect.flute.1
+msgid "这首挽歌原本是写给母亲的。可那天之后，我再也没能吹出最后一个乐章。"
+msgstr "I wrote that elegy for my mother. After that night I could never play the last movement."
+
+#. ash.inspect.whistle.1
+msgid "这不是我的哨子……有人把它塞进我手里，希望我出去找人帮忙。"
+msgstr "This whistle isn't mine. Someone pressed it into my hand. They wanted me to go for help."
+
+#. ash.inspect.whistle.1
+msgid "沃德叫我出去吹哨求救。我吹了一辈子笛子，那晚把嘴唇都吹破了，门梁还是塌了。"
+msgstr "Ward sent me out to blow the whistle. I'd played flute all my life. That night I blew till my lips split, and the beam fell anyway."
+
+#. ash.ledger.named.1
+msgid "艾什吹不出的最后一段，终于有了结尾。"
+msgstr "Ash finally found an ending for the music he couldn't play."
+
+#. ash.ledger.normal.1
+msgid "铜哨还攥在乐师手里。"
+msgstr "The musician still held the brass whistle tight."
+
+#. ash.potion.react.1
+msgid "……喝了这药，就能忘记那些声音了吗？"
+msgstr "…Will this make me forget those sounds?"
+
+#. ash.potion.react.1
+msgid "谢谢你，骨头先生。这碗药很温和，胸口终于不再发紧了。"
+msgstr "Thank you, Mr. Bones. That's a gentle potion. I can breathe again."
+
+#. clara.arrival.1
+msgid "好冷……这里是哪……我的手怎么还在抖……"
+msgstr "I'm cold… Where am I? Why won't my hands stop shaking?"
+
+#. clara.choice.braid
+msgid "被剪掉的半边辫子"
+msgstr "Severed Braid"
+
+#. clara.choice.throat
+msgid "有血迹的喉咙"
+msgstr "Bloodstained Throat"
+
+#. clara.identify.1
+msgid "……克拉拉？"
+msgstr "…Clara?"
+
+#. clara.identify.2
+msgid "对……我想起来了。那天夜里阁楼太冷，我下楼找卢卡〔LUCA〕要了半桶煤。"
+msgstr "Yes… I remember. The attic was so cold that night. I went down to ask Luca [LUCA] for half a bucket of coal."
+
+#. clara.identify.3
+msgid "拎着煤往回走时，楼道里的灯坏了。住在楼下的那位先生正好走过来，说煤桶太沉，笑着帮我提到了门口。"
+msgstr "The hall light was out when I came back. The gentleman downstairs saw me carrying it, smiled, and said the bucket was too heavy. He carried it to my door."
+
+#. clara.identify.4
+msgid "他平时总是很客气，还夸我的辫子好看……后来门在我身后合上。我这才听见，他也进来了。"
+msgstr "He was always so polite. He said my braids were pretty… Then the door shut behind me, and I heard him come in."
+
+#. clara.identify.5
+msgid "我想喊卢卡，煤桶却从手里掉下去了。"
+msgstr "I tried to call for Luca, but the coal bucket slipped out of my hands."
+
+#. clara.identify.6
+msgid "再睁开眼，我就在河边了。那桶煤一块也没烧着。"
+msgstr "When I opened my eyes again I was by the river. I never burned a single piece of that coal."
+
+#. clara.inspect.braid.1
+msgid "唔……左边怎么空荡荡的？发带也不见了，好像有什么很锋利的东西贴着脸颊剪了下去……"
+msgstr "Why does the left side feel so bare? My ribbon's gone. I remember something sharp brushing my cheek…"
+
+#. clara.inspect.braid.1
+msgid "两条发带都是妈妈给我编的。他把它和我的半边辫子一起剪掉了……"
+msgstr "My mother wove both ribbons. He cut one off along with my braid…"
+
+#. clara.inspect.throat.1
+msgid "别看那里……好痛，我当时想喊救命的，可喉咙里只发出漏气的声音。"
+msgstr "Don't look… It hurts. I tried to call for help, but all that came out was a thin wheeze."
+
+#. clara.inspect.throat.1
+msgid "没关系，已经不流血了。只是想起那把刀贴上来的时候，还是觉得冷。"
+msgstr "It's all right. It's stopped bleeding. I still feel cold when I remember the blade touching my throat."
+
+#. clara.ledger.named.1
+msgid "克拉拉把那半桶没能生起来的煤留在了记忆里。"
+msgstr "Clara carried the memory of the half bucket of coal that never lit."
+
+#. clara.ledger.normal.1
+msgid "她在冥府门边摸了摸空着的那一侧发辫。"
+msgstr "At the gate, she touched the place where her braid had been."
+
+#. clara.potion.react.1
+msgid "我还是站不稳……手一直在抖。"
+msgstr "I still can't stand straight. My hands won't stop shaking."
+
+#. clara.potion.react.1
+msgid "想起那间阁楼，我还是会怕……可我的手没那么抖了。"
+msgstr "I still feel scared when I think of the attic. But my hands aren't shaking so much."
+
+#. ending.anubis.1
+msgid "第三天结束。天平归位，冥河继续向前流去。"
+msgstr "The third day ends. The scales return to their place and the river flows on."
+
+#. ending.quiet.1
+msgid "第三天结束。冥河照常流着，冥王最近睡得很好。"
+msgstr "The third day ends. The river flows as ever, and Hades has been sleeping soundly of late."
+
+#. ending.rampage.1
+msgid "第三天结束。冥河照常流着，冥王的神庙修了三天还没修好。"
+msgstr "The third day ends. The river flows as ever. The king's temple is still under repair."
+
+#. ending.rampage.named.1
+msgid "你听说，有人在生死簿上看见了一个被圈掉的名字：孙悟空。"
+msgstr "Word reaches you that a name has been crossed out of the Register of Life and Death: Sun Wukong."
+
+#. luca.arrival.2
+msgid "他的双手死死捂住嘴，指节发白。"
+msgstr "He clamps both hands over his mouth, knuckles white."
+
+#. luca.choice.hands
+msgid "死死捂住嘴的双手"
+msgstr "Hands Over His Mouth"
+
+#. luca.end.admitted.named.1
+msgid "卢卡如释重负地走过了冥府之门。"
+msgstr "Luca passed through the gates of the Underworld with a weight lifted from his shoulders."
+
+#. luca.end.admitted.normal.1
+msgid "少年松开捂着嘴的手，留下那份迟到的证词，而你记住了「克拉拉〔CLARA〕」这个名字。"
+msgstr "The boy lowered his hands and finally spoke the truth he'd held back for so long. You remembered the name Clara [CLARA]."
+
+#. luca.identify.1
+msgid "……卢卡？您在叫我的名字？"
+msgstr "…Luca? You're calling my name?"
+
+#. luca.identify.2
+msgid "很久没人叫过我了。那晚克拉拉下楼找我要煤，我想着等忙完就上楼帮她生火。"
+msgstr "No one's called me that in ages. Clara came down for coal that night. I thought I'd come up and help light the fire after I finished my work."
+
+#. luca.identify.3
+msgid "刚走到顶楼，就听见屋里煤桶砸在地板上的闷响。我推开虚掩的阁楼门，看见煤撒了一地，她就倒在血里。"
+msgstr "I was just reaching the top floor when I heard the bucket hit the floorboards. I pushed the attic door open. Coal was everywhere. She was lying in blood."
+
+#. luca.identify.4
+msgid "住在楼下的维克多〔VICTOR〕站在她旁边，手里攥着从她辫子上剪下来的发带。"
+msgstr "Victor [VICTOR], the man from downstairs, was next to her. He held the ribbon he'd cut from her braid."
+
+#. luca.identify.5
+msgid "他看见我，就冲我笑了一下。那以后，每次想开口，我都能看见那张脸。"
+msgstr "He saw me and smiled. Every time I've tried to speak since, I've seen that face."
+
+#. luca.identify.6
+msgid "这回我说完了。她叫克拉拉。他叫维克多。"
+msgstr "This time I got to finish. Her name was Clara. His name was Victor."
+
+#. luca.inspect.hands.1
+msgid "唔、唔……别拉开我的手……他站在阁楼里看着我笑，我只要一出声，就会和她一样……"
+msgstr "Mmph… Don't pull my hands away. He stood in the attic smiling at me. If I make a sound, he'll do the same to me…"
+
+#. luca.inspect.hands.1
+msgid "手背上全是我自己掐出来的印子……这么久了，我终于敢松一点了。"
+msgstr "I dug all these marks into my own hands. After all this time I can finally let go a little."
+
+#. luca.ledger.named.1
+msgid "卢卡交出了迟到的证词。"
+msgstr "Luca gave his long-overdue testimony."
+
+#. luca.ledger.normal.1
+msgid "证人终于说出了少女的名字。"
+msgstr "The witness finally spoke the girl's name."
+
+#. luca.potion.react.1
+msgid "克、克拉拉〔CLARA〕就在我面前……一想到他那张脸，我就又说不出话了。"
+msgstr "C-Clara [CLARA] was right there in front of me… I think of his face and the words won't come."
+
+#. luca.potion.react.1
+msgid "克、克拉拉〔CLARA〕就在我面前……这次我得把话说完。"
+msgstr "C-Clara [CLARA] was right there in front of me… This time I have to finish what I came to say."
+
+#. orpheus.arrival.1
+msgid "欧律狄刻......"
+msgstr "Eurydice…"
+
+#. orpheus.choice.admit
+msgid "接受入境"
+msgstr "Admit"
+
+#. orpheus.choice.lyre
+msgid "里拉琴"
+msgstr "Lyre"
+
+#. orpheus.end.accepted.clear.1
+msgid "你放了这位琴手进入冥界。后来，你听说他伪装成亡灵去找了自己前世的妻子，再次要带她逃出冥界。他试图逃脱命运，在跨过冥河的时候忍住了没回头。但可惜，他的妻子瞬间被一只腐败灰暗的手抓走了。"
+msgstr "You let the lyrist into the Underworld. Word reaches you that he slipped in disguised as a shade to find the wife he'd lost in another life. He tried once more to lead her out. On the river he kept his eyes forward, defying fate. A gray, rotting hand swept her away in an instant all the same."
+
+#. orpheus.end.accepted.clear.1
+msgid "你放了这位琴手进入冥界。后来，你听说他竟是史诗中的英雄俄耳甫斯（Orpheus）转世，伪装成亡灵去找了自己前世的妻子，再次要带她逃出冥界。他试图逃脱命运，在跨过冥河的时候忍住了没回头。但可惜，他的妻子瞬间被一只腐败灰暗的手抓走了。"
+msgstr "You let the lyrist into the Underworld. Word reaches you that he, none other than Orpheus reborn, slipped in disguised as a shade to find the wife he'd lost in another life. He tried once more to lead her out. On the river he kept his eyes forward, defying fate. A gray, rotting hand swept her away in an instant all the same."
+
+#. orpheus.end.accepted.confused.1
+msgid "你放了这位琴手进入冥界。后来，你听说他伪装成亡灵去找了自己前世的妻子，再次要带她逃出冥界。可惜，他无法逃脱命运，还是没忍住在跨过冥河的时候回头了，他的妻子瞬间被一只腐败灰暗的手抓走了。"
+msgstr "You let the lyrist into the Underworld. Word reaches you that he slipped in disguised as a shade to find the wife he'd lost in another life. He tried once more to lead her out. On the river he couldn't help looking back. A gray, rotting hand swept her away in an instant."
+
+#. orpheus.end.accepted.confused.1
+msgid "你放了这位琴手进入冥界。后来，你听说他竟是史诗中的英雄俄耳甫斯（Orpheus）转世，伪装成亡灵去找了自己前世的妻子，再次要带她逃出冥界。可惜，他无法逃脱命运，还是没忍住在跨过冥河的时候回头了，他的妻子瞬间被一只腐败灰暗的手抓走了。"
+msgstr "You let the lyrist into the Underworld. Word reaches you that he, none other than Orpheus reborn, slipped in disguised as a shade to find the wife he'd lost in another life. He tried once more to lead her out. On the river he couldn't help looking back. A gray, rotting hand swept her away in an instant."
+
+#. orpheus.end.accepted.reunion.1
+msgid "你放了这位琴手进入冥界。后来，你听说他伪装成亡灵去找了自己前世的妻子，再次要带她逃出冥界。不知是否前一天有人（猴）大闹冥府导致冥府的自动机关出现故障，俄耳甫斯和妻子轻松地离开了冥界。也许百年之后，你或你的同事还有机会再见到这对恩爱的夫妻吧。"
+msgstr "You let the lyrist into the Underworld. Word reaches you that he slipped in disguised as a shade to find the wife he'd lost in another life. He tried once more to lead her out. Perhaps yesterday's visitor (a monkey, as it happens) broke the gate mechanism. This time they walked out together. Perhaps in a hundred years, you or one of your colleagues will see them again."
+
+#. orpheus.end.accepted.reunion.1
+msgid "你放了这位琴手进入冥界。后来，你听说他竟是史诗中的英雄俄耳甫斯（Orpheus）转世，伪装成亡灵去找了自己前世的妻子，再次要带她逃出冥界。不知是否前一天有人（猴）大闹冥府导致冥府的自动机关出现故障，俄耳甫斯和妻子轻松地离开了冥界。也许百年之后，你或你的同事还有机会再见到这对恩爱的夫妻吧。"
+msgstr "You let the lyrist into the Underworld. Word reaches you that he, none other than Orpheus reborn, slipped in disguised as a shade to find the wife he'd lost in another life. He tried once more to lead her out. Perhaps yesterday's visitor (a monkey, as it happens) broke the gate mechanism. This time they walked out together. Perhaps in a hundred years, you or one of your colleagues will see them again."
+
+# Older saves can contain these rendered report lines with the previous spelling.
+#. orpheus.end.accepted.clear.1
+msgid "你放了这位琴手进入冥界。后来，你听说他竟是史诗中的英雄俄耳普斯（Orpheus）转世，伪装成亡灵去找了自己前世的妻子，再次要带她逃出冥界。他试图逃脱命运，在跨过冥河的时候忍住了没回头。但可惜，他的妻子瞬间被一只腐败灰暗的手抓走了。"
+msgstr "You let the lyrist into the Underworld. Word reaches you that he, none other than Orpheus reborn, slipped in disguised as a shade to find the wife he'd lost in another life. He tried once more to lead her out. On the river he kept his eyes forward, defying fate. A gray, rotting hand swept her away in an instant all the same."
+
+#. orpheus.end.accepted.confused.1
+msgid "你放了这位琴手进入冥界。后来，你听说他竟是史诗中的英雄俄耳普斯（Orpheus）转世，伪装成亡灵去找了自己前世的妻子，再次要带她逃出冥界。可惜，他无法逃脱命运，还是没忍住在跨过冥河的时候回头了，他的妻子瞬间被一只腐败灰暗的手抓走了。"
+msgstr "You let the lyrist into the Underworld. Word reaches you that he, none other than Orpheus reborn, slipped in disguised as a shade to find the wife he'd lost in another life. He tried once more to lead her out. On the river he couldn't help looking back. A gray, rotting hand swept her away in an instant."
+
+#. orpheus.end.accepted.reunion.1
+msgid "你放了这位琴手进入冥界。后来，你听说他伪装成亡灵去找了自己前世的妻子，再次要带她逃出冥界。不知是否前一天有人（猴）大闹冥府导致冥府的自动机关出现故障，俄耳普斯和妻子轻松地离开了冥界。也许百年之后，你或你的同事还有机会再见到这对恩爱的夫妻吧。"
+msgstr "You let the lyrist into the Underworld. Word reaches you that he slipped in disguised as a shade to find the wife he'd lost in another life. He tried once more to lead her out. Perhaps yesterday's visitor (a monkey, as it happens) broke the gate mechanism. This time they walked out together. Perhaps in a hundred years, you or one of your colleagues will see them again."
+
+#. orpheus.end.accepted.reunion.1
+msgid "你放了这位琴手进入冥界。后来，你听说他竟是史诗中的英雄俄耳普斯（Orpheus）转世，伪装成亡灵去找了自己前世的妻子，再次要带她逃出冥界。不知是否前一天有人（猴）大闹冥府导致冥府的自动机关出现故障，俄耳普斯和妻子轻松地离开了冥界。也许百年之后，你或你的同事还有机会再见到这对恩爱的夫妻吧。"
+msgstr "You let the lyrist into the Underworld. Word reaches you that he, none other than Orpheus reborn, slipped in disguised as a shade to find the wife he'd lost in another life. He tried once more to lead her out. Perhaps yesterday's visitor (a monkey, as it happens) broke the gate mechanism. This time they walked out together. Perhaps in a hundred years, you or one of your colleagues will see them again."
+
+#. orpheus.end.refused.1
+msgid "你拒绝了这位琴手进入冥界，他一脸沉痛并决绝地离开了。"
+msgstr "You denied the lyrist entry. Grief-stricken and resolute, he turned and left."
+
+#. orpheus.identify.1
+msgid "……我是俄耳甫斯。你认出了我，那你要放我过去吗？"
+msgstr "…My name is Orpheus. You know who I am now. Will you let me through?"
+
+#. orpheus.inspect.lyre.1
+msgid "你要看我的里拉琴？"
+msgstr "You want to see my lyre?"
+
+#. orpheus.ledger.accepted.clear.1
+msgid "入境；他忍住了回头，但仍未能带她离开。"
+msgstr "Admitted. He kept his eyes forward and lost her anyway."
+
+#. orpheus.ledger.accepted.confused.1
+msgid "入境；他还是在冥河回了头。"
+msgstr "Admitted. He looked back on the river."
+
+#. orpheus.ledger.accepted.reunion.1
+msgid "入境；夫妻顺利脱身。"
+msgstr "Admitted. The couple escaped together."
+
+#. orpheus.ledger.refused.1
+msgid "未入境；他再次投河，以亡灵之身回到窗口。"
+msgstr "Denied entry. He threw himself into the river again and returned to the window as a shade."
+
+#. orpheus.potion.react.1
+msgid "......好吧"
+msgstr "…Very well."
+
+#. vera.arrival.1
+msgid "命运……"
+msgstr "Fate…"
+
+#. vera.choice.crystal
+msgid "裂开的水晶球"
+msgstr "Cracked Crystal Ball"
+
+#. vera.end.admitted.named.1
+msgid "薇拉将裂开的水晶球轻轻留在窗台上，头也不回地走过了冥府之门。"
+msgstr "Vera left the cracked crystal ball on the sill and walked through the gate without looking back."
+
+#. vera.identify.1
+msgid "……薇拉？"
+msgstr "…Vera?"
+
+#. vera.identify.2
+msgid "大家都只会叫我预言家，好久没人这么叫我了。"
+msgstr "They all call me the seer now. No one's called me Vera in a long time."
+
+#. vera.identify.3
+msgid "我在前一晚就知道第二天我将会迎接死亡，所以我并没有逃。"
+msgstr "The night before, I knew death was coming the next day. I stayed."
+
+#. vera.identify.4
+msgid "那晚老剧场起火，老护卫沃德〔WARD〕用肩膀顶住快塌的门梁，让观众从他肩下逃出去。"
+msgstr "When the old theater caught fire, Ward [WARD] put his shoulder under the failing beam so the audience could escape beneath him."
+
+#. vera.identify.5
+msgid "哥哥已经出去了。门梁只够再过一个人，我要是往前走，沃德就得死。"
+msgstr "My brother was out. The beam could hold for one more person. If I went through, Ward would die."
+
+#. vera.identify.6
+msgid "我往火里退了一步，叫他把手松开，出去替我照看哥哥。"
+msgstr "I stepped back into the fire and told him to let go. I asked him to look after my brother."
+
+#. vera.identify.7
+msgid "水晶球里分明算得过来。可他一直站在原地。"
+msgstr "It should have worked. I'd seen it in my crystal ball. But he stayed right where he was."
+
+#. vera.inspect.crystal.1
+msgid "我命数已至，希望有更多人活了下来。"
+msgstr "My time had come. I only hope more people made it out."
+
+#. vera.inspect.crystal.1
+msgid "水晶球算得出横梁几秒会塌，却算不出一个老兵有多忠诚。"
+msgstr "The crystal ball could tell me when the beam would fall. It could never tell me how loyal an old soldier could be."
+
+#. vera.ledger.named.1
+msgid "薇拉终于停下了推演。"
+msgstr "Vera finally stopped trying to calculate every outcome."
+
+#. vera.ledger.normal.1
+msgid "占卜师捧着水晶球，走过了冥府之门。"
+msgstr "The fortune-teller carried her crystal ball through the gate."
+
+#. vera.potion.react.1
+msgid "喝就喝，别耽误我再看一卦。"
+msgstr "I'll drink it. Let me get back to my divination."
+
+#. vera.potion.react.1
+msgid "谢谢。脑子里那些算不完的数，终于停下来了。"
+msgstr "Thank you. The endless numbers in my head have finally gone quiet."
+
+#. victor.admit.unserved.1
+msgid "……嗯？您怎么把药碗端走了？"
+msgstr "…Hm? Why are you taking the bowl away?"
+
+#. victor.admit.unserved.2
+msgid "不打算给我喝汤，就这样直接开门放我进去？呵……看来您并不像外表这么好说话呢，骨头先生。"
+msgstr "You're opening the gate without offering me a drink? Heh… You're less obliging than you look, Mr. Bones."
+
+#. victor.arrival.1
+msgid "您好呀，骨头先生。今天过得怎么样？"
+msgstr "Hello, Mr. Bones. How's your day going?"
+
+#. victor.choice.neck
+msgid "脖子"
+msgstr "Neck"
+
+#. victor.choice.ribbon
+msgid "裤袋里露出的发带"
+msgstr "Ribbon in His Pocket"
+
+#. victor.identify.1
+msgid "……维克多？"
+msgstr "…Victor?"
+
+#. victor.identify.2
+msgid "哎呀，好久没人这么叫我了。我还以为过了河，这些旧事就该翻篇了呢。"
+msgstr "My, no one's called me that in a long time. I thought crossing the river would put those things behind me."
+
+#. victor.identify.3
+msgid "是顶楼那个小姑娘先来过您这儿了吗？真不好意思，给您添麻烦了。"
+msgstr "Has the little girl from the attic been here already? I'm terribly sorry for the trouble."
+
+#. victor.identify.4
+msgid "她其实是个很乖的孩子，就是那天晚上煤桶摔在地板上的声音太吵了，弄脏了地板，也坏了兴致。"
+msgstr "She was a very well-behaved child. That coal bucket made such a racket when it hit the floor. Dirtying the floorboards and spoiling the mood."
+
+#. victor.inspect.neck.1
+msgid "麻绳太粗，我临走都没笑出来。绞刑架上的风景倒不错，台下的人哭得真滑稽。"
+msgstr "The rope was too thick. I didn't get to smile at the end. Lovely view from the gallows, though. They looked so silly down there crying."
+
+#. victor.inspect.neck.1
+msgid "他们以为一根麻绳就能替谁讨回公道，其实不过是早点送我来见您罢了。"
+msgstr "They thought a bit of rope could set things right. All it did was deliver me to you sooner."
+
+#. victor.inspect.ribbon.1
+msgid "哎呀，您眼神真好。这是一位小姑娘送给我的纪念品，上面还带着点颜色呢，漂亮吧？"
+msgstr "My, you've a keen eye. A little girl gave me that keepsake. A touch of color left on it, too. Pretty, isn't it?"
+
+#. victor.inspect.ribbon.1
+msgid "怎么，想替那小姑娘讨回去？可惜，这可是我最得意的藏品，沾了血才好看。"
+msgstr "What's this? Returning it to the little girl? A shame. It's my favorite keepsake. The blood makes it pretty."
+
+#. victor.ledger.admitted.unserved.1
+msgid "罪孽与残缺的魂魄一同坠入冥火，连同那抹笑意一并烧尽。"
+msgstr "His sins and broken soul fell into the fires below. That smile burned with them."
+
+#. victor.ledger.named.1
+msgid "维克多收起发带，向你欠了欠身。"
+msgstr "Victor tucked away the ribbon and gave you a slight bow."
+
+#. victor.ledger.normal.1
+msgid "囚犯喝完药，带着发带走过了冥府之门。"
+msgstr "The prisoner drank his potion and carried the ribbon through the gate."
+
+#. victor.potion.react.1
+msgid "这汤真甜，喝得我都有点想念那位爱哭的小姑娘了。"
+msgstr "What a sweet drink. It almost makes me miss that little crybaby."
+
+#. victor.potion.react.1
+msgid "明明都知道我是谁了，还愿意请我喝汤？您可真是个滥好人呀。"
+msgstr "You know who I am and you're still offering me a drink? You really are a bleeding heart, aren't you?"
+
+#. ward.arrival.1
+msgid "小姐……"
+msgstr "Miss…"
+
+#. ward.choice.arms
+msgid "粗壮的双臂"
+msgstr "Powerful Arms"
+
+#. ward.choice.rope
+msgid "空荡荡的哨绳"
+msgstr "Empty Whistle Cord"
+
+#. ward.end.admitted.named.1
+msgid "沃德长长舒了口气，松开攥紧的手，挺直腰板走过了冥府之门。"
+msgstr "Ward breathed out, unclenched his hands, and passed through the gate with his back straight."
+
+#. ward.end.admitted.normal.1
+msgid "守誓者慢慢松开手指，嘴里仍念着那个名字，而你记住了「薇拉〔VERA〕」。"
+msgstr "The oathkeeper slowly loosened his fingers, murmuring the name you'd remember: Vera [VERA]."
+
+#. ward.identify.1
+msgid "……沃德？您在叫我？"
+msgstr "…Ward? Are you calling me?"
+
+#. ward.identify.2
+msgid "……是了，我叫沃德。"
+msgstr "…That's right. My name is Ward."
+
+#. ward.identify.3
+msgid "我想起来了。夫人临走前把两个孩子托付给我，我发过誓，只要我还喘着气，就绝不让他们少一个。"
+msgstr "I remember. When the lady died, she left her two children in my care. I swore that as long as I drew breath, I'd keep them both safe."
+
+#. ward.identify.4
+msgid "那天起火，我顶住门梁，把艾什〔ASH〕推出去，把铜哨塞给他。我转身喊薇拉快过来。"
+msgstr "In the fire I held up the beam, pushed Ash [ASH] outside, and put the brass whistle in his hand. Then I called for Vera."
+
+#. ward.identify.5
+msgid "可那丫头站在火里，看了看摇摇晃晃的横梁，居然自己往后退了一步，冲我喊「快松手走吧」。"
+msgstr "The girl looked up at the shaking beam and took a step back into the flames. “Let go and get out!” she shouted."
+
+#. ward.identify.6
+msgid "真是个傻丫头……我发过誓的，怎么可能丢下她一个人走？"
+msgstr "Foolish girl… I'd sworn an oath. How could I ever leave her there?"
+
+#. ward.identify.7
+msgid "后来梁砸下来，我就什么都记不清了……只记得不能松手。"
+msgstr "After the beam fell, I couldn't remember a thing… except that I mustn't let go."
+
+#. ward.inspect.arms.1
+msgid "门梁已经不在了，手指还是松不开。总觉得一松手，头顶就会塌下来……"
+msgstr "The beam is gone, but my fingers won't open. I keep thinking the roof will fall if I let go."
+
+#. ward.inspect.arms.1
+msgid "横梁太沉了，但只要我多撑一秒，那丫头就能跑出来。"
+msgstr "The beam was heavy. One more second and she'd have made it out."
+
+#. ward.inspect.rope.1
+msgid "哨子……不在了……我给了谁……"
+msgstr "The whistle… it's gone. Who did I give it to?"
+
+#. ward.inspect.rope.1
+msgid "哨子塞给艾什了，他跑出去了，这就够了。"
+msgstr "I gave the whistle to Ash. He got out. That's enough."
+
+#. ward.ledger.named.1
+msgid "沃德记起了自己答应夫人的事。"
+msgstr "Ward remembered the promise he made to the lady."
+
+#. ward.ledger.normal.1
+msgid "守誓者想起自己一直在等谁。"
+msgstr "The oathkeeper remembered who he'd been waiting for."
+
+#. ward.potion.react.1
+msgid "……薇、薇拉〔VERA〕……跑出去了吗……"
+msgstr "…V-Vera [VERA]… did she get out?"
+
+#. ward.potion.react.1
+msgid "……薇、薇拉〔VERA〕……跑出去了吗……我的手终于松开了。"
+msgstr "…V-Vera [VERA]… did she get out? My hands are finally open."
+
+#. wukong.arrival.1
+msgid "喂，你这妖精，还不赶快放俺老s……俺史密斯过去。"
+msgstr "Hey, you demon! Hurry up and let ol' Su… ol' Smith through."
+
+#. wukong.choice.photo
+msgid "长满毛的脸"
+msgstr "Hairy Face"
+
+#. wukong.choice.staff
+msgid "“拐杖”"
+msgstr "“Walking Stick”"
+
+#. wukong.end.admitted.1
+msgid "你把这个瘟神放进了冥府，也许是出于好玩，也许是真没发现这位亡灵不是一般人。后来你听说这位亡灵叫嚣着什么“把生死簿给俺老孙(SUNWUKONG)”大闹冥府，但还是被冥王哈迪斯镇压击退了。事后大发雷霆地追查是谁放的猴。当然，你对此不敢发表任何意见……"
+msgstr "You let the menace into the Underworld, whether for a laugh or because you thought him an ordinary soul. Later you heard him yell, “Bring Sun Wukong [SUNWUKONG] the Register of Life and Death!” He ran riot until Hades fought him off. Hades was furious and demanded to know who'd let in the monkey. You kept your thoughts to yourself."
+
+#. wukong.end.admitted.1
+msgid "你把这个瘟神放进了冥府，也许是出于好玩，也许是真没发现这位亡灵不是一般人。后来你听说这位亡灵叫嚣着什么“把生死簿给俺老孙(SUNWUKONG)”把冥王被整得挺惨。事后大发雷霆地追查是谁放的猴。当然，你对此不敢发表任何意见……"
+msgstr "You let the menace into the Underworld, whether for a laugh or because you thought him an ordinary soul. Later you heard him yell, “Bring Sun Wukong [SUNWUKONG] the Register of Life and Death!” He gave the king a terrible beating. Hades was furious and demanded to know who'd let in the monkey. You kept your thoughts to yourself."
+
+#. wukong.end.calm.1
+msgid "还没等你说放不放这个亡灵过去，他突然眼珠咕噜一转，变成了一只穿着袈裟的猴子踩着云朵飞走了，吓了你一跳。这件在冥界也算得上诡异的事情着实令你困惑了好几天。不过在那之后好久，再也没听说过有猴子来过冥界，你也就把这件事抛在脑后了。"
+msgstr "Before you could give him an answer, the guest rolled his eyes, turned into a monkey in a monk's robe, and took off on a cloud. Even by Underworld standards it baffled you for days. After a while, with no further word of monkeys, you put it out of your mind."
+
+#. wukong.end.refused.1
+msgid "你发现这个灵魂异常完整，并非真正的死者，于是拒绝他进入冥府。"
+msgstr "His soul was far too intact to belong to the dead. You denied him entry."
+
+#. wukong.identify.1
+msgid "嘿，你这妖精，居然识得俺老孙大名？是又如何，你到底放不放俺过去？"
+msgstr "Ha! So you've heard of the Great Sage—Sun Wukong! Well, are you letting me through or not?"
+
+#. wukong.inspect.photo.1
+msgid "你说俺脸上有毛……哈哈，俺天生毛长得快，死前没洁面。"
+msgstr "Hair on my face? Ha! It grows fast. Didn't get to shave before I died."
+
+#. wukong.inspect.staff.1
+msgid "你问这个？这是你爷爷腿脚不行，拄的拐杖。"
+msgstr "This? A walking stick. Your old granddad's legs aren't what they used to be."
+
+#. wukong.inspect.staff.2
+msgid "此乃地道“中国制造”，可称心变化，尔等蛮夷就是没见识。"
+msgstr "Genuine \"Made in China,\" this is! Shrinks or grows at my whim—not that you barbarians would know fine handiwork."
+
+#. wukong.ledger.admitted.1
+msgid "入境；当夜冥府大乱。"
+msgstr "Admitted. The Underworld was in uproar that night."
+
+#. wukong.ledger.calm.1
+msgid "自行离开；当夜无事。"
+msgstr "Left of his own accord. The night passed quietly."
+
+#. wukong.ledger.refused.1
+msgid "未入境；来客并非真正的死者。"
+msgstr "Denied entry. The guest wasn't truly dead."
+
+#. wukong.potion.react.1
+msgid "俺已成正法，怎得要喝这汤来补全魂魄？罢了，拿来吧，想必还毒不死俺。"
+msgstr "My soul's already perfected. What do I need your soup for? Fine, hand it over. I doubt it'll kill me."
+
+#. ending.fish_codex.dialogue.6
+msgid "你不仅是个小小的冥界守卫，更是连神明都要服气的“骨灰级钓手”（Skeletons Have Incredible Fishing Talent）！"
+msgstr "You're no mere Underworld guard—you're living proof that Skeletons Have Incredible Fishing Talent. Even the gods have to admit it!"
+
+#. ending.redemption.dialogue.2
+msgid "毕竟渡魂币是亡灵们给你的打赏，拿来当作好事认证，倒也公允。"
+msgstr "After all, the dead gave you those Fare Coins as tips. They seemed fair proof of your good deeds."
+
+#. ending.redemption.dialogue.3
+msgid "但现在看来——完全没有这个必要了。"
+msgstr "But now I see there's no need at all."
+
+#. ending.redemption.dialogue.4
+msgid "你干得很好，小骷髅。"
+msgstr "You did well, little skeleton."
+
+#. ending.redemption.dialogue.6
+msgid "能让每一个途经此地的灵魂都得偿所愿、不留遗憾地离去，这本身就是世间最重的砝码。"
+msgstr "To see every soul that passes through here leave with its wish fulfilled and no regrets: there is no weight in the world greater than that."
+
+#. ending.redemption.dialogue.7
+msgid "不必再交出什么渡魂币来证明自己了，你的“心”，早已通过了称量。"
+msgstr "You needn't hand over any Fare Coins to prove yourself. Your heart has already passed the test."
+
+#. ending.redemption.dialogue.8
+msgid "看来这边的冥界，有你这样一位守卫在，确实让人放心不少。"
+msgstr "It's reassuring to know that this Underworld has a guard like you."
+
+#. ending.redemption.1
+msgid "之前很长时间，你一直做着一个小小的、普通的冥界守卫。之后，你依旧做着冥界守卫，不过不再普通。之前没能转生的亡灵和新来的亡灵，十有八九都听过了你的名头：一位由阿努比斯认证的，心地善良、刨根问底的守卫。你的窗口前排满了亡灵，摸鱼的时间也大大减少，每天忙于帮助亡灵们修补灵魂……不过，这正是你爱做的，不是吗？"
+msgstr "For a long time you were an ordinary guard of the Underworld. You kept the job, though ordinary no longer described you. Most of the dead, old arrivals and new, had heard of the kindhearted, inquisitive guard whom Anubis himself had vouched for. The line outside your window grew long. You had far less time to fish, with so many souls to mend each day. But that was the work you loved, wasn't it?"
+
+#. ending.duat.default.invitation.2
+msgid "如果你哪天觉得当一个冥界守卫屈才了，不妨去给卢苇原投份简历。"
+msgstr "If you ever feel your talents are wasted as an Underworld guard, drop your résumé at the Field of Reeds."
+
+#. ending.duat.default.1
+msgid "后来，你接受了阿努比斯的邀请，跳槽到了卢苇原。以后埃及的亡灵穿过杜阿特之后，都会从旁边一位总是带着钓鱼竿的古怪骷髅手中接过一杯魔药一饮而尽，然后充满智慧、情感和意志地去面对阿努比斯的称心。审判不再恐怖，反而成为充满希望的救赎……"
+msgstr "You took Anubis up on his offer and transferred to the Field of Reeds. From then on, each Egyptian soul emerging from Duat received a potion from an odd skeleton who always carried a fishing rod. With their wisdom, feeling, and resolve restored, the dead went on to face Anubis and his scales. Judgment gave them hope of redemption where once it had inspired only fear…"
+
+#. ending.duat.fish_codex.invitation.1
+msgid "卢苇原的尼罗河里还有不少硬骨头。你要是愿意，来带那里的亡灵钓钓鱼吧。"
+msgstr "The Nile in the Field of Reeds still has a few catches that won't come easy. If you're interested, come show the dead there how to fish."
+
+#. ending.duat.fish_codex.1
+msgid "后来，你接受了阿努比斯的邀请，跳槽到了卢苇原。不再是一个小小的守卫，而是在丰饶的贡品之地带着通过了称心审判的亡灵们钓鱼。偶尔用来炼药或食用，更多时候出于纯粹的兴趣。卢苇原的尼罗河中鱼类比冥河的丰富得多，其中硬骨头也不少，但总有一天会被你全部钓干净的……到那个时候，你下一个要挑战的水域又是哪里呢？你充满了期待……"
+msgstr "You took Anubis up on his offer and transferred to the Field of Reeds. Your days as a humble guard were over. In the bountiful Field of Offerings, you took the dead fishing after they passed the Weighing of the Heart. Sometimes you cooked the catch or brewed potions with it. Mostly you fished for the pleasure of it. The Nile held far more fish than the Acheron, including a few that would put up quite a fight. Given time, you'd catch them all. What waters would you try after that? You couldn't wait to find out…"
+
+#. ending.duat.redemption.invitation.1
+msgid "说真的，我很欣赏你。来卢苇原吧，我正需要一个像你这样出色的接班人。"
+msgstr "I mean it. I admire you. Come to the Field of Reeds. I need a successor as capable as you."
+
+#. ending.duat.redemption.invitation.2
+msgid "我在杜阿特等着你的答复。"
+msgstr "I'll await your answer in Duat."
+
+#. ending.duat.redemption.1
+msgid "后来，你接受了阿努比斯的邀请，跳槽到了卢苇原。你和之前干的事情似乎没什么不同，不过是炼药、喂药、询问、放人。有的亡灵不需要做任何事就通过了称心审判，有的需要你的魔药带来一些小小的帮助，而另外一些——在你帮助他们搞明白自身经历的一切之后，那胡狼头神明手中的天平才缓缓恢复平衡……很久以后，阿努比斯亲自把天平交给了你……"
+msgstr "You took Anubis up on his offer and transferred to the Field of Reeds. Your work felt much the same: brew potions, serve them, ask questions, and see the dead across. Some passed the Weighing of the Heart on their own. Others needed a little help from your potions. For a few, the scales in the jackal god's hands only came to rest after you helped them make sense of everything they'd lived through. In time, Anubis himself handed you the scales…"
+
+#. ending.anubis.1
+msgid "阿努比斯的考察没有影响到你。你还是如往日一般，该摸鱼摸鱼，该帮人帮人。不过那天祂的话牢牢印在了你的心里。每次你助人的时候，总是忍不住刨根问底。在你这儿得到真正救赎的亡灵也越来越多了……有时候你会忍不住回想，如果你有倒转时光的力量，再多问两句之前的那些亡灵，一切是否会有所不同？"
+msgstr "Anubis's visit changed little about your days. You still fished and helped people as you always had, but his words stayed with you. Whenever you helped a soul, you found yourself asking one more question. More and more of the dead found peace at your window. Sometimes you wondered: if you could turn back time and ask those earlier guests a little more, would things have turned out differently?"
+
+#. anubis.judgment.lead.1
+msgid "这些天来经你手渡过的亡灵，我都看在眼里。你钓鱼、炼药，把他们残缺的灵魂补全，让他们能以完整的姿态踏上轮回。"
+msgstr "I've seen all the dead you've helped across these past few days. You fished and brewed potions to mend their souls, so they could go into their next lives whole."
+
+#. anubis.judgment.lead.2
+msgid "不过，来到你窗口前的那几位特殊过客，终究还是留下了一些遗憾。"
+msgstr "Still, some of the unusual guests who came to your window left with regrets."
+
+#. anubis.judgment.lead.3
+msgid "既然没能替所有过客走完最后一程，那便照我杜阿特的规矩，来称一称你的“心”吧。"
+msgstr "Since you couldn't see every guest through, we shall follow the custom of Duat and weigh your heart."
+
+#. anubis.judgment.lead.5
+msgid "我知道，你手里的渡魂币，都是那些受你照料的亡灵在临行前留下的打赏。"
+msgstr "I know that your Fare Coins are tips from the souls you cared for, given just before they moved on."
+
+#. anubis.judgment.lead.6
+msgid "每一枚渡魂币，都记录着一份被你抚平的缺憾——在天平之上，它们就是你行善的证明。"
+msgstr "Each Fare Coin marks something you helped a soul put right. On the scales, each is proof of a good deed."
+
+#. anubis.judgment.lead.7
+msgid "把你的渡魂币放到天平的另一头吧，让我看看，你这段日子的善行是否足以与你的本心相称。"
+msgstr "Place your Fare Coins on the other pan. Let's see whether your good deeds balance against your heart."
+
+#. anubis.judgment.prompt.1
+msgid "把你的渡魂币放到天平的另一头。"
+msgstr "Place your Fare Coins on the other pan."
+
+#. anubis.judgment.result.2
+msgid "天平平衡了。"
+msgstr "The scales have balanced."
+
+#. anubis.judgment.result.3
+msgid "看来，哪怕有些特殊过客的因果你未能尽数解开，你在日常的每一次渡魂里，也确实对得起自己的本心。"
+msgstr "You may not have untangled every guest's fate, but each time you helped a soul across, you did right by your own heart."
+
+#. anubis.judgment.result.4
+msgid "这些渡魂币没有白拿，每一枚都是实打实的好事认证。"
+msgstr "You earned those Fare Coins. Every one is proof of a good deed."
+
+#. anubis.judgment.result.5
+msgid "继续守好你的窗口吧，小骷髅。下次再遇到迷途的过客，或许你可以试着再多走一步。"
+msgstr "Keep tending your window, little skeleton. The next time a lost soul comes by, try going one step farther."
+
+#. anubis.ledger.default.1
+msgid "渡魂币放上天平后，天平恢复了平衡。"
+msgstr "The scales balanced after the Fare Coins were placed on them."
+
+#. anubis.ledger.redemption.1
+msgid "来客认可了你为每位过客所做的一切，免去了称心。"
+msgstr "The visitor acknowledged what you did for every guest and waived the Weighing of the Heart."

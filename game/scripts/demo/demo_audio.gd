@@ -7,7 +7,7 @@ enum Cue {
 	UI_CLICK, UI_CONFIRM, PAGE_TURN, MARKET_OPEN, PURCHASE, COINS,
 	CAST, BOBBER_SPLASH, BOBBER_WAIT, REEL, FERRY, FOOTSTEPS,
 	RIG_SELECT, RIG_EQUIP, BREW, ESSENCE_SELECT, MEDICINE_SELECT, STRENGTHEN,
-	TITLE_FISH_SPLASH,
+	TITLE_FISH_SPLASH, TITLE_BGM, ANUBIS_BGM,
 }
 
 const SOUNDS := {
@@ -46,6 +46,8 @@ const SOUNDS := {
 	Cue.MEDICINE_SELECT: [-6.0, [preload("res://assets/audio/medicine_select.wav")]],
 	Cue.STRENGTHEN: [-4.0, [preload("res://assets/audio/strengthen.wav")]],
 	Cue.TITLE_FISH_SPLASH: [-12.0, [preload("res://assets/audio/fish_water_plip.wav")]],
+	Cue.TITLE_BGM: [-8.0, [preload("res://assets/audio/title_bgm.ogg")]],
+	Cue.ANUBIS_BGM: [-8.0, [preload("res://assets/audio/anubis_bgm.ogg")]],
 }
 
 var _players: Dictionary[Cue, AudioStreamPlayer] = {}
@@ -126,6 +128,15 @@ func set_paused(cue: Cue, paused: bool) -> void:
 	var player := _players.get(cue) as AudioStreamPlayer
 	if player != null and player.playing and player.stream_paused != paused:
 		player.stream_paused = paused
+
+
+func sync_bgm(cue: Cue, enabled: bool) -> void:
+	if not enabled:
+		stop(cue)
+		return
+	var player := _players.get(cue) as AudioStreamPlayer
+	if player == null or not player.playing:
+		play(cue)
 
 
 func sync_ferry(visible: bool, paused: bool) -> void:

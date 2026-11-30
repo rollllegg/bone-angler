@@ -83,7 +83,7 @@ func _refresh() -> void:
 		letter.text = qte.current_word.substr(index, 1) if visible_hint else "·"
 		letter.add_theme_color_override("font_color", MINT if correct else (CREAM if visible_hint else Color("496167")))
 	score_label.text = "%02d" % qte.score
-	progress_label.text = "%d / %d 字母" % [qte.typed_count, qte.current_word.length()]
+	progress_label.text = tr("%d / %d 字母") % [qte.typed_count, qte.current_word.length()]
 	progress_bar.max_value = qte.current_word.length()
 	progress_bar.value = qte.typed_count
 	if _feedback_remaining <= 0.0:
@@ -103,7 +103,7 @@ func _on_missed(_received: String, _expected: String) -> void:
 
 func _on_completed(word: String, _total_score: int) -> void:
 	_feedback_remaining = 1.6
-	feedback_label.text = "钓获成功！%s 完成 · +1 分" % word
+	feedback_label.text = tr("钓获成功！%s 完成 · +1 分") % word
 	feedback_label.add_theme_color_override("font_color", MINT)
 
 

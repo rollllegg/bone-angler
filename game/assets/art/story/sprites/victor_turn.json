@@ -1,0 +1,35 @@
+{
+  "id": "victor_turn",
+  "kind": "sprite",
+  "prompt": "victor 3/4 转身离场帧（84x112 对齐）。",
+  "source": "game/art/source/characters/npc-departure-v1/victor_turn.png",
+  "source_sha256": "f3d84ee79ff33185302833c4901416e9c15b7b27751a722f9f20c245f9afae4a",
+  "input_size": [
+    84,
+    112
+  ],
+  "output": "game/assets/art/story/sprites/victor_turn.png",
+  "output_sha256": "a55552f4d11d02ba2974294a2677cd8961cda468a62cb4e59f39da28a46c024a",
+  "output_size": [
+    84,
+    112
+  ],
+  "pixel_grid": null,
+  "watermark": "none",
+  "watermark_box": null,
+  "threshold": 245,
+  "min_component": 12,
+  "erode": 0,
+  "outline": 0,
+  "white_specks": 0,
+  "shadow": true,
+  "palette": 0,
+  "bbox": [
+    17,
+    19,
+    67,
+    109
+  ],
+  "processed_at_utc": "2026-11-29T15:53:18.273463+00:00",
+  "keep_canvas": true
+}

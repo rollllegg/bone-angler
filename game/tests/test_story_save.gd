@@ -2,6 +2,7 @@ extends SceneTree
 ## Saves and reloads a story guest in an isolated save directory.
 
 const SaveSlots := preload("res://scripts/demo/save_slots.gd")
+const StoryTest := preload("res://tests/story_test_support.gd")
 
 var _checks := 0
 var _failures := 0
@@ -45,17 +46,19 @@ func _run() -> void:
 	runtime.start_callout()
 	runtime.resolve_callout(true)
 	_advance_until_choices(runtime)
-	var clara = demo.session.get_story_runtime(4)
+	var clara_id := StoryTest.guest_id(demo.session, "clara")
+	var clara = demo.session.get_story_runtime(clara_id)
 	_check(clara.choose("braid"), "Clara has a braid clue before saving")
 	_advance_until_choices(clara)
 	demo.session._add_potion("test", "启明药", Vector3i(2, 0, 0), -1, 0)
-	_check(demo.session.feed_story_potion(4, false, int(demo.session.potions.back().id)), "Clara receives the first dose before saving")
+	_check(demo.session.feed_story_potion(clara_id, false, int(demo.session.potions.back().id)), "Clara receives the first dose before saving")
 	_advance_until_choices(clara)
-	var vera = demo.session.get_story_runtime(5)
+	var vera_id := StoryTest.guest_id(demo.session, "vera")
+	var vera = demo.session.get_story_runtime(vera_id)
 	_check(vera.choose("crystal"), "Vera has a crystal clue before saving")
 	_advance_until_choices(vera)
 	demo.session._add_potion("medicine_04", "寂念药", Vector3i(-2, 0, 0), -1, 0)
-	_check(demo.session.feed_story_potion(5, false, int(demo.session.potions.back().id)), "Vera receives treatment before saving")
+	_check(demo.session.feed_story_potion(vera_id, false, int(demo.session.potions.back().id)), "Vera receives treatment before saving")
 	_advance_until_choices(vera)
 
 	demo.persist_save = true
@@ -106,10 +109,10 @@ func _run() -> void:
 	demo.shop.select_guest(restored_id)
 	_check(demo.shop.story_sprite == "wukong_monkey" and demo._story_action_button.text == "拒绝入境", "load restores the revealed portrait and refusal action")
 
-	var restored_clara = demo.session.get_story_runtime(4)
+	var restored_clara = demo.session.get_story_runtime(clara_id)
 	_check(restored_clara.flags["clue.braid"] and restored_clara.stats == Vector3i(10, 9, 8), "Clara's clue and unresolved fear survive the save")
 	_check(restored_clara.doses_used == 1 and restored_clara.can_feed_potion() and not restored_clara.choose("admit"), "A partially treated soul can get another dose without bypassing the gate")
-	var restored_vera = demo.session.get_story_runtime(5)
+	var restored_vera = demo.session.get_story_runtime(vera_id)
 	_check(restored_vera.get_node_id() == "inspect" and restored_vera.is_awaiting_choice(), "A save paused in Vera's old eye clue resumes at her choices")
 	_check(restored_vera.flags["clue.crystal"] and not restored_vera.flags.has("clue.eyes"), "The crystal clue survives while the retired eye clue is discarded")
 	_check(restored_vera.stats == Vector3i(8, 8, 8) and restored_vera.doses_used == 1, "Vera keeps her treatment progress")

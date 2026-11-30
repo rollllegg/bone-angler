@@ -1,17 +1,24 @@
 extends HBoxContainer
 ## Reusable circular letter bubbles for a sequential typing challenge.
-## Untyped letters stay hidden; only letters the player has typed are shown.
+## A challenge can reveal the next letter ahead of input.
 
 const MINT := Color("8fdbbd")
 const HIDDEN := Color("496167")
 const DONE_BG := Color("123c39")
 const TODO_BG := Color("14292f")
 const TODO_BORDER := Color("2c454a")
+const BLUE_BG := Color("174877")
+const BLUE_DONE_BG := Color("267cc2")
+const BLUE_BORDER := Color("60b5ff")
+const BLUE_REVEALED_BORDER := Color("bde6ff")
+const BLUE_TEXT := Color("f4fbff")
 
 var target: String = ""
 var typed_count: int = 0
 var bubble_size: float = 56.0
 var font_size: int = 24
+var _revealed_count := 0
+var _blue := false
 
 
 func _ready() -> void:
@@ -20,18 +27,24 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func setup(size_value: float, font_value: int) -> void:
+func setup(size_value: float, font_value: int, blue := false) -> void:
 	bubble_size = maxf(size_value, 24.0)
 	font_size = maxi(font_value, 12)
+	_blue = blue
 	_rebuild()
 
 
-func render(value: String, typed: int) -> void:
-	if value != target:
+func render(value: String, typed: int, revealed: int = -1) -> void:
+	var shown := maxi(typed, revealed)
+	if value == target and typed == typed_count and shown == _revealed_count:
+		return
+	typed_count = typed
+	_revealed_count = shown
+	if value == target:
+		_update()
+	else:
 		target = value
 		_rebuild()
-	typed_count = typed
-	_update()
 
 
 func _rebuild() -> void:
@@ -63,11 +76,18 @@ func _update() -> void:
 		if letter == null:
 			continue
 		var done := index < typed_count
+		var shown := index < _revealed_count
 		var style := StyleBoxFlat.new()
 		style.set_corner_radius_all(int(bubble_size * 0.5))
 		style.set_border_width_all(2)
-		style.bg_color = DONE_BG if done else TODO_BG
-		style.border_color = MINT if done else TODO_BORDER
+		if _blue:
+			style.bg_color = BLUE_DONE_BG if done else BLUE_BG
+			style.border_color = BLUE_REVEALED_BORDER if shown else BLUE_BORDER
+			letter.add_theme_color_override("font_color", BLUE_TEXT)
+		else:
+			style.bg_color = DONE_BG if done else TODO_BG
+			style.border_color = MINT if done else TODO_BORDER
+			letter.add_theme_color_override("font_color", MINT if done else HIDDEN)
 		bubble.add_theme_stylebox_override("panel", style)
-		letter.text = target.substr(index, 1) if done else "·"
-		letter.add_theme_color_override("font_color", MINT if done else HIDDEN)
+		var placeholder := "" if _blue else "·"
+		letter.text = target.substr(index, 1) if shown else placeholder

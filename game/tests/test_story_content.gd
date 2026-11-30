@@ -24,9 +24,9 @@ func _run() -> void:
 	_check(_db.get_scheduled_case(1, 3) == "clara" and _db.get_scheduled_case(1, 4) == "vera", "day one schedules both story introductions")
 	_check(_db.get_scheduled_case(2, 3) == "luca" and _db.get_scheduled_case(2, 4) == "ward", "day two schedules both witnesses")
 	_check(_db.get_scheduled_case(3, 3) == "victor" and _db.get_scheduled_case(3, 4) == "ash", "day three schedules both conclusions")
-	_check(_db.get_scheduled_case(1, 5) == "wukong", "wukong is the sixth and final guest on day 1")
-	_check(_db.get_scheduled_case(2, 5) == "orpheus", "orpheus is the sixth guest on day 2")
-	_check(_db.get_scheduled_case(3, 5) == "anubis", "anubis closes the third day")
+	_check(_db.get_scheduled_case(1, 5) == "wukong", "the day one schedule still resolves the legacy Wukong slot")
+	_check(_db.get_scheduled_case(2, 5) == "orpheus", "the day two schedule still resolves the legacy Orpheus slot")
+	_check(_db.get_scheduled_case(3, 5) == "anubis", "the day three schedule still resolves the legacy Anubis slot")
 	_check(_db.get_scheduled_case(2, 1) == "", "day 2 slot 1 is not a story slot")
 	_check_cues("wukong")
 	_check_cues("orpheus")
@@ -38,7 +38,7 @@ func _run() -> void:
 	_check_orpheus_paths()
 	_check_anubis_data()
 	_check_anubis_paths()
-	_check_true_ending()
+	_check_special_endings()
 	_check_speaker_aliases()
 	_check_no_action_parentheses()
 
@@ -190,7 +190,7 @@ func _check_orpheus_paths() -> void:
 	_check(_choice_kind(orpheus_choices, "refuse") == "refuse", "orpheus refuse choice is marked")
 	_check(_choice_kind(orpheus_choices, "lyre") == "", "orpheus clues stay normal choices")
 	_choose(path1["runtime"], "admit")
-	_check(_aftermath_text(path1["runtime"]).contains("俄耳普斯（Orpheus）转世"), "orpheus unnamed aftermath reveals his identity")
+	_check(_aftermath_text(path1["runtime"]).contains("俄耳甫斯（Orpheus）转世"), "orpheus unnamed aftermath reveals his identity")
 	_check(not _aftermath_text(path1["runtime"]).contains("{{"), "orpheus inline tags are rendered away")
 	_settle(path1["runtime"])
 	_check(path1["runtime"].is_closed(), "orpheus default accept closes")
@@ -242,7 +242,7 @@ func _check_orpheus_paths() -> void:
 	_check(path4["runtime"].get_outcome_id() == "refused", "orpheus refusal outcome")
 	_check(not bool(path4["state"].world["world.orpheus_admitted"]), "orpheus refusal does not admit")
 	_check(not bool(path4["state"].world["world.orpheus_reunion"]), "orpheus refusal has no reunion")
-	_check(str(path4["runtime"].get_outcome().get("ledger", {}).get("who", "")) == "俄耳普斯", "orpheus named ledger records the real name")
+	_check(str(path4["runtime"].get_outcome().get("ledger", {}).get("who", "")) == "俄耳甫斯", "orpheus named ledger records the real name")
 	_check(str(path4["runtime"].get_outcome().get("ledger", {}).get("result", "")) == "未入境", "orpheus refusal ledger result")
 
 	# 5. A zero score is non-positive.
@@ -265,7 +265,7 @@ func _check_orpheus_paths() -> void:
 	_choose(path6["runtime"], "admit")
 	_check(_aftermath_text(path6["runtime"]).contains("他伪装成亡灵"), "orpheus named aftermath omits the redundant identity reveal")
 	_settle(path6["runtime"])
-	_check(str(path6["runtime"].get_outcome().get("ledger", {}).get("who", "")) == "俄耳普斯", "orpheus named accept ledger")
+	_check(str(path6["runtime"].get_outcome().get("ledger", {}).get("who", "")) == "俄耳甫斯", "orpheus named accept ledger")
 
 	# 7. The lyre can be inspected straight from the greeting, and only once.
 	var path7 = _new_path("orpheus")
@@ -311,8 +311,7 @@ func _check_anubis_data() -> void:
 
 
 func _check_anubis_paths() -> void:
-	# The hearing reaches a mandatory judgment, and the amount selects the ending.
-	for pair in [[0, "judged.zero", "zero"], [120, "judged.all", "all"], [40, "judged.other", "other"]]:
+	for balance in [0, 120]:
 		var path = _new_path("anubis")
 		var runtime = path["runtime"]
 		_settle(runtime)
@@ -322,24 +321,18 @@ func _check_anubis_paths() -> void:
 		_check(runtime.is_awaiting_judgment(), "anubis asks for a soul-coin amount")
 		_check(not runtime.advance(), "anubis dialogue is blocked during the judgment")
 		_check(not runtime.choose("admit"), "anubis choices are blocked during the judgment")
-		var config: Dictionary = runtime.start_judgment(120)
-		_check(int(config.get("min", -1)) == 0 and int(config.get("max", -1)) == 120, "anubis judgment exposes the coin range")
+		var config: Dictionary = runtime.start_judgment(balance)
+		_check(config.get("min") == balance and config.get("max") == balance, "anubis weighs the available balance")
 		_check(str(config.get("prompt_text", "")).contains("天平"), "anubis judgment prompt is readable")
-		_check(runtime.resolve_judgment(int(pair[0])), "anubis judgment resolves")
+		_check(runtime.resolve_judgment(balance), "anubis judgment resolves")
 		var text := _collect_until_closed(runtime)
 		_check(runtime.is_closed(), "anubis judgment closes the hearing")
-		_check(runtime.get_outcome_id() == str(pair[1]), "anubis amount selects %s" % str(pair[1]))
-		_check(str(path["state"].world.get("world.anubis_result", "")) == str(pair[2]), "anubis records the %s result" % str(pair[2]))
-		_check(_ending_id(path["state"]) == "anubis", "anubis ending resolves")
-		if int(pair[0]) == 0:
-			_check(text.contains("子路受牛"), "anubis zero branch keeps the teaching")
-			_check(not text.contains("卢苇原"), "unnamed anubis hides the offer")
-		elif int(pair[0]) == 120:
-			_check(text.contains("无私"), "anubis all branch praises the offering")
-		else:
-			_check(text.contains("认识你自己"), "anubis other branch keeps the proverb")
+		_check(runtime.get_outcome_id() == "judged.default" and runtime.flags.offering == balance, "anubis records the default judgment and offering")
+		var state = path.state
+		_check(_ending_id(state) == "anubis" and text.contains("天平平衡了"), "the same default ending plays with or without coins")
+		_check(_db.ending_bonus_for(_db.evaluate_ending(state), state).is_empty(), "the unnamed examiner does not unlock the bonus")
 
-	# The true name adds the bracketed offer and the ledger name.
+	# The true name adds the invitation and the ledger name.
 	var named = _new_path("anubis")
 	var named_runtime = named["runtime"]
 	_settle(named_runtime)
@@ -351,9 +344,23 @@ func _check_anubis_paths() -> void:
 	_settle(named_runtime)
 	named_runtime.start_judgment(60)
 	named_runtime.resolve_judgment(60)
-	var named_text := _collect_until_closed(named_runtime)
-	_check(named_text.contains("卢苇原"), "named anubis shows the bracketed offer")
+	_settle(named_runtime)
+	var named_ending: Dictionary = _db.evaluate_ending(named.state)
+	_check(_contains(_db.ending_dialogue_for(named_ending, named.state), "炼药师"), "named anubis offers alchemy work")
+	_check(_db.ending_bonus_for(named_ending, named.state).contains("魔药"), "the default route unlocks its own bonus epilogue")
 	_check(str(named_runtime.get_outcome().get("ledger", {}).get("who", "")) == "阿努比斯", "named anubis ledger records the god")
+
+	var migrated = _new_path("anubis")
+	var legacy: Dictionary = named_runtime.snapshot()
+	legacy.node = "judged.all"
+	legacy.outcome = "judged.all"
+	migrated.state.world["world.anubis_result"] = "all"
+	_check(migrated.runtime.restore(legacy) and migrated.runtime.get_outcome().result == "judged", "old closed hearings can finish without a second offering")
+	_check(_ending_id(migrated.state) == "anubis", "old judgment results still select the default epilogue")
+	legacy.node = "end.other"
+	legacy.closed = false
+	legacy.outcome = ""
+	_check(migrated.runtime.restore(legacy) and not migrated.runtime.is_awaiting_judgment(), "old hearings after an offering resume in the result dialogue")
 
 	# The god's references follow the earlier guests.
 	var rampage = _new_path("anubis")
@@ -401,7 +408,7 @@ func _check_speaker_aliases() -> void:
 	_check(orpheus["runtime"].get_portrait_id() == "orpheus_revealed", "orpheus's true name reveals his face")
 	_settle(orpheus["runtime"])
 	_choose(orpheus["runtime"], "lyre")
-	_check(str(orpheus["runtime"].current_step().get("speaker_name", "")) == "俄耳普斯", "orpheus speaks as the real name after the callout")
+	_check(str(orpheus["runtime"].current_step().get("speaker_name", "")) == "俄耳甫斯", "orpheus speaks as the real name after the callout")
 
 
 func _check_cues(case_id: String) -> void:
@@ -505,20 +512,41 @@ func _current_text(runtime) -> String:
 	return str(runtime.current_step().get("text", ""))
 
 
-func _check_true_ending() -> void:
+func _check_special_endings() -> void:
 	var state = State.new()
 	state.init_defaults(_db.world_decl)
-	state.world["world.anubis_result"] = "zero"
 	for entry in _db.schedule:
-		state.history["case.%s.named" % str(entry.case)] = true
-	_check(_ending_id(state) == "anubis", "naming everyone still requires Orpheus to save his wife")
+		var case_id := str(entry.case)
+		if case_id != "anubis":
+			state.history["case.%s.named" % case_id] = true
+			state.history["case.%s.outcome" % case_id] = "admitted.named"
+	_check(not _db.has_resolved_guest_stories(state), "naming the guests still requires Orpheus to save his wife")
 	state.world["world.orpheus_reunion"] = true
-	_check(_ending_id(state) == "true_ending" and _ending_lines(state).is_empty(), "all true names and the reunion unlock the true ending without prose")
-	for entry in _db.schedule:
-		var key := "case.%s.named" % str(entry.case)
-		state.history.erase(key)
-		_check(_ending_id(state) == "anubis", "the true ending requires naming %s" % str(entry.case))
-		state.history[key] = true
+	_check(_db.has_resolved_guest_stories(state), "revealing Anubis is optional")
+	state.history["case.victor.outcome"] = "admitted.unserved"
+	_check(not _db.has_resolved_guest_stories(state), "naming Victor is insufficient if he leaves untreated")
+
+	for spec in [
+		{"resolved": false, "perfect": false, "id": "fish_codex", "lines": 7, "invitation": 1, "epilogue": "名号早已响彻整个冥界", "bonus": "尼罗河"},
+		{"resolved": true, "perfect": false, "id": "redemption", "lines": 9, "invitation": 2, "epilogue": "心地善良、刨根问底", "bonus": "天平交给了你"},
+		{"resolved": true, "perfect": true, "id": "true_ending", "lines": 8, "invitation": 0, "epilogue": "背生双翼的天使", "bonus": ""},
+	]:
+		var path = _new_path("anubis")
+		var runtime = path.runtime
+		var ending_state = path.state
+		ending_state.world["world.fish_codex_complete"] = true
+		ending_state.world["world.guest_stories_resolved"] = spec.resolved
+		ending_state.world["world.perfect_ending_ready"] = spec.perfect
+		_settle(runtime)
+		_check(runtime.choose("admit") and runtime.is_closed() and not runtime.is_awaiting_judgment(), "special ending bypasses the scale")
+		_check(_ending_id(ending_state) == spec.id, "the highest qualifying ending wins")
+		var ending: Dictionary = _db.evaluate_ending(ending_state)
+		_check(_db.ending_dialogue_for(ending, ending_state).size() == spec.lines and _contains(_ending_lines(ending_state), spec.epilogue), "the special ending has dialogue and an epilogue")
+		_check(_db.ending_bonus_for(ending, ending_state).is_empty(), "the bonus is hidden without the true name")
+		ending_state.history["case.anubis.named"] = true
+		_check(_db.ending_dialogue_for(ending, ending_state).size() == spec.lines + spec.invitation, "naming Anubis adds the route's invitation when available")
+		var bonus: String = _db.ending_bonus_for(ending, ending_state)
+		_check(bonus.is_empty() if spec.bonus == "" else bonus.contains(spec.bonus), "the bonus epilogue matches its main ending")
 
 
 func _ending_id(state) -> String:

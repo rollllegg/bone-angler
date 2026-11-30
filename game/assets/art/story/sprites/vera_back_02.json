@@ -1,0 +1,35 @@
+{
+  "id": "vera_back_02",
+  "kind": "sprite",
+  "prompt": "vera 背身行走第 2 帧（84x112 对齐）。",
+  "source": "game/art/source/characters/npc-departure-v1/vera_back_02.png",
+  "source_sha256": "40b25725ed5bf866819bc186dc748946ffe7161d74a9a6c25010ed054ebd9a6f",
+  "input_size": [
+    84,
+    112
+  ],
+  "output": "game/assets/art/story/sprites/vera_back_02.png",
+  "output_sha256": "085df64f4468c6ae182cfb2feb71874d4bd012aca4da4abf14c0b41fe07ad939",
+  "output_size": [
+    84,
+    112
+  ],
+  "pixel_grid": null,
+  "watermark": "none",
+  "watermark_box": null,
+  "threshold": 245,
+  "min_component": 12,
+  "erode": 0,
+  "outline": 0,
+  "white_specks": 0,
+  "shadow": true,
+  "palette": 0,
+  "bbox": [
+    16,
+    15,
+    67,
+    109
+  ],
+  "processed_at_utc": "2026-11-29T15:53:18.791552+00:00",
+  "keep_canvas": true
+}

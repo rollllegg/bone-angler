@@ -286,7 +286,7 @@ func _update_transform() -> void:
 		shake_scale = 1.04
 	var total_scale := _zoom_scale * shake_scale
 	var next_scale := _base_scale * total_scale
-	var next_position := _base_position + SHOP_CENTER * (1.0 - total_scale) + offset
+	var next_position := _base_position + SHOP_CENTER * _base_scale * (1.0 - total_scale) + offset * _base_scale
 	var changed: bool = not _shop.scale.is_equal_approx(next_scale) or not _shop.position.is_equal_approx(next_position)
 	_shop.scale = next_scale
 	_shop.position = next_position

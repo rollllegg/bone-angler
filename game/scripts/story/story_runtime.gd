@@ -115,8 +115,15 @@ func is_identity_revealed() -> bool:
 
 
 func visible_choices() -> Array:
+	return _choices_for_node(_choice_node())
+
+
+func operable_choices() -> Array:
+	return _choices_for_node(_hub_choice_node())
+
+
+func _choices_for_node(node: Dictionary) -> Array:
 	var result: Array = []
-	var node := _choice_node()
 	for choice in node.get("choices", []):
 		if choice.has("if") and not _test(str(choice.if)):
 			continue
@@ -165,12 +172,40 @@ func is_awaiting_choice() -> bool:
 	return _choice_node().has("choices") and (step_index >= steps.size() or _has_initial_choices())
 
 
+func can_operate() -> bool:
+	if closed or callout_active or judgment_active or is_awaiting_judgment():
+		return false
+	return not _hub_choice_node().is_empty()
+
+
 func _has_initial_choices() -> bool:
 	return node_id == str(case_data.get("entry", "")) and str(case_data.get("initial_choices", "")) != ""
 
 
 func _choice_node() -> Dictionary:
 	return _node(str(case_data.initial_choices)) if _has_initial_choices() else _node(node_id)
+
+
+func _hub_choice_node() -> Dictionary:
+	var current := _node(node_id)
+	if current.has("choices"):
+		return current
+	var hub_id := str(case_data.get("initial_choices", ""))
+	if hub_id == "" or not _nodes.has(hub_id):
+		return {}
+	var cursor := current
+	for _hop in 16:
+		if cursor.has("outcome") or cursor.has("judgment"):
+			return {}
+		var next_id := str(cursor.get("next", ""))
+		if next_id == "":
+			return {}
+		if next_id == hub_id:
+			return _node(hub_id)
+		cursor = _node(next_id)
+		if cursor.has("choices"):
+			return cursor
+	return {}
 
 
 func has_pending_steps() -> bool:
@@ -180,7 +215,7 @@ func has_pending_steps() -> bool:
 func can_feed_potion() -> bool:
 	if closed or callout_active or judgment_active or is_awaiting_judgment() or not case_data.has("potion"):
 		return false
-	return is_awaiting_choice() if uses_treatment() else not dose_fed
+	return can_operate() if uses_treatment() else not dose_fed
 
 
 func uses_treatment() -> bool:
@@ -217,8 +252,8 @@ func get_judgment_config(max_value: int) -> Dictionary:
 		return {}
 	var config: Dictionary = raw.duplicate(true)
 	var min_value := maxi(0, int(config.get("min", 0)))
-	config["min"] = min_value
 	config["max"] = maxi(min_value, max_value)
+	config["min"] = config["max"] if config.get("all_coins", false) else min_value
 	config["prompt_text"] = _text(str(config.get("prompt", ""))) if str(config.get("prompt", "")) != "" else ""
 	return config
 
@@ -342,7 +377,7 @@ func can_callout() -> bool:
 		return false
 	if bool(flags.get("callout.done", false)):
 		return false
-	return _choice_node().has("choices")
+	return not _hub_choice_node().is_empty()
 
 
 func get_callout_button_text() -> String:
@@ -452,6 +487,16 @@ func restore(data: Dictionary) -> bool:
 			step_index = 0
 	closed = bool(data.get("closed", false))
 	outcome_id = str(data.get("outcome", ""))
+	if case_data.get("id", "") == "anubis":
+		# Reuse the recorded offering when resuming after an old judgment.
+		match node_id:
+			"end.zero", "end.all", "end.other", "close":
+				node_id = "end.default"
+				step_index = 0
+			"judged.zero", "judged.all", "judged.other":
+				node_id = "judged.default"
+				outcome_id = node_id
+				flags["outcome"] = outcome_id
 	dose_fed = bool(data.get("dose_fed", false))
 	dose_score = int(data.get("dose_score", 0))
 	dose_label = str(data.get("dose_label", ""))

@@ -22,6 +22,7 @@ const TIMING_FRAME := Rect2(125, 112, 78, 72)
 const GRIP := Vector2(293, 243)
 const ROD_TIP := Vector2(203.5, 64.5)
 const CATCH_LINE_END := Vector2(151, 118)
+const HIT_DURATION := 0.45
 const MINT := Color("b8efdb")
 const GOLD := Color("efc875")
 
@@ -122,7 +123,7 @@ func get_rod_tip() -> Vector2:
 
 func _on_judged(_success: bool, _message: String) -> void:
 	pulse = 1.0
-	hit_timer = 0.45
+	hit_timer = HIT_DURATION
 	last_entry = get_water_entry()
 
 

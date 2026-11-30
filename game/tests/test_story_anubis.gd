@@ -1,7 +1,9 @@
 extends SceneTree
 ## Exercises Anubis' final hearing and the soul-coin scale in the real UI.
 
-const Data := preload("res://scripts/systems/playtest_data.gd")
+const Audio := preload("res://scripts/demo/demo_audio.gd")
+const EndingScreen := preload("res://scripts/demo/ending_screen.gd")
+const Shop := preload("res://scripts/demo/pixel_shop.gd")
 const StoryTest := preload("res://tests/story_test_support.gd")
 
 var _demo
@@ -14,6 +16,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	TranslationServer.set_locale("zh_CN")
 	root.size = Vector2i(1620, 972)
 	_demo = preload("res://scenes/demo/demo.tscn").instantiate()
 	root.add_child(_demo)
@@ -25,20 +28,42 @@ func _run() -> void:
 	_demo._start_game()
 	var session = _demo.session
 	session._open_day(3)
-	session.advance(6.0 * Data.ARRIVAL_MAX + 1.0)
-	_check(session.souls.size() == 6, "Day three opens with six guests")
-	var anubis: Dictionary = {}
-	for soul in session.souls:
-		if str(soul.get("story_case", "")) == "anubis":
-			anubis = soul
-	_check(not anubis.is_empty() and anubis.name == "？？？", "Anubis waits under a hidden name")
+	session.advance(300.0)
+	_check(session.souls.size() == 5 and session.is_anubis_next(), "Day three brings five guests before the hearing")
+	_check(not _demo._audio._players.has(Audio.Cue.ANUBIS_BGM), "The Anubis track is silent while other guests are waiting")
+	var final_guest: Dictionary = session.souls[0]
 	for soul in session.souls.duplicate():
-		if soul.has("story_case"):
-			if soul.story_case != "anubis":
-				_check(StoryTest.resolve_treatment_guest(session, int(soul.id)), "The other stories close before the final hearing")
+		if soul.id == final_guest.id:
 			continue
-		soul.stats = session.requirements_for(soul)[0]
-		_check(session.release_soul(int(soul.id)), "The ordinary day-three guests leave first")
+		if soul.has("story_case"):
+			_check(StoryTest.resolve_treatment_guest(session, int(soul.id)), "The other stories close before the final hearing")
+		else:
+			soul.stats = session.requirements_for(soul)[0]
+			_check(session.release_soul(int(soul.id)), "The ordinary day-three guests leave first")
+	session.advance(30.0)
+	_check(session.souls.size() == 1 and session.anubis_arrival_remaining < 0.0, "The countdown waits for the last guest to be served")
+	_demo._show_location("Shop")
+	_demo.shop.select_guest(int(final_guest.id))
+	final_guest.stats = session.requirements_for(final_guest)[0]
+	_check(_demo.shop.begin_departure(), "The last guest starts walking away")
+	session.advance(30.0)
+	_check(session.anubis_arrival_remaining < 0.0 and not _demo._audio._players.has(Audio.Cue.ANUBIS_BGM), "The countdown and music wait for the walk to finish")
+	_demo._show_location("River")
+	_demo.shop.advance_presentation(Shop.TURN_DURATION + Shop.WALK_DURATION + Shop.FADE_DURATION + 0.01)
+	_check(_demo.shop.departure_times.is_empty(), "The last guest can finish leaving while the player is away")
+	session.advance(4.0)
+	_check(session.souls.is_empty() and is_equal_approx(session.anubis_arrival_remaining, 1.0) and not _demo._audio._players.has(Audio.Cue.ANUBIS_BGM), "Neither Anubis nor his music starts before the five-second mark")
+	session.restore_day(JSON.parse_string(JSON.stringify(session.save_day())))
+	session.paused = true
+	session.advance(10.0)
+	_check(is_equal_approx(session.anubis_arrival_remaining, 1.0), "The saved countdown survives a reload and pauses with the game")
+	session.paused = false
+	session.advance(1.0)
+	var music := _demo._audio._players.get(Audio.Cue.ANUBIS_BGM) as AudioStreamPlayer
+	_check(music != null and music.playing and music.stream.loop, "The looping track starts as Anubis joins the queue")
+	var playback_id := music.get_stream_playback().get_instance_id() if music != null and music.has_stream_playback() else 0
+	var anubis: Dictionary = session.get_soul(StoryTest.guest_id(session, "anubis"))
+	_check(not anubis.is_empty() and anubis.name == "？？？", "Anubis waits under a hidden name")
 	_check(session.souls.size() == 1 and not session.awaiting_day_report, "Anubis is the last guest of the shift")
 
 	_demo._show_location("Shop")
@@ -63,39 +88,80 @@ func _run() -> void:
 	_demo._release_guest()
 	_settle(runtime)
 	_check(runtime.is_awaiting_judgment() and _demo.judgment_panel.visible and session.story_open, "The scale opens and pauses the shift")
-	_check(_demo.judgment_panel._range.text.contains("0"), "The scale shows the coin range")
+	var balance: int = session.coins
+	_check(balance > 0 and _demo.judgment_panel._amount.text.contains(str(balance)), "The scale shows the offering before confirmation")
+	_check(_demo.judgment_panel._scale.tilt < 0.0, "The scale starts tilted toward the heart")
 	await _capture("story-anubis-judgment.png")
 
-	_demo.judgment_panel._set_value(0)
-	_demo.judgment_panel._submit()
+	for pressed in [true, false]:
+		var key := InputEventKey.new()
+		key.keycode = KEY_ENTER
+		key.pressed = pressed
+		root.push_input(key, true)
+	_check(_demo.judgment_panel._animating, "Keyboard confirmation starts the weighing animation")
+	_check(session.coins == balance, "The offering is still pending during the animation")
+	_demo.judgment_panel._process(0.7)
+	_check(_demo.judgment_panel._scale.coin_drop == 1.0 and is_zero_approx(_demo.judgment_panel._scale.tilt), "The coins land and the beam returns to level")
 	_demo.judgment_panel.finish_animation()
-	_check(not _demo.judgment_panel.visible and runtime.get_node_id() == "end.zero", "A zero offering enters the zero branch")
+	_check(not _demo.judgment_panel.visible and runtime.get_node_id() == "end.default", "The offering enters the default branch")
+	_check(session.coins == 0 and not session.submit_story_judgment(int(anubis.id), balance), "The balanced scale takes the offering once")
 	_check(not _demo._story_action_button.visible, "The true-name action leaves after the hearing")
 	_check(not session.story_open, "The shift resumes after the scale settles")
-	for _step in 5:
-		_demo._story_advance()
-	_check(_demo._dialog.text.contains("子路受牛") or runtime.current_step().get("text", "").contains("子路受牛"), "The zero branch plays its teaching")
-	for _step in 2:
-		_demo._story_advance()
-	_check(_demo._dialog.text.contains("卢苇原") or runtime.current_step().get("text", "").contains("卢苇原"), "The revealed hearing shows the bracketed offer")
-	for _step in 12:
-		_demo._story_advance()
-	_check(runtime.is_closed() and runtime.get_outcome_id() == "judged.zero", "The zero offering closes the hearing")
+	runtime.advance()
+	_check(runtime.current_step().get("text", "").contains("天平平衡了"), "Anubis acknowledges the balanced scale")
+	_settle(runtime)
+	_check(runtime.is_closed() and runtime.get_outcome_id() == "judged.default", "The default judgment closes the hearing")
 	_demo._release_guest()
 	_check(session.get_soul(int(anubis.id)).is_empty(), "Shift finishes the final guest")
 	_check(session.is_complete(), "The three-day shift is complete")
 	_check(session.get_day_report().get("final", false) and not _demo._ending_screen.is_active(), "The previous guests' results appear before the ending")
 	_demo._close_day_report()
 	var ending := "\n".join(session.get_ending_lines())
-	_check(ending.contains("天平") and ending.contains("冥河"), "The Anubis ending resolves")
+	_check(ending.contains("倒转时光"), "The Anubis ending resolves")
+	var screen: EndingScreen = _demo._ending_screen
+	_check(screen._text.visible_characters == 0 and screen._continue_button.text == "显示全文", "The ending starts with its first line hidden")
+	screen._text_reveal.custom_step(0.1)
+	_check(screen._text.visible_characters > 0 and screen._text.visible_characters < screen._text.get_total_character_count(), "The ending dialogue appears a few characters at a time")
+	screen._text_reveal.custom_step(10.0)
+	_check(screen._text.visible_characters == -1 and screen._dialogue_index == 0 and screen._continue_button.text == "继续", "Completing the reveal leaves the current line waiting for confirmation")
 	await create_timer(2.6).timeout
 	_check(_demo._ending_screen.visible and _demo._ending_screen.is_active(), "The ending card replaces the reception")
+	_check(music != null and music.playing and music.has_stream_playback() and music.get_stream_playback().get_instance_id() == playback_id, "The arrival track continues through the ending without restarting")
 	_check(not _demo._hud.visible and not _demo._shop_ui.visible, "The ending hides the side reception UI")
-	_check(_demo._ending_screen._anubis.visible and _demo._ending_screen._scale.visible, "The ending shows Anubis and his scale")
-	_check(_demo._ending_screen._text.text.contains("天平"), "The ending card shows the epilogue")
+	_check(_demo._ending_screen._anubis.visible and _demo._ending_screen._text.text.contains("炼药师"), "The named examiner offers the default job")
+	for _line in 3:
+		if screen._text.visible_characters >= 0:
+			_demo._handle_game_key(KEY_F)
+		_demo._handle_game_key(KEY_F)
+	_check(_demo._ending_screen._title.text == "普通结局" and _demo._ending_screen._text.text.contains("倒转时光"), "The ending card shows the main epilogue")
+	_check(screen._text.visible_characters == 0, "The epilogue starts a new reveal")
+	_click_ending_button(screen._continue_button)
+	_check(screen._phase == EndingScreen.Phase.ENDING and screen._text.visible_characters == -1, "Clicking during the reveal displays the full epilogue without advancing")
 	await _capture("story-anubis-ending.png")
 
-	var button: Button = _demo._ending_screen._continue_button
+	_click_ending_button(screen._continue_button)
+	_check(_demo._ending_screen._title.text.contains("跳槽") and _demo._ending_screen._text.text.contains("魔药"), "Clicking the ending opens the default bonus epilogue")
+	_check(screen._text.visible_characters == 0, "The bonus starts its own reveal")
+	_demo._handle_game_key(KEY_ENTER)
+	_check(screen._phase == EndingScreen.Phase.BONUS and screen._text.visible_characters == -1, "Enter finishes the bonus text without leaving it")
+	await _capture("story-anubis-duat.png")
+	_click_ending_button(screen._continue_button)
+	_check(_demo._ending_screen._thanks.visible and not _demo._ending_screen._return_timer.is_stopped(), "Continuing after the bonus shows the thank-you screen")
+	await _capture("story-anubis-thanks.png")
+	_demo._ending_screen._return_timer.start(0.01)
+	await create_timer(0.05).timeout
+	await process_frame
+	_check(current_scene != null and not current_scene.started and current_scene._menu.visible, "The thank-you screen returns to the actual title scene")
+	var title_music: AudioStreamPlayer = current_scene._audio._players.get(Audio.Cue.TITLE_BGM) if current_scene != null else null
+	_check(title_music != null and title_music.playing and not is_instance_valid(music), "Returning to the title replaces the Anubis track with the title music")
+	if title_music != null:
+		title_music.stop()
+		await process_frame
+	print("StoryAnubis: %d checks, %d failures" % [_checks, _failures])
+	quit(0 if _failures == 0 else 1)
+
+
+func _click_ending_button(button: Button) -> void:
 	for pressed in [true, false]:
 		var click := InputEventMouseButton.new()
 		click.button_index = MOUSE_BUTTON_LEFT
@@ -103,14 +169,6 @@ func _run() -> void:
 		click.global_position = click.position
 		click.pressed = pressed
 		root.push_input(click, true)
-	_check(_demo._ending_screen._thanks.visible and not _demo._ending_screen._return_timer.is_stopped(), "Clicking the ending starts the thank-you screen")
-	await _capture("story-anubis-thanks.png")
-	_demo._ending_screen._return_timer.start(0.01)
-	await create_timer(0.05).timeout
-	await process_frame
-	_check(current_scene != null and not current_scene.started and current_scene._menu.visible, "The thank-you screen returns to the actual title scene")
-	print("StoryAnubis: %d checks, %d failures" % [_checks, _failures])
-	quit(0 if _failures == 0 else 1)
 
 
 func _settle(runtime) -> void:

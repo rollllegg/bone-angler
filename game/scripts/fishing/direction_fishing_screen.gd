@@ -164,14 +164,16 @@ func _refresh() -> void:
 	for index in 3:
 		var discovered := qte.caught_counts[index] > 0
 		var available: int = session.inventory[index] if session != null else qte.caught_counts[index]
-		_discovered_fish[index].text = "%s    %s" % [DirectionFishing.FISH[index]["name"] if discovered else "未知鱼种", "%d 条" % available if discovered else "未发现"]
+		var fish_name := tr(DirectionFishing.FISH[index]["name"]) if discovered else tr("未知鱼种")
+		var stock := tr("%d 条") % available if discovered else tr("未发现")
+		_discovered_fish[index].text = "%s    %s" % [fish_name, stock]
 		_discovered_fish[index].add_theme_color_override("font_color", CREAM if discovered else MUTED)
 		var bonus: Vector3i = DirectionFishing.FISH[index]["stats"]
 		for attribute in 3:
-			_fish_attributes[index * 3 + attribute].text = "%s +%d" % [SoulSession.ATTRIBUTE_NAMES[attribute], bonus[attribute]] if discovered else ""
-	_progress.text = "拉回进度    %d 点" % qte.successful_pulls
-	_mistakes.text = "完美 %d 次    ·    失误 %d / %d" % [qte.perfect_count, qte.mistakes, qte.mistake_limit]
-	_collection.text = "鱼篓    %d 条" % (session.get_inventory_total() if session != null else qte.get_total_caught())
+			_fish_attributes[index * 3 + attribute].text = "%s +%d" % [tr(SoulSession.ATTRIBUTE_NAMES[attribute]), bonus[attribute]] if discovered else ""
+	_progress.text = tr("拉回进度    %d 点") % qte.successful_pulls
+	_mistakes.text = tr("完美 %d 次    ·    失误 %d / %d") % [qte.perfect_count, qte.mistakes, qte.mistake_limit]
+	_collection.text = tr("鱼篓    %d 条") % (session.get_inventory_total() if session != null else qte.get_total_caught())
 	var paused := session.paused if session != null else qte.paused
 	_cast.disabled = busy and not paused
 	_pause.disabled = not busy and session == null
@@ -190,9 +192,9 @@ func _refresh() -> void:
 			_status.text = "候鱼中…"
 		DirectionFishing.Phase.CAUGHT:
 			_prompt.text = "钓到了！"
-			_progress.text = "拉回完成    %d / %d" % [qte.successful_pulls, qte.get_required_pulls()]
-			_status.text = "%s，收入鱼篓。" % DirectionFishing.FISH[qte.fish_index]["name"]
-			_instruction.text = "%d 次拉鱼 · %d 次完美    空格再抛一竿。" % [qte.successful_inputs, qte.perfect_count]
+			_progress.text = tr("拉回完成    %d / %d") % [qte.successful_pulls, qte.get_required_pulls()]
+			_status.text = tr("%s，收入鱼篓。") % tr(DirectionFishing.FISH[qte.fish_index]["name"])
+			_instruction.text = tr("%d 次拉鱼 · %d 次完美    空格再抛一竿。") % [qte.successful_inputs, qte.perfect_count]
 		DirectionFishing.Phase.ESCAPED:
 			_prompt.text = "鱼脱钩了。"
 			_status.text = "这次溜走了，再试一次。"
@@ -210,7 +212,7 @@ func _on_judged(_success: bool, _message: String) -> void:
 	_hit_life = 0.55
 	_line_position = get_water_entry()
 	_hit_label.position = _line_position + Vector2(-72, 19)
-	_hit_label.text = "完美 +%d" % qte.last_progress_gain if qte.last_judgement == DirectionFishing.Judgement.PERFECT else ("+%d" % qte.last_progress_gain if qte.last_success else "×")
+	_hit_label.text = tr("完美 +%d") % qte.last_progress_gain if qte.last_judgement == DirectionFishing.Judgement.PERFECT else ("+%d" % qte.last_progress_gain if qte.last_success else "×")
 	_hit_label.add_theme_color_override("font_color", GOLD if qte.last_judgement == DirectionFishing.Judgement.PERFECT else (MINT if qte.last_success else CORAL))
 
 

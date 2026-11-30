@@ -11,6 +11,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	TranslationServer.set_locale("zh_CN")
 	root.size = Vector2i(1280, 720)
 	var main := preload("res://scenes/main.tscn").instantiate()
 	root.add_child(main)

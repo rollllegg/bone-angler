@@ -67,7 +67,7 @@ func get_requirements() -> Vector3i:
 
 
 func get_arrival_description() -> String:
-	return "每 %s～%s 秒有一位灵魂来到门前" % [String.num(minf(spawn_interval_min, spawn_interval_max), 1).trim_suffix(".0"), String.num(maxf(spawn_interval_min, spawn_interval_max), 1).trim_suffix(".0")]
+	return tr("每 %s～%s 秒有一位灵魂来到门前") % [String.num(minf(spawn_interval_min, spawn_interval_max), 1).trim_suffix(".0"), String.num(maxf(spawn_interval_min, spawn_interval_max), 1).trim_suffix(".0")]
 
 
 func _roll_spawn_interval() -> float:

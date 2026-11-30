@@ -10,10 +10,12 @@ const StoryRuntime := preload("res://scripts/story/story_runtime.gd")
 const Planner := preload("res://scripts/systems/soul_planner.gd")
 const DAY_COUNT := 3
 const GUESTS_PER_DAY := 6
+const ANUBIS_ARRIVAL_DELAY := 5.0
 const ORPHEUS_ECHO_DAY := 3
 const ORPHEUS_ECHO_SLOT := 2
 const LEGACY_ECHO_SLOT := 3
-const MIGRATED_ANUBIS_SEAT := Vector2i(-1, -2)
+const STORY_GUEST := -1
+const MIGRATED_ANUBIS_SEAT := Vector2i(STORY_GUEST, -2)
 const OLD_SHIFT_TOTAL := 12
 const STAT_MAX := 10
 const STAT_CEILING := Vector3i.ONE * STAT_MAX
@@ -22,8 +24,8 @@ const BOATMAN_CASE := 2
 const BOATMAN_COMMISSION_WILL := 9
 const TUTORIAL_GUEST_CASE := 1
 const TUTORIAL_GUEST_ID := 1
-# Postman, boatman and ticket inspector use the three starting brews.
-const FIRST_DAY_GUESTS := [TUTORIAL_GUEST_CASE, BOATMAN_CASE, 14]
+# Postman, boatman and forgetful courier use the three starting brews.
+const FIRST_DAY_GUESTS := [TUTORIAL_GUEST_CASE, BOATMAN_CASE, 28]
 
 var catches: Array[Dictionary] = []
 var essences: Array[int] = []
@@ -47,6 +49,8 @@ var coins := Data.STARTING_COINS
 var last_payout := 0
 var _first_services: Dictionary = {}
 var spawn_remaining := 0.0
+var anubis_arrival_remaining := -1.0
+var has_departure_animations: Callable
 var paused := false
 var tutorial_pause_arrivals := false
 var active := false
@@ -103,8 +107,8 @@ func set_story_open(value: bool) -> void:
 func start_shift(tutorial_first_guest: bool = false) -> void:
 	tutorial_pause_arrivals = tutorial_first_guest
 	if not starter_supply_claimed:
-		essences[1] += 3
-		essences[2] += 6
+		for source in [0, Data.RIVER_CARP, Data.LANTERN]:
+			essences[source] += 1
 		starter_supply_claimed = true
 	_open_day(1, tutorial_first_guest)
 	active = true
@@ -114,6 +118,10 @@ func start_shift(tutorial_first_guest: bool = false) -> void:
 
 func has_more_arrivals() -> bool:
 	return _day_arrived < _day_guests.size()
+
+
+func is_anubis_next() -> bool:
+	return day == DAY_COUNT and has_more_arrivals() and _scheduled_story_case(_day_arrived) == "anubis"
 
 
 func is_complete() -> bool:
@@ -128,9 +136,20 @@ func total_guests() -> int:
 func advance(delta: float) -> void:
 	if not active or is_time_suspended() or tutorial_pause_arrivals or not has_more_arrivals() or delta <= 0.0:
 		return
+	if is_anubis_next():
+		if not souls.is_empty() or (has_departure_animations.is_valid() and has_departure_animations.call()):
+			return
+		if anubis_arrival_remaining < 0.0:
+			anubis_arrival_remaining = ANUBIS_ARRIVAL_DELAY
+		anubis_arrival_remaining = maxf(0.0, anubis_arrival_remaining - delta)
+		if anubis_arrival_remaining == 0.0:
+			anubis_arrival_remaining = -1.0
+			_arrive_next_guest()
+			state_changed.emit()
+		return
 	spawn_remaining -= delta
 	var arrived := false
-	while spawn_remaining <= 0.0 and has_more_arrivals():
+	while spawn_remaining <= 0.0 and has_more_arrivals() and not is_anubis_next():
 		_arrive_next_guest()
 		arrived = true
 	if arrived:
@@ -166,7 +185,8 @@ func _arrive_next_guest() -> void:
 			var initial: Array = treatment.initial
 			soul["stats"] = Vector3i(int(initial[0]), int(initial[1]), int(initial[2]))
 			soul["initial"] = soul["stats"]
-			soul["case_id"] = int(treatment.get("soul_template", 1000 + day * GUESTS_PER_DAY + slot))
+			var story_slot := guest.y if guest.x == STORY_GUEST and guest.y >= 0 else slot
+			soul["case_id"] = int(treatment.get("soul_template", 1000 + day * GUESTS_PER_DAY + story_slot))
 		soul["before"] = soul["stats"]
 		soul["fee"] = story_db.get_fee(story_case)
 		if story_case == "clara":
@@ -192,6 +212,8 @@ func _scheduled_story_case(slot: int) -> String:
 			return story_db.get_scheduled_case(DAY_COUNT, GUESTS_PER_DAY - 1)
 		if guest.x == Data.DROWNED_LYRE_PLAYER:
 			return ""
+		if guest.x == STORY_GUEST and guest.y >= 0:
+			return story_db.get_scheduled_case(day, guest.y)
 	if day == ORPHEUS_ECHO_DAY and slot > LEGACY_ECHO_SLOT and _day_guests.size() > LEGACY_ECHO_SLOT and _day_guests[LEGACY_ECHO_SLOT].x == Data.DROWNED_LYRE_PLAYER:
 		slot -= 1
 	return story_db.get_scheduled_case(day, slot)
@@ -225,9 +247,11 @@ func _open_day(number: int, tutorial_first_guest: bool = false) -> void:
 	_day_guests.clear()
 	_guest_plans.clear()
 	_day_arrived = 0
+	anubis_arrival_remaining = -1.0
 	if tutorial_first_guest:
 		_day_guests.append(Vector2i(TUTORIAL_GUEST_CASE, -1))
 	_fill_day_roster()
+	_shuffle_story_guests()
 	if day >= 2 and not upper_supply_claimed:
 		grant_upper_supply()
 	if story_state != null:
@@ -252,7 +276,7 @@ func _fill_day_roster() -> void:
 			_guest_plans[slot] = _plan_orpheus_echo()
 			continue
 		if _scheduled_story_case(slot) != "":
-			_day_guests.append(Vector2i(-1, -1))
+			_day_guests.append(Vector2i(STORY_GUEST, -1))
 			continue
 		if personal_requirements and day == 1 and slot < FIRST_DAY_GUESTS.size():
 			var case_id: int = FIRST_DAY_GUESTS[slot]
@@ -319,6 +343,18 @@ func _fill_day_roster() -> void:
 		_day_guests.append(Vector2i(best.case_id, -1))
 
 
+func _shuffle_story_guests() -> void:
+	var seats: Array[int] = []
+	for slot in _day_guests.size():
+		if _day_guests[slot].x == STORY_GUEST and _scheduled_story_case(slot) != "anubis":
+			seats.append(slot)
+	var remaining := seats.duplicate()
+	for seat in seats:
+		# The second component stores the original schedule slot in the save.
+		var story_slot: int = remaining.pop_at(_rng.randi_range(0, remaining.size() - 1))
+		_day_guests[seat] = Vector2i(STORY_GUEST, story_slot)
+
+
 func _schedule_starter(available: Array, preferred: int, axis: int) -> void:
 	if available.is_empty():
 		return
@@ -348,11 +384,15 @@ func save_day() -> Dictionary:
 			var stats: Vector3i = plan.stats
 			plan.stats = [stats.x, stats.y, stats.z]
 		plans[str(slot)] = plan
-	return {"number": day, "bounds": bounds, "personal_requirements": personal_requirements, "guests": guests, "plans": plans, "arrivals": _day_arrived, "daily_quota": GUESTS_PER_DAY}
+	var saved := {"number": day, "bounds": bounds, "personal_requirements": personal_requirements, "guests": guests, "plans": plans, "arrivals": _day_arrived, "daily_quota": GUESTS_PER_DAY}
+	if anubis_arrival_remaining >= 0.0:
+		saved["anubis_arrival_remaining"] = anubis_arrival_remaining
+	return saved
 
 
 func restore_day(saved: Dictionary) -> void:
 	personal_requirements = bool(saved.get("personal_requirements", false))
+	anubis_arrival_remaining = float(saved.get("anubis_arrival_remaining", -1.0))
 	if saved.is_empty():
 		day = mini(DAY_COUNT, 1 + floori(float(released_count) / GUESTS_PER_DAY))
 		if souls.is_empty() and released_count < OLD_SHIFT_TOTAL:
@@ -405,8 +445,28 @@ func restore_day(saved: Dictionary) -> void:
 	if needs_guests and not is_complete():
 		_fill_day_roster()
 	_restore_pending_orpheus_echo()
-	if day == DAY_COUNT and _needs_anubis() and (not has_more_arrivals() or _scheduled_story_case(_day_guests.size() - 1) != "anubis"):
-		_day_guests.append(MIGRATED_ANUBIS_SEAT)
+	if day == DAY_COUNT and _needs_anubis():
+		_restore_anubis_seat()
+
+
+func _restore_anubis_seat() -> void:
+	var last := _day_guests.size() - 1
+	for slot in range(_day_arrived, _day_guests.size()):
+		if _scheduled_story_case(slot) != "anubis":
+			continue
+		if slot == last:
+			return
+		# Earlier saves could shuffle Anubis. Keep the other pending guests in order.
+		for index in range(slot, last):
+			_day_guests[index] = _day_guests[index + 1]
+			if _guest_plans.has(index + 1):
+				_guest_plans[index] = _guest_plans[index + 1]
+			else:
+				_guest_plans.erase(index)
+		_day_guests[last] = MIGRATED_ANUBIS_SEAT
+		_guest_plans.erase(last)
+		return
+	_day_guests.append(MIGRATED_ANUBIS_SEAT)
 
 
 func _needs_anubis() -> bool:
@@ -712,9 +772,18 @@ func get_story_runtime(id: int):
 	var soul := get_soul(id)
 	if soul.is_empty() or not soul.has("story_case") or story_db == null:
 		return null
+	var case_id := str(soul.story_case)
+	if case_id == "anubis":
+		story_state.world["world.anubis_waiting"] = souls.size() > 1 or has_more_arrivals()
+		story_state.world["world.fish_codex_complete"] = Data.FISH.all(
+			func(fish: Dictionary) -> bool: return int(codex_fish.get(fish.id, {}).get("caught", 0)) > 0
+		)
+		var resolved_guests: bool = story_db.has_resolved_guest_stories(story_state)
+		story_state.world["world.guest_stories_resolved"] = resolved_guests
+		var giant_id: String = Data.FISH[Data.VARIANT].id
+		story_state.world["world.perfect_ending_ready"] = resolved_guests and int(codex_fish.get(giant_id, {}).get("caught", 0)) > 0
 	if story_runtimes.has(id):
 		return story_runtimes[id]
-	var case_id := str(soul.story_case)
 	var data: Dictionary = story_db.get_case(case_id)
 	if data.is_empty():
 		return null
@@ -750,6 +819,15 @@ func feed_story_potion(id: int, essence: bool, item: int) -> bool:
 		potions.insert(index, medicine)
 		return false
 	soul_served.emit(id)
+	state_changed.emit()
+	return true
+
+
+func submit_story_judgment(id: int, amount: int) -> bool:
+	var runtime = get_story_runtime(id)
+	if runtime == null or not runtime.resolve_judgment(amount):
+		return false
+	coins -= int(runtime.flags["offering"])
 	state_changed.emit()
 	return true
 

@@ -8,6 +8,7 @@ const Fishing := preload("res://scripts/systems/playtest_fishing.gd")
 const Demo := preload("res://scripts/demo/demo.gd")
 const Alchemy := preload("res://scripts/demo/alchemy_panel.gd")
 const UI := preload("res://scripts/demo/demo_ui.gd")
+const StoryTest := preload("res://tests/story_test_support.gd")
 
 var checks := 0
 var failures := 0
@@ -26,13 +27,14 @@ func _check(ok: bool, message: String) -> void:
 
 
 func _run() -> void:
+	TranslationServer.set_locale("zh_CN")
 	root.size = Vector2i(1620, 972)
 	var session := Session.new()
 	root.add_child(session)
 	session.set_process(false)
 	session.start_shift()
 	_check(Data.POTIONS.size() == 11 and Data.FISH.size() == 12 and Data.essence_indices().size() == 11, "12 fish share 11 materials and 11 standard medicines")
-	_check(session.essences[1] == 3 and session.essences[2] == 6, "New saves receive the one-time 3/6 starter grant")
+	_check(session.essences[0] == 1 and session.essences[1] == 1 and session.essences[2] == 1, "New saves receive one unit of each starter essence")
 	var before := session.essences.duplicate()
 	session.start_shift()
 	_check(session.essences == before, "Restarting a shift cannot duplicate supplies")
@@ -137,10 +139,16 @@ func _run() -> void:
 	fishing.session = session
 	root.add_child(fishing)
 	fishing.set_process(false)
-	_check(fishing.fish_weights(0, 0).reduce(func(a: float, b: float) -> float: return a + b, 0.0) == 100.0, "Shallow total remains 100 after bringing back Stillfin")
-	_check(fishing.fish_weights(0, Data.Bait.WILL)[Data.STILLFIN] == 15.0 and fishing.fish_weights(0, Data.Bait.WILL)[2] == 45.0, "Attribute bait boosts positive and negative fish")
-	_check(fishing.size_weights(0)[0] == 80.0 and is_equal_approx(fishing.size_weights(0)[2], 1.5) and fishing.size_weights(1)[1] == 260.0, "Only hook selection changes the size weights")
-	for hook in 3:
+	var shallow_weights := fishing.fish_weights(0, Data.Bait.DEFAULT).filter(func(weight: float) -> bool: return weight > 0.0)
+	_check(shallow_weights.size() == 6 and shallow_weights.all(func(weight: float) -> bool: return weight == shallow_weights[0]), "Six shallow fish have an equal chance with basic bait")
+	var will_weights := fishing.fish_weights(0, Data.Bait.WILL)
+	_check(will_weights[Data.STILLFIN] == 45.0 and will_weights[Data.LANTERN] == 45.0, "Attribute bait boosts positive and negative fish")
+	var deep_weights: Array[float] = [0, 5, 5, 17, 17, 0, 5, 17, 17, 17, 0, 0]
+	var variant_weights: Array[float] = [0, 5, 5, 9, 9, 0, 5, 9, 9, 9, 0, 0]
+	_check(fishing.fish_weights(1, Data.Bait.DEFAULT) == deep_weights, "Basic bait gives shared fish 5% and deep-only fish 17% each")
+	_check(is_equal_approx(Data.VARIANT_CHANCE, 0.40) and fishing.fish_weights(1, Data.VARIANT_BAIT) == variant_weights, "Special bait reserves 40% for Greatspine and takes the share from deep-only fish")
+	_check(fishing.size_weights(Data.Hook.SMALL)[0] == 80.0 and is_equal_approx(fishing.size_weights(Data.Hook.SMALL)[2], 1.5) and fishing.size_weights(Data.Hook.LARGE)[2] == 60.0, "Small and large hooks retain their size weights")
+	for hook in Data.HOOKS.size():
 		fishing._snapshot = {"hook": hook}
 		for seed_value in 40:
 			fishing._rng.seed = seed_value
@@ -160,6 +168,8 @@ func _run() -> void:
 	_check(fishing.bait_stock == [10, 7, 9, 11, 8] and fishing.bait == Data.Bait.EMOTION, "Nine-slot saves remap positive/negative baits without loss")
 	fishing.restore_bait_inventory([1,2,3,4,5,6,7,8],7)
 	_check(fishing.bait_stock == [10,5,6,7,8] and fishing.bait == Data.VARIANT_BAIT, "Retired size baits fold into base bait and special bait stays equipped")
+	session.coins = 50
+	_check(fishing.buy_device(3) and session.coins == 0 and fishing.set_rig(1, Data.Hook.LARGE, Data.Bait.DEFAULT), "The market still sells the large hook for 50 coins and the rig can equip it")
 	session.queue_free()
 	fishing.queue_free()
 	_check_first_shift_supply()
@@ -184,18 +194,23 @@ func _check_first_shift_supply() -> void:
 		session.set_process(false)
 		session.start_shift(tutorial)
 		session.advance(150.0)
-		var sources := [Data.RIVER_CARP, Data.LANTERN, Data.LANTERN]
+		var sources := [Data.RIVER_CARP, Data.LANTERN, 0]
 		for index in sources.size():
 			var id := index + 1
 			var guest := session.get_soul(id)
 			_check(guest.get("case_id") == Session.FIRST_DAY_GUESTS[index] and not session.can_release(id), "The first shift starts with the intended personal cases")
-			_check(session.brew(sources[index]), "Starting supplies cover each ordinary guest before any fishing")
+			var source: int = sources[index]
+			_check(not session.brew(source), "The starter essence cannot make a dose by itself")
+			var size_class := 1 if tutorial and index == 0 else 0
+			session.record_catch({"species": source, "size": size_class, "cm": Data.FISH[source].cm.x})
+			_check(session.brew(source), "One matching catch plus the starter essence makes a dose")
 			var dose_id: int = session.potions.back().id
 			_check(session.preview(id, false, dose_id).eligible and session.serve(id, false, dose_id) and session.release_soul(id), "The brewed dose satisfies the guest's own requirement")
 			if index == 0 and tutorial:
 				session.resume_tutorial_arrivals()
 				session.advance(150.0)
-		var clara = session.get_story_runtime(4)
+		var clara_id := StoryTest.guest_id(session, "clara")
+		var clara = session.get_story_runtime(clara_id)
 		_check(clara != null and clara.stats == Vector3i(8, 9, 8) and session.essences[Data.TEAR_MINNOW] == 3, "Clara arrives with elevated fear and one matching brew")
 		for outcome in Data.source_data(Data.TEAR_MINNOW).outcomes:
 			_check(clara.meets_treatment_requirements(clara.preview_treatment(Data.POTIONS[outcome[0]].effect)), "Both tear essences soothe Clara's fear")
@@ -203,7 +218,7 @@ func _check_first_shift_supply() -> void:
 		_check(session.brew(Data.TEAR_MINNOW), "Clara's supplied essence can be brewed without fishing")
 		var dose_id: int = session.potions.back().id
 		clara.skip_dialogue()
-		_check(session.feed_story_potion(4, false, dose_id) and clara.meets_treatment_requirements(clara.stats), "Giving Clara the brewed dose satisfies her fear target")
+		_check(session.feed_story_potion(clara_id, false, dose_id) and clara.meets_treatment_requirements(clara.stats), "Giving Clara the brewed dose satisfies her fear target")
 		session.grant_clara_supply()
 		_check(session.essences[Data.TEAR_MINNOW] == 0, "The treatment supply cannot be collected again")
 		session.free()
@@ -219,21 +234,21 @@ func _integrated() -> void:
 	for node in [demo.session, demo.qte, demo.river, demo.shop]:
 		node.set_process(false)
 	demo._start_game(true)
-	_check(demo.tutorial_step == 1 and demo.session.essences[1] == 3, "Starter materials do not skip fishing tutorial")
+	_check(demo.tutorial_step == 1 and demo.session.essences[1] == 1, "Starter materials do not skip the fishing tutorial")
 	var workbench := demo.alchemy
 	var icon := workbench.essence_cards[1].get_child(0) as TextureRect
 	_check(icon.texture == Data.fish_texture(1) and icon.modulate == UI.SILHOUETTE, "An uncaught ingredient uses the same fish silhouette as the codex")
 	_check(workbench._outcomes.get_child_count() == 1 and workbench._outcomes.get_child(0) is Label, "Uncaught starter materials hide potion previews")
 	var essence_label := workbench.essence_cards[1].get_child(1) as Label
-	_check(essence_label.text == "？？？ ×3" and workbench._source_title.text == "？？？", "Starter supplies hide the essence name on the card and in the preview")
-	_check(not workbench.mix_button.disabled, "Granted materials can be brewed before the source fish is caught")
+	_check(essence_label.text == "？？？ ×1" and workbench._source_title.text == "？？？", "Starter supplies hide the essence name on the card and in the preview")
+	_check(workbench.mix_button.disabled, "One unit of starter essence cannot yet be brewed")
 	demo.session.record_catch({"species": 1, "size": 1, "cm": 10.0})
 	demo._show_location("Alchemy")
 	_check(demo.tutorial_step == 3 and demo.alchemy._tab_buttons.size() == 2, "After capture the tutorial goes straight to brewing")
 	icon = workbench.essence_cards[1].get_child(0) as TextureRect
 	_check(icon.texture == Data.fish_texture(1) and icon.modulate == Color.WHITE and workbench._outcomes.get_child_count() == 2, "Catching the source reveals its full-color sprite and potential medicines")
 	essence_label = workbench.essence_cards[1].get_child(1) as Label
-	_check(essence_label.text == "冥河原液 ×6" and workbench._source_title.text.begins_with("冥河原液"), "Catching the source reveals the essence name on the card and in the preview")
+	_check(essence_label.text == "冥河原液 ×4" and workbench._source_title.text.begins_with("冥河原液"), "Catching the source reveals the essence name and adds three units")
 	workbench._select_source(Data.LANTERN)
 	_check(workbench._outcomes.get_child_count() == 1 and workbench._outcomes.get_child(0) is Label, "Switching to an uncaught source hides the previous effects immediately")
 	_check(workbench._source_title.text == "？？？", "Switching to an uncaught source hides its name")
@@ -262,10 +277,30 @@ func _integrated() -> void:
 	demo.session.brew(1)
 	_check(demo.session.potions[-1].kind == first_kind, "Reloading resumes the same brewing random sequence")
 	var shared_source := Data.essence_source(Data.STILLFIN)
-	demo.session.record_catch({"species": shared_source, "size": 1, "cm": 25.0})
-	workbench._select_source(shared_source)
+	workbench._switch_tab(1)
+	demo._show_location("River")
+	demo.qte.locked = {"species": Data.STILLFIN, "size": 0, "cm": 8.0}
+	demo.qte._land()
+	demo._alchemy_button.pressed.emit()
+	_check(workbench.selected_source == shared_source and workbench.active_tab == 0, "Opening alchemy after landing Stillfin selects its shared material on the brewing tab")
 	icon = workbench.essence_cards[shared_source].get_child(0) as TextureRect
-	_check(icon.texture == Data.fish_texture(shared_source) and workbench._outcomes.get_child_count() == 2, "Shared material shows the caught echo bream without exposing the uncaught stillfin sprite")
+	_check(icon.texture == Data.fish_texture(Data.STILLFIN) and workbench._outcomes.get_child_count() == 2, "The caught Stillfin reveals the shared material and its potions before Echo Bream is caught")
+	_check(demo.session.essences[shared_source] == 2 and workbench.mix_button.disabled, "One small Stillfin yields two tails and needs one more")
+	demo._show_location("River")
+	demo.qte.locked = {"species": Data.STILLFIN, "size": 0, "cm": 8.0}
+	demo.qte._land()
+	demo._alchemy_button.pressed.emit()
+	_check(not workbench.mix_button.disabled, "Stillfin alone supplies enough materials to brew")
+	var potions_before := demo.session.potions.size()
+	demo._handle_game_key(KEY_F)
+	_check(demo.session.potions.size() == potions_before + 1 and demo.session.potions[-1].kind in ["medicine_06", "medicine_10"], "The normal brew shortcut produces a suppression potion from Stillfin")
+	_check(demo.session.essences[shared_source] == 1 and demo.session.essences[Data.STILLFIN] == 0, "Brewing consumes three shared tails and leaves one")
+	demo.session.record_catch({"species": shared_source, "size": 1, "cm": 25.0})
+	var sources := PackedStringArray()
+	for child in workbench.essence_cards[shared_source].get_children():
+		if child is Label:
+			sources.append(child.text)
+	_check(sources.has("静鳍鳅") and sources.has("回声鳊") and sources.has("息执原液 ×4"), "Both discovered fish are named on one shared material card")
 	demo.qte.phase = Fishing.Phase.WAITING
 	demo.qte._snapshot = {"rod": 1, "hook": 0, "bait": Data.VARIANT_BAIT, "attachments": 0}
 	demo.qte.remaining = 4.0
@@ -278,6 +313,20 @@ func _integrated() -> void:
 	old_layout.variant_craft_unlocked = true
 	_check(saves.write(demo.save_directory, 0, old_layout) and demo.load_progress(0), "The retired eight-bait layout remains loadable")
 	_check(demo.qte.bait == Data.VARIANT_BAIT and demo.qte.bait_stock == [10,5,6,7,8] and demo.qte._snapshot.bait == Data.VARIANT_BAIT, "Pending casts and inventory remap together when size baits retire")
+	var old_hooks := saves.read(saves.existing_path(demo.save_directory, 0))
+	var old_balance := int(old_hooks.coins)
+	old_hooks.hooks_owned = [true, true, true]
+	old_hooks.hook = 1
+	old_hooks.fishing.snapshot.hook = 1
+	_check(saves.write(demo.save_directory, 0, old_hooks) and demo.load_progress(0), "A pending cast with the former medium hook remains loadable")
+	_check(demo.qte.hooks_owned == [true, true] and demo.qte.hook == Data.Hook.SMALL and demo.qte._snapshot.hook == Data.Hook.SMALL and demo.session.coins == old_balance + 50, "The removed hook is refunded and the pending cast uses the small hook")
+	_check(demo.save_progress(0) and demo.load_progress(0) and demo.session.coins == old_balance + 50, "Saving the migrated hook inventory prevents a second refund")
+	old_hooks.hooks_owned = [true, false, true]
+	old_hooks.hook = 2
+	old_hooks.fishing.snapshot.hook = 2
+	_check(saves.write(demo.save_directory, 0, old_hooks) and demo.load_progress(0), "An older save with the large hook remains loadable")
+	_check(demo.qte.hooks_owned == [true, true] and demo.qte.hook == Data.Hook.LARGE and demo.qte._snapshot.hook == Data.Hook.LARGE and demo.session.coins == old_balance, "The large hook stays equipped for the pending cast without a refund")
+	_check(demo.save_progress(0) and demo.load_progress(0) and demo.qte.hook == Data.Hook.LARGE and demo.qte._snapshot.hook == Data.Hook.LARGE and demo.session.coins == old_balance, "The new save layout keeps the large hook equipped without a refund")
 	demo.qte.phase = Fishing.Phase.READY
 	if "--capture" in OS.get_cmdline_user_args():
 		demo.session.concentrate = 2

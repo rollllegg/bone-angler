@@ -91,7 +91,9 @@ func _run() -> void:
 	_check(layer.layer_for("staff") == "front", "the displayed staff draws in front of the guest")
 	_check(layer.layer_for("tail") == "behind", "tail prop draws behind the guest")
 	_check(layer.layer_for("lyre") == "front", "lyre prop draws in front of the guest")
-	_check(Shop.STORY_SPRITES.size() == Catalog.SPRITE_IDS.size(), "every declared sprite texture is loaded")
+	_check(layer.TEXTURES.size() == Catalog.PROP_IDS.size(), "the prop catalog matches the loaded textures")
+	for prop_id in Catalog.PROP_IDS:
+		_check(layer.get_texture(prop_id) != null, "prop texture exists: " + prop_id)
 	for sprite_id in Catalog.SPRITE_IDS:
 		_check(Shop.STORY_SPRITES.has(sprite_id), "sprite texture exists: " + sprite_id)
 	var showroom := Shop.new()

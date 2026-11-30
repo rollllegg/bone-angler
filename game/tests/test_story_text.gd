@@ -12,6 +12,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	TranslationServer.set_locale("zh_CN")
 	var text = TextDB.new()
 	_check(text.render("A{{if named}}B{{/if}}C", {"named": true}) == "ABC", "inline if keeps the true branch")
 	_check(text.render("A{{if named}}B{{/if}}C", {"named": false}) == "AC", "inline if drops the false branch")

@@ -1,0 +1,34 @@
+{
+  "id": "vera_crystal",
+  "kind": "prop",
+  "prompt": "Use case: stylized-concept. A transparent in-game item sprite to display enlarged in front of a chibi guest in a dim purple wood pixel-art game. A single centered prop, complete and uncropped with generous transparent padding. Crisp chunky 2D pixel art, designed on an approximately 40x40 logical grid then blown up as exact nearest-neighbor square pixel blocks. Strong near-black plum one-pixel outline, carefully clustered pixel shading and very limited intentional ramps, crisp silhouette, orthographic 2D, no antialiasing and no soft gradients. True transparent alpha around the object and in any holes. No person, no hands, no panel, no text, no drop shadow, no dust, no effects, no extra objects. Subject: one old palm-sized round lavender crystal ball with NO stand, held before a fortune teller in the game. Circular silhouette; an unmistakable jagged dark crack forks through the center, with a narrow lavender rim light and one pale ivory/lilac glint along the upper left. Deep plum-purple bottom shading and muted lilac middle. No detached shards, no sparkles, and no floating vapor. The crack is dark opaque pixels, not a transparent hole.",
+  "source": "game/art/source/story/inspection-closeups/vera_crystal/raw.perfect.png",
+  "source_sha256": "5d628940fb205c67fcfa4bbd223f4ca05f7beda6cf9462af0fafd8b14a7efa24",
+  "input_size": [
+    50,
+    51
+  ],
+  "output": "game/assets/art/story/props/vera_crystal.png",
+  "output_sha256": "9c09bbe99f974a4fd9ffa26965a305ea00e6f698e8aac987410d548ff393fbed",
+  "output_size": [
+    36,
+    36
+  ],
+  "pixel_grid": null,
+  "watermark": "none",
+  "watermark_box": null,
+  "threshold": 245,
+  "min_component": 12,
+  "erode": 0,
+  "outline": 0,
+  "white_specks": 0,
+  "shadow": false,
+  "palette": 12,
+  "bbox": [
+    4,
+    4,
+    46,
+    48
+  ],
+  "processed_at_utc": "2026-11-30T13:09:34.733970+00:00"
+}

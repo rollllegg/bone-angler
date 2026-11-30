@@ -236,10 +236,11 @@ class Row extends Button:
 		var text_tint := IDLE.lerp(LIT, strength).lerp(Color.WHITE, _press * 0.75) if not disabled else DISABLED
 		draw_texture_rect(icon_art, Rect2(content + Vector2(19, 16 + icon_offset), Vector2(32, 32)), false, Color(icon_tint, entrance * (0.56 if disabled else 1.0)))
 		var baseline := content + Vector2(67, 40)
-		draw_string(_lettering, baseline + Vector2(2, 2), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(INK, entrance * 0.95))
-		draw_string(_lettering, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(text_tint, entrance))
+		var caption := tr(text)
+		draw_string(_lettering, baseline + Vector2(2, 2), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(INK, entrance * 0.95))
+		draw_string(_lettering, baseline, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(text_tint, entrance))
 		if disabled:
-			draw_string(_lettering, Vector2(218 + entrance_x, 35), "无存档", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(UI.MUTED, entrance * 0.8))
+			draw_string(_lettering, Vector2(218 + entrance_x, 35), tr("无存档"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(UI.MUTED, entrance * 0.8))
 
 	func _draw_highlight(x: float, alpha: float) -> void:
 		if alpha <= 0.0:

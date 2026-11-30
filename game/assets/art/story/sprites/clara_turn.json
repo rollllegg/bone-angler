@@ -1,0 +1,35 @@
+{
+  "id": "clara_turn",
+  "kind": "sprite",
+  "prompt": "clara 3/4 转身离场帧（84x112 对齐）。",
+  "source": "game/art/source/characters/npc-departure-v1/clara_turn.png",
+  "source_sha256": "ed8047ffbfc260871aa322212991571233c104f701c84cecf4b8440ac385053d",
+  "input_size": [
+    84,
+    112
+  ],
+  "output": "game/assets/art/story/sprites/clara_turn.png",
+  "output_sha256": "f59d5aaa88be4b58d5f898160269fcb07e665c2b54cb97040b373ec9ea5dfad4",
+  "output_size": [
+    84,
+    112
+  ],
+  "pixel_grid": null,
+  "watermark": "none",
+  "watermark_box": null,
+  "threshold": 245,
+  "min_component": 12,
+  "erode": 0,
+  "outline": 0,
+  "white_specks": 0,
+  "shadow": true,
+  "palette": 0,
+  "bbox": [
+    15,
+    12,
+    68,
+    109
+  ],
+  "processed_at_utc": "2026-11-29T15:53:17.726476+00:00",
+  "keep_canvas": true
+}

@@ -5,7 +5,10 @@ extends RefCounted
 
 const TYPES := ["shake", "flash", "fade", "zoom", "sprite", "prop", "wait", "sound"]
 const PROP_ACTIONS := ["show", "hide", "move"]
-const PROP_IDS := ["lyre", "staff", "tail", "coins", "bowl", "gray_hand", "peach", "cloud", "scale"]
+const PROP_IDS := [
+	"lyre", "staff", "tail", "coins", "bowl", "gray_hand", "peach", "cloud", "scale",
+	"victor_ribbon", "ash_flute", "ash_whistle", "vera_crystal",
+]
 const SPRITE_IDS := [
 	"wukong_disguise", "wukong_disguise_turn", "wukong_monkey", "wukong_turn",
 	"orpheus_front", "orpheus_revealed", "orpheus_turn",

@@ -635,6 +635,16 @@ func _validate_endings(endings_data: Dictionary, world_decl: Dictionary, compile
 			_error("duplicate ending '%s'" % id)
 		ids[id] = true
 		_check_condition(str(ending.get("if", "true")), {}, world_decl, "ending %s" % id)
+		var dialogue: Array = ending.get("dialogue", [])
+		for key in dialogue + ending.get("invitation", []):
+			_check_text_key(str(key), "ending %s dialogue" % id)
+		for field in ["farewell", "bonus_text"]:
+			if ending.has(field):
+				_check_text_key(str(ending[field]), "ending %s %s" % [id, field])
+		if ending.has("name_reveal_after"):
+			var reveal_after := int(ending.name_reveal_after)
+			if reveal_after < 1 or reveal_after >= dialogue.size():
+				_error("ending '%s': name reveal must be between dialogue lines" % id)
 		var text_value: Variant = ending.get("text", "")
 		if text_value is Array:
 			for key in text_value:

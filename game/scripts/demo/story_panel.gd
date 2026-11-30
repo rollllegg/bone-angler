@@ -82,4 +82,4 @@ func _refresh() -> void:
 	var instruction := "依次输入真名"
 	if _typing.typed_count == 0 and _typing.mistakes > 0:
 		instruction = "输入有误，从头再试"
-	_status.text = "%s　剩余 %.1f 秒" % [instruction, _typing.time_left] if _typing.time_limit > 0.0 else instruction
+	_status.text = tr("%s　剩余 %.1f 秒") % [tr(instruction), _typing.time_left] if _typing.time_limit > 0.0 else instruction

@@ -40,7 +40,23 @@
       "type": "string",
       "default": ""
     },
+    "world.perfect_ending_ready": {
+      "type": "bool",
+      "default": false
+    },
+    "world.guest_stories_resolved": {
+      "type": "bool",
+      "default": false
+    },
+    "world.fish_codex_complete": {
+      "type": "bool",
+      "default": false
+    },
     "world.anubis_case_seen": {
+      "type": "bool",
+      "default": false
+    },
+    "world.anubis_waiting": {
       "type": "bool",
       "default": false
     }

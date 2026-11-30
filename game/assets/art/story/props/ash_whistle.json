@@ -1,0 +1,34 @@
+{
+  "id": "ash_whistle",
+  "kind": "prop",
+  "prompt": "Use case: stylized-concept. A transparent in-game item sprite to display enlarged in front of a chibi guest in a dim purple wood pixel-art game. A single centered prop, complete and uncropped with generous transparent padding. Crisp chunky 2D pixel art, designed on an approximately 40x40 logical grid then blown up as exact nearest-neighbor square pixel blocks. Strong near-black plum one-pixel outline, carefully clustered pixel shading and very limited intentional ramps, crisp silhouette, orthographic 2D, no antialiasing and no soft gradients. True transparent alpha around the object and in any holes. No person, no hands, no panel, no text, no drop shadow, no dust, no effects, no extra objects. Subject: one short antique copper pea whistle, with a compact boxy rounded chamber on the left, a narrower straight rectangular mouthpiece pointing lower right and a small integral circular hanging eye on the opposite end. A small visible dark rectangular sound window on its bright upper face. Copper, amber, dark bronze, tiny pale-gold stepped highlights, subtle patina. Identifiable whistle in three-quarter top view; no chain, lanyard, bells or decals.",
+  "source": "game/art/source/story/inspection-closeups/ash_whistle/raw.perfect.png",
+  "source_sha256": "6207186286671562caf0d3cc4db7e5a9994d9401a8ce47a8c989fe0effed783a",
+  "input_size": [
+    260,
+    172
+  ],
+  "output": "game/assets/art/story/props/ash_whistle.png",
+  "output_sha256": "7de09199b724e52e0d303fe019c9be976faf8ec1e3ff27ae7c15de9b27b7f2d4",
+  "output_size": [
+    32,
+    28
+  ],
+  "pixel_grid": null,
+  "watermark": "none",
+  "watermark_box": null,
+  "threshold": 245,
+  "min_component": 12,
+  "erode": 0,
+  "outline": 0,
+  "white_specks": 0,
+  "shadow": false,
+  "palette": 16,
+  "bbox": [
+    38,
+    24,
+    209,
+    152
+  ],
+  "processed_at_utc": "2026-11-30T13:09:34.718520+00:00"
+}

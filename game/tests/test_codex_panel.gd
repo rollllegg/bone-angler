@@ -6,6 +6,7 @@ const Data := preload("res://scripts/systems/playtest_data.gd")
 const Fishing := preload("res://scripts/systems/playtest_fishing.gd")
 const SaveSlots := preload("res://scripts/demo/save_slots.gd")
 const UI := preload("res://scripts/demo/demo_ui.gd")
+const StoryTest := preload("res://tests/story_test_support.gd")
 const SILHOUETTE := Color(0.08, 0.06, 0.12, 0.85)
 
 var _demo: Demo
@@ -18,6 +19,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	TranslationServer.set_locale("zh_CN")
 	root.size = Vector2i(Demo.BASE_SIZE)
 	_demo = preload("res://scenes/demo/demo.tscn").instantiate()
 	_demo.auto_pause_on_focus_loss = false
@@ -32,6 +34,7 @@ func _run() -> void:
 	await _check_discoveries()
 	await _check_guest_and_guards()
 	_check_save_compatibility()
+	await _check_fish_detail_layout()
 	for slot in [0, 1]:
 		SaveSlots.remove(_demo.save_directory, slot)
 	DirAccess.remove_absolute(_demo.save_directory)
@@ -154,7 +157,7 @@ func _check_discoveries() -> void:
 	codex._set_codex_page(codex.Page.FISH)
 	var detail := _detail_text()
 	_check(detail.contains("灰鳞鱼") and detail.contains("累计捕获 3 次") and detail.contains("8.5 cm"), "Fish retain count and measured length independently of material use")
-	_check(detail.contains("浅水 权重 25（25.0%）") and detail.contains("1级材料"), "Fish detail uses the revised weights and material grade")
+	_check(detail.contains("浅水 权重 15（16.7%）") and detail.contains("1级材料"), "Fish detail shows the current weights and material grade")
 	await _capture("02-fish")
 	codex._select_entry(2, false, false)
 	detail = _detail_text()
@@ -212,7 +215,7 @@ func _check_guest_and_guards() -> void:
 	_tap(KEY_S)
 	await _capture("03-reception-recipe")
 	_tap(KEY_TAB)
-	_demo.shop.select_guest(6)
+	_demo.shop.select_guest(StoryTest.guest_id(session, "wukong"))
 	_demo._story_action()
 	_check(_demo.story_panel.is_typing(), "The story true-name challenge is active")
 	_tap(KEY_TAB)
@@ -234,6 +237,41 @@ func _check_save_compatibility() -> void:
 	old_save.potions = [{"kind": "potion_08", "effect": [0,4,0]}, {"kind": "potion_14", "effect": [0,0,4]}]
 	_check(SaveSlots.write(_demo.save_directory, 1, old_save) and _demo.load_progress(1), "Older unnamed doses also migrate")
 	_check(session.potions[0].kind == "medicine_02" and session.potions[1].kind == "medicine_03" and session.potions[0].id != session.potions[1].id, "Legacy names and missing item IDs normalize without collisions")
+
+
+func _check_fish_detail_layout() -> void:
+	var codex := _demo._codex
+	var original_locale := TranslationServer.get_locale()
+	for fish in Data.FISH:
+		_demo.session.codex_fish[fish.id] = {"caught": 3, "max_cm": 39.7}
+	codex._set_codex_page(codex.Page.FISH)
+	for locale in ["en", "zh_CN"]:
+		TranslationServer.set_locale(locale)
+		for species in Data.FISH.size():
+			var fish: Dictionary = Data.FISH[species]
+			codex._select_entry(codex._entry_ids.find(fish.id), false, false)
+			await process_frame
+			var title: Label
+			var habitat: Label
+			var true_name_tag: Label
+			var habitat_text: String = codex._habitat_pill_meta(species)[0]
+			for label: Label in codex._detail.find_children("*", "Label", true, false):
+				if label.text == fish.name:
+					title = label
+				if label.text == habitat_text:
+					habitat = label
+				if label.text == "真名捕获":
+					true_name_tag = label
+			var context := "%s %s" % [locale, fish.id]
+			if title == null or habitat == null:
+				_check(false, context + " shows the fish name and habitat")
+				continue
+			var pill := habitat.get_parent() as Control
+			_check(habitat.position.x > 0.0 and habitat.get_rect().end.x < pill.size.x, context + " keeps the habitat text inside its border")
+			_check(title.get_rect().end.x < pill.position.x and pill.get_rect().end.x == codex._detail.size.x - 14.0, context + " separates the title and habitat and aligns the habitat to the right")
+			if species == Data.VARIANT:
+				_check(true_name_tag != null and true_name_tag.position.x > 0.0 and true_name_tag.get_rect().end.x < true_name_tag.get_parent().size.x, context + " keeps the true-name text inside its border")
+	TranslationServer.set_locale(original_locale)
 
 
 func _detail_text() -> String:

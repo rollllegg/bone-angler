@@ -42,6 +42,7 @@ func _run() -> void:
 	var names := Expr.identifiers("clue.photo + clue.tail >= 2 and not named")
 	_check(names.has("clue.photo") and names.has("clue.tail") and names.has("named"), "identifier extraction")
 	_check(not names.has("and") and not names.has("not"), "keywords excluded")
+	_check(Expr.identifiers("world.anubis_result == \"perfect\" or text == 'part\\'s end'") == PackedStringArray(["world.anubis_result", "text"]), "quoted strings are not flag names")
 
 	if _failures == 0:
 		print("StoryExpr: %d checks, 0 failures" % _checks)

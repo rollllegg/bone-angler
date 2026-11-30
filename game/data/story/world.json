@@ -8,6 +8,18 @@
       "default": "",
       "type": "string"
     },
+    "world.anubis_waiting": {
+      "default": false,
+      "type": "bool"
+    },
+    "world.fish_codex_complete": {
+      "default": false,
+      "type": "bool"
+    },
+    "world.guest_stories_resolved": {
+      "default": false,
+      "type": "bool"
+    },
     "world.hades_rampage": {
       "default": false,
       "type": "bool"
@@ -33,6 +45,10 @@
       "type": "bool"
     },
     "world.orpheus_reunion": {
+      "default": false,
+      "type": "bool"
+    },
+    "world.perfect_ending_ready": {
       "default": false,
       "type": "bool"
     },

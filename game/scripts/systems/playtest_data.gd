@@ -1,27 +1,30 @@
 extends RefCounted
+
+const Language := preload("res://scripts/localization/game_language.gd")
 ## Fishing, QTE and potion configurations from the Feishu playtest specifications.
 
 enum Attribute { WISDOM, EMOTION, WILL }
 enum Bait { DEFAULT, WISDOM, EMOTION, WILL, VARIANT }
+enum Hook { SMALL, LARGE }
 
 const Alchemy := preload("res://scripts/systems/alchemy_rules.gd")
 const POTIONS := Alchemy.POTIONS
 const RULES_VERSION := 20
 
 const FISH := [
-	{"id": "fish_01", "name": "灰鳞鱼", "essence": "灰鳞原液", "primary_stat": Attribute.WISDOM, "cm": Vector2(2, 6), "water": [25, 0], "tier": 0},
-	{"id": "fish_02", "name": "冥河鲫", "essence": "冥河原液", "primary_stat": Attribute.EMOTION, "cm": Vector2(8, 12), "water": [20, 10], "tier": 0},
-	{"id": "fish_03", "name": "幽灯鱼", "essence": "幽灯原液", "primary_stat": Attribute.WILL, "cm": Vector2(18, 28), "water": [15, 15], "tier": 1},
-	{"id": "fish_04", "name": "链颌鱼", "essence": "链颌原液", "primary_stat": Attribute.WILL, "cm": Vector2(40, 60), "water": [0, 20], "tier": 1},
-	{"id": "fish_05", "name": "渡魂鲶", "essence": "渡魂原液", "primary_stat": Attribute.EMOTION, "cm": Vector2(90, 120), "water": [0, 15], "tier": 2},
-	{"id": "fish_06", "name": "墨眼鳉", "essence": "墨眼原液", "primary_stat": Attribute.WISDOM, "cm": Vector2(3, 7), "water": [20, 0], "tier": 0},
-	{"id": "fish_07", "name": "泪纹鲦", "essence": "泪纹原液", "primary_stat": Attribute.EMOTION, "cm": Vector2(9, 15), "water": [15, 10], "tier": 0},
-	{"id": "fish_08", "name": "回声鳊", "essence": "息执原液", "primary_stat": Attribute.WILL, "cm": Vector2(22, 34), "water": [0, 15], "tier": 1},
-	{"id": "fish_09", "name": "镜骨鲈", "essence": "镜骨原液", "primary_stat": Attribute.WISDOM, "cm": Vector2(45, 65), "water": [0, 10], "tier": 1},
-	{"id": "fish_10", "name": "负碑鳢", "essence": "负碑原液", "primary_stat": Attribute.WISDOM, "cm": Vector2(95, 130), "water": [0, 5], "tier": 2},
+	{"id": "fish_01", "name": "灰鳞鱼", "essence": "灰鳞原液", "primary_stat": Attribute.WISDOM, "cm": Vector2(2, 6), "water": [15, 0], "tier": 0},
+	{"id": "fish_02", "name": "冥河鲫", "essence": "冥河原液", "primary_stat": Attribute.EMOTION, "cm": Vector2(8, 12), "water": [15, 5], "tier": 0},
+	{"id": "fish_03", "name": "幽灯鱼", "essence": "幽灯原液", "primary_stat": Attribute.WILL, "cm": Vector2(18, 28), "water": [15, 5], "tier": 1},
+	{"id": "fish_04", "name": "链颌鱼", "essence": "链颌原液", "primary_stat": Attribute.WILL, "cm": Vector2(40, 60), "water": [0, 17], "tier": 1},
+	{"id": "fish_05", "name": "渡魂鲶", "essence": "渡魂原液", "primary_stat": Attribute.EMOTION, "cm": Vector2(90, 120), "water": [0, 17], "tier": 2},
+	{"id": "fish_06", "name": "墨眼鳉", "essence": "墨眼原液", "primary_stat": Attribute.WISDOM, "cm": Vector2(3, 7), "water": [15, 0], "tier": 0},
+	{"id": "fish_07", "name": "泪纹鲦", "essence": "泪纹原液", "primary_stat": Attribute.EMOTION, "cm": Vector2(9, 15), "water": [15, 5], "tier": 0},
+	{"id": "fish_08", "name": "回声鳊", "essence": "息执原液", "primary_stat": Attribute.WILL, "cm": Vector2(22, 34), "water": [0, 17], "tier": 1},
+	{"id": "fish_09", "name": "镜骨鲈", "essence": "镜骨原液", "primary_stat": Attribute.WISDOM, "cm": Vector2(45, 65), "water": [0, 17], "tier": 1},
+	{"id": "fish_10", "name": "负碑鳢", "essence": "负碑原液", "primary_stat": Attribute.WISDOM, "cm": Vector2(95, 130), "water": [0, 17], "tier": 2},
 	# Fish indices are saved in catches and essence inventories.
 	{"id": "fish_01_variant", "name": "巨刺灰鳞鱼", "essence": "巨刺原液", "cm": Vector2(30, 38), "water": [0, 0], "tier": -1},
-	{"id": "fish_11", "name": "静鳍鳅", "essence": "息执原液", "primary_stat": Attribute.WILL, "cm": Vector2(10, 18), "water": [5, 0], "tier": 0},
+	{"id": "fish_11", "name": "静鳍鳅", "essence": "息执原液", "primary_stat": Attribute.WILL, "cm": Vector2(10, 18), "water": [15, 0], "tier": 0},
 ]
 const VARIANT := 10
 const RIVER_CARP := 1
@@ -32,8 +35,8 @@ const CHAIN := 3
 const SIZE_NAMES := ["小型", "正常", "大型", "异变"]
 const SIZE_WEIGHTS := [20.0, 65.0, 15.0]
 const RODS := ["短杆／浅水", "长杆／深水"]
-const HOOKS := ["小号钩", "中号钩", "大号钩"]
-const HOOK_WEIGHTS := [Vector3(4, 1, 0.1), Vector3(1, 4, 1), Vector3(0.1, 1, 4)]
+const HOOKS := ["小号钩", "大号钩"]
+const HOOK_WEIGHTS := [Vector3(4, 1, 0.1), Vector3(0.1, 1, 4)]
 const GRIP_CAPACITY := 10
 const GRIP_QUICK_REPAIR_DURABILITY := 5
 const GRIP_QUICK_REPAIR_COST := 6
@@ -50,18 +53,20 @@ const LEGACY_BAIT_MAPS := {
 	12: [0, 0, 0, 0, 1, 2, 3, 1, 2, 3, 4, 0],
 	16: [0, 0, 0, 0, 1, 2, 3, 3, 2, 1, 2, 3, 1, 1, 4, 0],
 }
-const VARIANT_CHANCE := 0.20
+const VARIANT_CHANCE := 0.40
+# The ordinary branch totals 60: three shared fish at 5 and five deep-only fish at 9.
+const VARIANT_DEEP_ONLY_WEIGHT := 9.0
 const BITE_MIN := 5.0
 const BITE_MODE := 5.0
 const BITE_MAX := 8.0
 const STARTING_COINS := 40
 const STARTING_BAIT := 10
 const BAIT_PRICES := [2, 4, 4, 4, 8]
-const STEADY_CHARM := 5
+const STEADY_CHARM := 4
 const CHARM_LIMIT := 2
 const DEVICES := [
 	["短杆", 40], ["长杆", 160],
-	["小号钩", 20], ["中号钩", 50], ["大号钩", 50],
+	["小号钩", 20], ["大号钩", 50],
 	["稳魂指骨", 70],
 ]
 const ARRIVAL_MIN := 20.0
@@ -82,7 +87,7 @@ const FISH_TEXTURES := {
 	"fish_11": preload("res://assets/art/fish/fish_11.png"),
 }
 const ROD_DESCS := ["浅水区 · 1 个指骨挂槽", "深水区 · 2 个指骨挂槽"]
-const HOOK_DESCS := ["偏向小型鱼获", "偏向正常体型", "偏向大型鱼获"]
+const HOOK_DESCS := ["偏向小型鱼获", "偏向大型鱼获"]
 const STAT_NAMES := ["智慧", "情感", "意志"]
 const STAT_COLORS := [Color("4eb8f7"), Color("f05b73"), Color("f2bc46")]
 const TRAVEL := [0.80, 0.68, 0.56]
@@ -127,7 +132,7 @@ const SOULS := [
 	["只差一句安慰的裁缝", Vector3i(8, 6, 6)],
 	["忘了自己为何守誓的人", Vector3i(1, 3, 1)],
 	["凡事都要算到尽头的占卜师", Vector3i(10, 7, 7)],
-	["死守已经作废命令的卫兵", Vector3i(6, 7, 9)],
+	["绝不投降的士兵", Vector3i(6, 7, 9)],
 	["弄丢钥匙的锁匠", Vector3i(4, 9, 7)],
 	["收起风筝的纸匠", Vector3i(8, 5, 4)],
 	["走错站台的检票员", Vector3i(7, 9, 3)],
@@ -137,7 +142,7 @@ const SOULS := [
 	["舍不得拆信的抄写员", Vector3i(7, 10, 6)],
 	["找不到旧地图的测绘员", Vector3i(3, 9, 3)],
 	["等不到换班的守塔人", Vector3i(6, 9, 8)],
-	["怕忘了潮声的采珠人", Vector3i(6, 10, 7)],
+	["对前任念念不忘的男人", Vector3i(6, 10, 7)],
 	["把账簿带过河的伙计", Vector3i(9, 7, 5)],
 	["还在等开场的报幕员", Vector3i(6, 9, 2)],
 	["抱着空盆的花匠", Vector3i(5, 4, 5)],
@@ -148,10 +153,10 @@ const SOULS := [
 	["害怕钟声停下的敲钟人", Vector3i(3, 5, 1)],
 	["殉情的琴手", Vector3i(8, 10, 1)],
 ]
-# Start with cases that have simple shallow-water solutions.
+# Active pool of ordinary guests (retired entries remain in SOULS for save compatibility).
 const SOUL_ORDER := [
-	1, 2, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 8, 0,
-	23, 6, 24, 7, 25, 26, 11, 27, 28, 29, 4,
+	1, 2, 28, 22, 21, 11,
+	19, 24, 17, 4, 29, 7,
 ]
 const LEGACY_POTION_NAMES := {"potion_01": "启明药", "potion_02": "通情药", "potion_03": "明志药", "potion_04": "锐志药", "potion_05": "澄心药", "potion_07": "锐思药", "potion_29": "清执药", "potion_30": "淡情药", "potion_31": "回情药", "potion_32": "明识药", "potion_33": "碑铭药", "potion_08": "暖心药", "potion_09": "共鸣药", "potion_10": "柔韧药", "potion_11": "感性药", "potion_13": "博识药", "potion_34": "忘忧药", "potion_35": "平情药", "potion_36": "忆情药", "potion_37": "知情药", "potion_38": "怀识药", "potion_14": "定志药", "potion_15": "决心药", "potion_16": "归心药", "potion_18": "稳识药", "potion_39": "息念药", "potion_40": "静志药", "potion_41": "余响药", "potion_42": "坚识药", "potion_43": "守碑药", "potion_19": "铁志药", "potion_20": "渡厄药", "potion_22": "明断药", "potion_44": "冷志药", "potion_45": "断情药", "potion_46": "残志药", "potion_47": "砺志药", "potion_48": "刻志药", "potion_23": "浓情药", "potion_25": "慧情药", "potion_49": "释念药", "potion_50": "缓情药", "potion_51": "返情药", "potion_52": "通魂药", "potion_53": "渡忆药", "potion_28": "极识药", "potion_54": "寒识药", "potion_55": "绝情药", "potion_56": "离执药", "potion_57": "洞识药", "potion_58": "碑悟药", "potion_59": "寂念药", "potion_60": "淡念药", "potion_61": "空响药", "potion_62": "澄识药", "potion_63": "卸执药", "potion_64": "忘情药", "potion_65": "息响药", "potion_66": "冷思药", "potion_67": "淡铭药", "potion_68": "叠响药", "potion_69": "映响药", "potion_70": "碑响药", "potion_71": "明镜药", "potion_72": "照铭药", "potion_73": "双碑药", "potion_74": "清识药", "potion_75": "温情药", "potion_76": "缓志药", "potion_77": "敛锋药", "potion_78": "栖情药", "potion_79": "三息药", "potion_80": "宁情药", "potion_81": "寂响药", "potion_82": "静识药", "potion_83": "息碑药", "potion_84": "澄骨药", "potion_85": "息志药"}
 
@@ -181,16 +186,16 @@ static func bait_hint(index: int, include_targets: bool = false) -> String:
 	if index == Bait.DEFAULT:
 		return "通用基础鱼饵"
 	if index == VARIANT_BAIT:
-		return "深水巨刺出现率 20%；需先解锁异刺工艺"
+		return Language.text("深水巨刺出现率 %.0f%%。需先解锁异刺工艺。") % (VARIANT_CHANCE * 100.0)
 	if not ATTRIBUTE_BAITS.has(index):
 		return ""
-	var hint := "%s方向的正反两类鱼，权重 ×3" % STAT_NAMES[ATTRIBUTE_BAITS[index].x]
+	var hint := Language.text("%s方向的正反两类鱼，权重 ×3") % Language.text(STAT_NAMES[ATTRIBUTE_BAITS[index].x])
 	if include_targets:
 		var names := PackedStringArray()
 		for species in FISH.size():
 			if bait_matches_fish(index, species):
-				names.append(FISH[species].name)
-		hint += "\n" + "、".join(names)
+				names.append(Language.text(FISH[species].name))
+		hint += "\n" + Language.text("、").join(names)
 	return hint
 
 
@@ -204,7 +209,7 @@ static func size_label(catch: Dictionary) -> String:
 			length = maxf(length, bounds.y + 0.1)
 		3:
 			length = maxf(length, bounds.x + 0.1)
-	return "%s %.1f cm" % [SIZE_NAMES[catch.size], length]
+	return "%s %.1f cm" % [Language.text(SIZE_NAMES[catch.size]), length]
 
 
 static func recipe(first: int, second: int) -> Dictionary:
@@ -231,8 +236,8 @@ static func effect_text(effect: Vector3i) -> String:
 	var values := PackedStringArray()
 	for index in 3:
 		var number := effect[index]
-		values.append("%s %s%d" % [STAT_NAMES[index], "+" if number > 0 else "", number])
-	return "　".join(values)
+		values.append("%s %s%d" % [Language.text(STAT_NAMES[index]), "+" if number > 0 else "", number])
+	return Language.text("　").join(values)
 
 
 static func essence_source(species: int) -> int:

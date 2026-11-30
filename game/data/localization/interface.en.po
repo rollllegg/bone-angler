@@ -1,0 +1,3227 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. scenes/fishing/fishing_practice.tscn
+msgid "骨灰级钓手  /  钓鱼 QTE 原型"
+msgstr "Skeletons Have Incredible Fishing Talent / Fishing Practice"
+
+#. scenes/fishing/fishing_practice.tscn
+msgid "冥河边，练一手。"
+msgstr "Practice by the river."
+
+#. scenes/fishing/fishing_practice.tscn
+msgid "看清字母，依序输入；记住顺序，就能更快拉起下一条鱼。"
+msgstr "Type the letters in order. Remember the sequence to reel in the next fish faster."
+
+#. scenes/fishing/fishing_practice.tscn
+msgid "本次得分"
+msgstr "Score"
+
+#. scenes/fishing/fishing_practice.tscn
+msgid "鱼上钩了！"
+msgstr "Fish on!"
+
+#. scenes/fishing/fishing_practice.tscn
+msgid "0 / 4 字母"
+msgstr "0 / 4 letters"
+
+#. scenes/fishing/fishing_practice.tscn
+msgid "按下泡泡里的字母，也可以凭记忆提前连打"
+msgstr "Type the letters in the bubbles, or get ahead if you remember the word."
+
+#. scenes/fishing/fishing_practice.tscn
+msgid "01  逐字输入       02  提前抢答       03  完整单词 +1 分"
+msgstr "01  Type each letter       02  Get ahead       03  Complete a word for +1"
+
+#. scenes/fishing/fishing_practice.tscn
+msgid "输错回到首字母，已得分数保留。大小写均可，长按不会连续输入。"
+msgstr "A wrong letter resets the word. Your score stays. Case doesn't matter. Held keys don't repeat."
+
+#. scenes/fishing/fishing_practice.tscn
+msgid "重新练习 · 清零"
+msgstr "Reset Score"
+
+#. scenes/fishing/fishing_practice.tscn
+msgid "自由练习 / 无时限 / 英文字母键"
+msgstr "Practice / No Timer / A–Z"
+
+#. scenes/main.tscn
+msgid "Q 冥河岸"
+msgstr "Q Riverbank"
+
+#. scenes/main.tscn
+msgid "E 冥府大门"
+msgstr "E Underworld Gate"
+
+#. scenes/main.tscn
+msgid "组装 / 拆解"
+msgstr "Assemble / Dismantle"
+
+#. scenes/main.tscn
+msgid "字母钓鱼"
+msgstr "Letter Fishing"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "？？？"
+msgstr "???"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "纯炼制药"
+msgstr "Brew Potions"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "强化成品"
+msgstr "Enhance Potions"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "浓缩的灵魂 ×0"
+msgstr "Soul Concentrate ×0"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "每炉 3 份 → 1 剂"
+msgstr "3 essences → 1 potion"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "可强化药剂 · 每剂仅可强化一次"
+msgstr "Enhance each potion once"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "暂无可强化的成品药。"
+msgstr "No potions available to enhance."
+
+#. scripts/demo/alchemy_panel.gd
+msgid "强化预览"
+msgstr "Enhancement Preview"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "请从左侧选择一剂药"
+msgstr "Choose a potion on the left"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "选择调整属性"
+msgstr "Choose a stat"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "选择增减方向"
+msgstr "Choose an adjustment"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "+1  提升"
+msgstr "+1  Increase"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "-1  降低"
+msgstr "-1  Decrease"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "强化前"
+msgstr "Before"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "强化后"
+msgstr "After"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "消耗 1 份浓缩的灵魂 · 确认强化"
+msgstr "Enhance · Costs 1 Soul Concentrate"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "WASD 选原液　空格／F 炼制　Shift 切换页签　C 返回河岸"
+msgstr "WASD Select  ·  Space/F Brew  ·  Shift Switch  ·  C Back"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "WASD 选药　X 切属性　V 切增减　空格 强化　Shift 切换页签　C 返回"
+msgstr "WASD Select  ·  X Stat  ·  V ±1  ·  Space Enhance  ·  Shift Switch  ·  C Back"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "浓缩的灵魂 ×%d"
+msgstr "Soul Concentrate ×%d"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "原液 %d 份　成品 %d 剂"
+msgstr "Essence %d   Potions %d"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "%d级材料 · 可炼 %d 剂"
+msgstr "Tier %d · Makes %d"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "尚未捕获 · 可炼 %d 剂"
+msgstr "Undiscovered · Makes %d"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "暂无可强化成品"
+msgstr "No potions to enhance"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "%s · %d级材料"
+msgstr "%s · Tier %d"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "消耗同种原液 3 份，每炉必得一剂成品。\n库存 %d 份，可炼 %d 剂，尾料 %d 份。"
+msgstr "Brew 3 matching essences to make one potion.\nStock: %d   Can brew: %d   Left over: %d"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "捕获对应鱼种后解锁药效预览。"
+msgstr "Catch the source fish to reveal potion effects."
+
+#. scripts/demo/alchemy_panel.gd
+msgid "%s · %d级"
+msgstr "%s · Tier %d"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "概率待发现"
+msgstr "Odds unknown"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "强化完成，已更新一剂药效。"
+msgstr "The potion has been enhanced."
+
+#. scripts/demo/alchemy_panel.gd
+msgid "原液库存 · 鱼获捕获后自动入库"
+msgstr "Essence Stock · Added automatically when you catch fish"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "可能产物 · 药效固定"
+msgstr "Possible Potions · Fixed effects"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "空格 / F  消耗 3 份原液炼制"
+msgstr "Space / F  Brew with 3 essences"
+
+#. scripts/demo/alchemy_panel.gd
+msgid "炼制完成：%s ×1"
+msgstr "Brewed 1 × %s"
+
+#. scripts/demo/codex_panel.gd
+msgid "全部"
+msgstr "All"
+
+#. scripts/demo/codex_panel.gd
+msgid "已炼"
+msgstr "Brewed"
+
+#. scripts/demo/codex_panel.gd
+msgid "升智"
+msgstr "Wis +"
+
+#. scripts/demo/codex_panel.gd
+msgid "降智"
+msgstr "Wis −"
+
+#. scripts/demo/codex_panel.gd
+msgid "升情"
+msgstr "Emo +"
+
+#. scripts/demo/codex_panel.gd
+msgid "降情"
+msgstr "Emo −"
+
+#. scripts/demo/codex_panel.gd
+msgid "升意"
+msgstr "Will +"
+
+#. scripts/demo/codex_panel.gd
+msgid "降意"
+msgstr "Will −"
+
+#. scripts/demo/codex_panel.gd
+msgid "图鉴"
+msgstr "Codex"
+
+#. scripts/demo/codex_panel.gd
+msgid "冥河图鉴"
+msgstr "River Codex"
+
+#. scripts/demo/codex_panel.gd
+msgid "收起图鉴"
+msgstr "Collapse Codex"
+
+#. scripts/demo/codex_panel.gd
+msgid "当前来客"
+msgstr "Current Guest"
+
+#. scripts/demo/codex_panel.gd
+msgid "选择上一页图鉴"
+msgstr "Previous Codex Page"
+
+#. scripts/demo/codex_panel.gd
+msgid "鱼类"
+msgstr "Fish"
+
+#. scripts/demo/codex_panel.gd
+msgid "成品药"
+msgstr "Potions"
+
+#. scripts/demo/codex_panel.gd
+msgid "选择下一页图鉴"
+msgstr "Next Codex Page"
+
+#. scripts/demo/codex_panel.gd
+msgid "当前筛选暂无已发现成品"
+msgstr "No discoveries match this filter"
+
+#. scripts/demo/codex_panel.gd
+msgid "展开图鉴"
+msgstr "Expand Codex"
+
+#. scripts/demo/codex_panel.gd
+msgid "Q / E 切图鉴　WASD 选成品　首行 W 筛选　Tab 收起"
+msgstr "Q/E Page   WASD Select   W Top Row: Filter   Tab Close"
+
+#. scripts/demo/codex_panel.gd
+msgid "Q / E 切图鉴　WASD 选择条目　Tab 收起"
+msgstr "Q/E Page   WASD Select   Tab Close"
+
+#. scripts/demo/codex_panel.gd
+msgid "A / D 选分类　S / 空格 回成品列表　Q / E 切图鉴"
+msgstr "A/D Filter   S/Space Back   Q/E Page"
+
+#. scripts/demo/codex_panel.gd
+msgid "成品"
+msgstr "Potions"
+
+#. scripts/demo/codex_panel.gd
+msgid "★ 特殊中和"
+msgstr "★ Special Balance"
+
+#. scripts/demo/codex_panel.gd
+msgid "当前筛选暂无已解锁记录"
+msgstr "No unlocked entries match this filter"
+
+#. scripts/demo/codex_panel.gd
+msgid "累计捕获 %d 次"
+msgstr "Times caught: %d"
+
+#. scripts/demo/codex_panel.gd
+msgid "最大体长 %s"
+msgstr "Largest: %s"
+
+#. scripts/demo/codex_panel.gd
+msgid "深水 + %s（%.0f%% 触发）"
+msgstr "Deep + %s (%.0f%%)"
+
+#. scripts/demo/codex_panel.gd
+msgid "真名捕获"
+msgstr "True Name Catch"
+
+#. scripts/demo/codex_panel.gd
+msgid "浅水"
+msgstr "Shallow"
+
+#. scripts/demo/codex_panel.gd
+msgid "深水"
+msgstr "Deep"
+
+#. scripts/demo/codex_panel.gd
+msgid "产出 %s · %d级材料"
+msgstr "Yields %s · Tier %d"
+
+#. scripts/demo/codex_panel.gd
+msgid "捕获后直接获得 3 份原液。"
+msgstr "Each catch yields 3 essence."
+
+#. scripts/demo/codex_panel.gd
+msgid "小型 2 份／正常 3 份／大型 4 份，捕获后直接入库。"
+msgstr "Small: 2   Regular: 3   Large: 4. Added on catch."
+
+#. scripts/demo/codex_panel.gd
+msgid "未捕获"
+msgstr "Uncaught"
+
+#. scripts/demo/codex_panel.gd
+msgid "尚未在冥河捕获该鱼种"
+msgstr "This fish has yet to be caught in the river."
+
+#. scripts/demo/codex_panel.gd
+msgid "捕获后解锁水域、鱼饵和材料信息。"
+msgstr "Catch it to reveal habitat, bait, and materials."
+
+#. scripts/demo/codex_panel.gd
+msgid "水域与权重"
+msgstr "Habitat and Odds"
+
+#. scripts/demo/codex_panel.gd
+msgid "适配鱼饵"
+msgstr "Matching Bait"
+
+#. scripts/demo/codex_panel.gd
+msgid "药材等级"
+msgstr "Essence Tier"
+
+#. scripts/demo/codex_panel.gd
+msgid "%s 权重 %d（%.1f%%）"
+msgstr "%s: weight %d (%.1f%%)"
+
+#. scripts/demo/codex_panel.gd
+msgid " 不出"
+msgstr ": absent"
+
+#. scripts/demo/codex_panel.gd
+msgid " · 以下为未经强化的固定药效"
+msgstr " · Base potion effects"
+
+#. scripts/demo/codex_panel.gd
+msgid "材料鱼种"
+msgstr "Source Fish"
+
+#. scripts/demo/codex_panel.gd
+msgid "未发现成品 #%02d"
+msgstr "Undiscovered Potion #%02d"
+
+#. scripts/demo/codex_panel.gd
+msgid "在炼药台消耗三份同种原液炼制。\n首次炼出后解锁固定药效和材料鱼种。"
+msgstr "Brew 3 matching essences at the alchemy bench.\nThe first brew reveals effects and source fish."
+
+#. scripts/demo/codex_panel.gd
+msgid "异变"
+msgstr "Variant"
+
+#. scripts/demo/codex_panel.gd
+msgid "浅·深"
+msgstr "Both"
+
+#. scripts/demo/codex_panel.gd
+msgid "深水异变"
+msgstr "Deep-water Variant"
+
+#. scripts/demo/codex_panel.gd
+msgid "浅·深双域"
+msgstr "Shallow and Deep"
+
+#. scripts/demo/codex_panel.gd
+msgid "浅水专属"
+msgstr "Shallow Only"
+
+#. scripts/demo/codex_panel.gd
+msgid "深水专属"
+msgstr "Deep Only"
+
+#. scripts/demo/codex_panel.gd
+msgid "限定饵：%s"
+msgstr "Required bait: %s"
+
+#. scripts/demo/codex_panel.gd
+msgid "适配属性饵：无（通用 %s）"
+msgstr "No stat bait. Use %s."
+
+#. scripts/demo/codex_panel.gd
+msgid "属性饵 ×%d：%s"
+msgstr "Stat bait ×%d: %s"
+
+#. scripts/demo/codex_panel.gd
+msgid "智"
+msgstr "WIS"
+
+#. scripts/demo/codex_panel.gd
+msgid "情"
+msgstr "EMO"
+
+#. scripts/demo/codex_panel.gd
+msgid "意"
+msgstr "WILL"
+
+#. scripts/demo/codex_panel.gd
+msgid "平衡"
+msgstr "Balance"
+
+#. scripts/demo/day_report_panel.gd
+msgid "第 %d 天 · 收工"
+msgstr "Day %d · End of Shift"
+
+#. scripts/demo/day_report_panel.gd
+msgid "接待已经结束。以下后果会在收工后陆续传来。"
+msgstr "Your shift is over. Word of what happened will reach you after hours."
+
+#. scripts/demo/day_report_panel.gd
+msgid "今天没有特殊来客。"
+msgstr "No special guests visited today."
+
+#. scripts/demo/day_report_panel.gd
+msgid "特殊来客"
+msgstr "Special Guest"
+
+#. scripts/demo/day_report_panel.gd
+msgid "查看整局结局"
+msgstr "View Ending"
+
+#. scripts/demo/day_report_panel.gd
+msgid "继续接待"
+msgstr "Keep Serving"
+
+#. scripts/demo/day_report_panel.gd
+msgid "进入第 %d 天"
+msgstr "Start Day %d"
+
+#. scripts/demo/demo.gd
+msgid "捕获鱼后原液自动入库。在炼药台选一种原液，消耗三份炼成一剂固定药效的成品。"
+msgstr "Your catch goes straight into essence stock. Brew three matching essences into one potion at the alchemy bench."
+
+#. scripts/demo/demo.gd
+msgid "离开河岸也会继续候鱼。看到红色 ! 后，3 秒内按 Q 返回河岸开拉。"
+msgstr "Fish still bite while you're away. When the red ! appears, press Q within 3 seconds to return and reel in."
+
+#. scripts/demo/demo.gd
+msgid "这位来客有属性偏高。可用静鳍鳅、泪纹鲦或墨眼鳉炼出的药剂调回目标区间。"
+msgstr "One of this guest's stats is too high. Try a potion brewed from Stillfin Loach, Tearstripe Dace, or Inkeye Killifish."
+
+#. scripts/demo/demo.gd
+msgid "按 Q / E 前往市场补饵或升级钓组。握柄耐久归零后，可在市场临修或整修。"
+msgstr "Use Q or E to reach the Market for bait and upgrades. Repair a worn-out grip there."
+
+#. scripts/demo/demo.gd
+msgid "获得了「浓缩的灵魂」。到炼药台的「强化成品」，可将一剂药的任一属性微调 ±1。"
+msgstr "You found Soul Concentrate. Under Enhance Potions, use it to change one effect by ±1."
+
+#. scripts/demo/demo.gd
+msgid "点击立绘上的可疑处调查。留意对话中的名字，可以用右下角的按钮呼唤真名。"
+msgstr "Click anything unusual in the portrait. Listen for the guest's name, then use the button at the bottom right to call it out."
+
+#. scripts/demo/demo.gd
+msgid "按 Tab 暂停并打开「冥河图鉴」，可查鱼种分布、已发现的成品药和对应的材料鱼种。"
+msgstr "Press Tab to open the River Codex. Look up habitats, discovered potions, and their source fish."
+
+#. scripts/demo/demo.gd
+msgid "上一个地点"
+msgstr "Previous Location"
+
+#. scripts/demo/demo.gd
+msgid "下一个地点"
+msgstr "Next Location"
+
+#. scripts/demo/demo.gd
+msgid "下一个地点（E）"
+msgstr "Next Location (E)"
+
+#. scripts/demo/demo.gd
+msgid "河岸"
+msgstr "River"
+
+#. scripts/demo/demo.gd
+msgid "接待"
+msgstr "Reception"
+
+#. scripts/demo/demo.gd
+msgid "炼药"
+msgstr "Brew"
+
+#. scripts/demo/demo.gd
+msgid "市场"
+msgstr "Market"
+
+#. scripts/demo/demo.gd
+msgid "钓组装备"
+msgstr "Fishing Rig"
+
+#. scripts/demo/demo.gd
+msgid "Shift 换件"
+msgstr "Shift  Swap"
+
+#. scripts/demo/demo.gd
+msgid "竿体"
+msgstr "Rod"
+
+#. scripts/demo/demo.gd
+msgid "鱼钩"
+msgstr "Hook"
+
+#. scripts/demo/demo.gd
+msgid "握柄"
+msgstr "Grip"
+
+#. scripts/demo/demo.gd
+msgid "鱼饵"
+msgstr "Bait"
+
+#. scripts/demo/demo.gd
+msgid "X  收竿"
+msgstr "X  Reel In"
+
+#. scripts/demo/demo.gd
+msgid "空格  抛竿"
+msgstr "Space  Cast"
+
+#. scripts/demo/demo.gd
+msgid "更换部件"
+msgstr "Swap Part"
+
+#. scripts/demo/demo.gd
+msgid "调配药剂列表"
+msgstr "Potion List"
+
+#. scripts/demo/demo.gd
+msgid "W / S  选药剂"
+msgstr "W / S  Select"
+
+#. scripts/demo/demo.gd
+msgid "暂无成品药\n按 E 前往炼药台，用三份原液炼药"
+msgstr "No potions yet.\nPress E to brew with 3 essences."
+
+#. scripts/demo/demo.gd
+msgid "点击上方药剂查看属性变化预览"
+msgstr "Choose a potion to preview its effects"
+
+#. scripts/demo/demo.gd
+msgid "空格  端上所选药剂"
+msgstr "Space  Serve Potion"
+
+#. scripts/demo/demo.gd
+msgid "F 继续"
+msgstr "F Continue"
+
+#. scripts/demo/demo.gd
+msgid "F 显示全文"
+msgstr "F Show all"
+
+#. scripts/demo/ending_screen.gd
+msgid "显示全文"
+msgstr "Show all"
+
+#. scripts/demo/demo.gd
+msgid "门前等候"
+msgstr "Queue"
+
+#. scripts/demo/demo.gd
+msgid "暂无人排队等候"
+msgstr "No guests waiting"
+
+#. scripts/demo/demo.gd
+msgid "A / D 移动查看"
+msgstr "A / D Browse"
+
+#. scripts/demo/demo.gd
+msgid "等待用药"
+msgstr "Awaiting a Potion"
+
+#. scripts/demo/demo.gd
+msgid "Shift  放行"
+msgstr "Shift  Admit"
+
+#. scripts/demo/demo.gd
+msgid "已暂停"
+msgstr "Paused"
+
+#. scripts/demo/demo.gd
+msgid "F  保存游戏"
+msgstr "F  Save"
+
+#. scripts/demo/demo.gd
+msgid "R  读取存档"
+msgstr "R  Load"
+
+#. scripts/demo/demo.gd
+msgid "T  返回封面"
+msgstr "T  Title"
+
+#. scripts/demo/demo.gd
+msgid "G  设置"
+msgstr "G  Settings"
+
+#. scripts/demo/demo.gd
+msgid "Esc 继续　Tab 图鉴"
+msgstr "Esc Resume   Tab Codex"
+
+#. scripts/demo/demo.gd
+msgid "引导完成 · 自由值班"
+msgstr "Tutorial Complete · Your Shift Begins"
+
+#. scripts/demo/demo.gd
+msgid "钓鱼获得原液，三份同种原液炼一剂药。\n按 Q / E 切换地点，Tab 暂停查图鉴。"
+msgstr "Catch fish for essence. Brew three matching essences into one potion.\nUse Q/E to switch locations and Tab to open the Codex."
+
+#. scripts/demo/demo.gd
+msgid "去炼药台"
+msgstr "Go to the Alchemy Bench"
+
+#. scripts/demo/demo.gd
+msgid "鱼获已自动转换为原液。\n点击顶部「炼药」，或从接待窗口按 E。"
+msgstr "Your catch was converted to essence.\nClick Brew at the top or press E from Reception."
+
+#. scripts/demo/demo.gd
+msgid "切到纯炼制药"
+msgstr "Open Brew Potions"
+
+#. scripts/demo/demo.gd
+msgid "按 Shift 或点击「纯炼制药」。"
+msgstr "Press Shift or click Brew Potions."
+
+#. scripts/demo/demo.gd
+msgid "选择冥河原液"
+msgstr "Select Acheron Essence"
+
+#. scripts/demo/demo.gd
+msgid "选中左侧的冥河原液。三份同种原液可炼一剂。"
+msgstr "Choose Acheron Essence on the left. Three matching essences make one potion."
+
+#. scripts/demo/demo.gd
+msgid "炼制成品药"
+msgstr "Brew a Potion"
+
+#. scripts/demo/demo.gd
+msgid "消耗三份冥河原液炼药。\n暖心药与升阶的通情药都能完成这位邮差的需求。"
+msgstr "Brew three Acheron Essences.\nEither Hearthwarm or Empathy will help the postman."
+
+#. scripts/demo/demo.gd
+msgid "点击顶部「河岸」，回到水边抛竿。"
+msgstr "Click River at the top to cast again."
+
+#. scripts/demo/demo.gd
+msgid "点击顶部「河岸」，回到水边继续钓鱼。"
+msgstr "Click River at the top to keep fishing."
+
+#. scripts/demo/demo.gd
+msgid "鱼已上钩！看到红色 ! 后，3 秒内按 Q 返回河岸。"
+msgstr "A fish is on! Press Q within 3 seconds when the red ! appears."
+
+#. scripts/demo/demo.gd
+msgid "回到河岸"
+msgstr "Return to the River"
+
+#. scripts/demo/demo.gd
+msgid "入水点到达虚线边界时，照右侧箭头点按一次，与鱼的拉扯方向相反。"
+msgstr "As the line reaches the dashed edge, tap the indicated direction once, opposite the fish's pull."
+
+#. scripts/demo/demo.gd
+msgid "入水点到达边界时，照右侧箭头按住方向键。\n等框下的拖拽条耗尽再松手。"
+msgstr "At the edge, hold the indicated direction.\nLet go when the drag bar runs out."
+
+#. scripts/demo/demo.gd
+msgid "到达边界时照右侧箭头按住方向键。\n等金环亮起、鱼线变金时，立刻松手！"
+msgstr "At the edge, hold the indicated direction.\nRelease as soon as the ring and line turn gold!"
+
+#. scripts/demo/demo.gd
+msgid "\n重新按住后，从这一拍继续。"
+msgstr "\nHold the direction again to continue this beat."
+
+#. scripts/demo/demo.gd
+msgid "\n金环已经亮起，鱼线变金。现在松手！"
+msgstr "\nThe ring and line are gold. Release now!"
+
+#. scripts/demo/demo.gd
+msgid "，松开按键后重练本拍。"
+msgstr ". Release the key to retry this beat."
+
+#. scripts/demo/demo.gd
+msgid "点拉"
+msgstr "Quick Pull"
+
+#. scripts/demo/demo.gd
+msgid "持续绷线"
+msgstr "Hold the Line"
+
+#. scripts/demo/demo.gd
+msgid "猛冲时松手"
+msgstr "Release on Surge"
+
+#. scripts/demo/demo.gd
+msgid "等鱼上钩"
+msgstr "Wait for a Bite"
+
+#. scripts/demo/demo.gd
+msgid "浮漂入水后稍等片刻。\n鱼咬钩后，留意河面判定框和右侧的方向箭头。"
+msgstr "Once your float lands, wait for a bite.\nWatch the frame on the water and the arrow on the right."
+
+#. scripts/demo/demo.gd
+msgid "补齐钓鱼用品"
+msgstr "Restock Your Rig"
+
+#. scripts/demo/demo.gd
+msgid "握柄没有耐久或当前鱼饵用尽时，可到市场维修或补饵。\n准备好后回河岸继续。"
+msgstr "If you run out of bait or grip durability, visit the Market.\nReturn to the river when you're ready."
+
+#. scripts/demo/demo.gd
+msgid "在河岸抛竿"
+msgstr "Cast at the River"
+
+#. scripts/demo/demo.gd
+msgid "你是冥河的骷髅引渡者，要钓鱼炼药，为来客补全灵魂。\n按 Space 或点击「抛竿」。"
+msgstr "You fish and brew potions to help souls move on.\nPress Space or click Cast."
+
+#. scripts/demo/demo.gd
+msgid "点击顶部「接待」，或从炼药台按 Q 返回接待窗口。\n邮差已在窗口等候。"
+msgstr "Click Reception at the top or press Q from the alchemy bench.\nThe postman is waiting at the window."
+
+#. scripts/demo/demo.gd
+msgid "去接待窗口"
+msgstr "Go to Reception"
+
+#. scripts/demo/demo.gd
+msgid "放行来客"
+msgstr "Admit the Guest"
+
+#. scripts/demo/demo.gd
+msgid "按 Shift 或点击「放行」。一剂达标可拿全额奖金，\n从第二剂起，每多用一剂，奖金减半。"
+msgstr "Press Shift or click Admit. One potion earns full pay.\nEach extra dose halves the payout."
+
+#. scripts/demo/demo.gd
+msgid "核对左上角的药效预览，再按 Space 或点击端药。\n把邮差的情感补到他需要的区间。"
+msgstr "Check the preview at the top left, then press Space or click Serve.\nBring the postman's Emotion into range."
+
+#. scripts/demo/demo.gd
+msgid "预览显示这剂药还不能达标。可按 C 取消，\n重新选药，或端药后继续补足没达标的属性。"
+msgstr "This potion alone won't bring the stats into range. Press C to choose another,\nor serve it and adjust the remaining stats with another potion."
+
+#. scripts/demo/demo.gd
+msgid "端上药剂"
+msgstr "Serve a Potion"
+
+#. scripts/demo/demo.gd
+msgid "选中暖心药或通情药"
+msgstr " Hearthwarm or Empathy"
+
+#. scripts/demo/demo.gd
+msgid "按 W / S 或点击%s。绿色区间是来客的目标。\n左上角的半透明预览会显示饮药后是否「→ 达标」。"
+msgstr "Press W/S or click%s. Green marks the target range.\nCheck the preview at the top left to see which stats will meet it."
+
+#. scripts/demo/demo.gd
+msgid "查看区间与药效"
+msgstr "Check Ranges and Effects"
+
+#. scripts/demo/demo.gd
+msgid "空位"
+msgstr "Empty"
+
+#. scripts/demo/demo.gd
+msgid "存档无法读取"
+msgstr "Unreadable Save"
+
+#. scripts/demo/demo.gd
+msgid "第 %d 天　渡魂币 %d"
+msgstr "Day %d   Fare Coins %d"
+
+#. scripts/demo/demo.gd
+msgid "读取失败，请选择其他存档。"
+msgstr "Load failed. Choose another save."
+
+#. scripts/demo/demo.gd
+msgid "保存失败，请重试。"
+msgstr "Save failed. Try again."
+
+#. scripts/demo/demo.gd
+msgid "已保存到存档 %d。"
+msgstr "Saved to slot %d."
+
+#. scripts/demo/demo.gd
+msgid "已删除存档 %d。"
+msgstr "Deleted save %d."
+
+#. scripts/demo/demo.gd
+msgid "删除失败，请重试。"
+msgstr "Delete failed. Try again."
+
+#. scripts/demo/demo.gd
+msgid "继续游戏"
+msgstr "Continue"
+
+#. scripts/demo/demo.gd
+msgid "暂停游戏"
+msgstr "Pause"
+
+#. scripts/demo/demo.gd
+msgid "更换竿体"
+msgstr "Swap Rod"
+
+#. scripts/demo/demo.gd
+msgid "更换鱼钩"
+msgstr "Swap Hook"
+
+#. scripts/demo/demo.gd
+msgid "握柄状态"
+msgstr "Grip Status"
+
+#. scripts/demo/demo.gd
+msgid "选择鱼饵"
+msgstr "Choose Bait"
+
+#. scripts/demo/demo.gd
+msgid "已装备"
+msgstr "Equipped"
+
+#. scripts/demo/demo.gd
+msgid "未拥有"
+msgstr "Not Owned"
+
+#. scripts/demo/demo.gd
+msgid "可装配"
+msgstr "Ready to Equip"
+
+#. scripts/demo/demo.gd
+msgid "耐久 %d / %d · 归零后可到市场维修"
+msgstr "Durability %d/%d · Repair at the Market when depleted"
+
+#. scripts/demo/demo.gd
+msgid "基础握柄"
+msgstr "Basic Grip"
+
+#. scripts/demo/demo.gd
+msgid "剧情测试　第 %d 天　等候 %d　渡魂币 %d　N 重置全部"
+msgstr "Story Lab   Day %d   Queue %d   Fare Coins %d   N Reset"
+
+#. scripts/demo/demo.gd
+msgid "第 %d 天　原液 %d　等候 %d　放行 %d / %d　渡魂币 %d"
+msgstr "Day %d   Essence %d   Queue %d   Admitted %d/%d   Fare Coins %d"
+
+#. scripts/demo/demo.gd
+msgid "有鱼上钩了，返回河岸"
+msgstr "Fish on! Return to the river"
+
+#. scripts/demo/demo.gd
+msgid "返回河岸（Q）"
+msgstr "Return to River (Q)"
+
+#. scripts/demo/demo.gd
+msgid "上一个地点（Q）"
+msgstr "Previous Location (Q)"
+
+#. scripts/demo/demo.gd
+msgid "有鱼上钩了！"
+msgstr "Fish on!"
+
+#. scripts/demo/demo.gd
+msgid "钓到了遗骨！"
+msgstr "You caught a bone!"
+
+#. scripts/demo/demo.gd
+msgid "按 Q 返回河岸"
+msgstr "Q  Return to the river"
+
+#. scripts/demo/demo.gd
+msgid "已回收遗骨 ×1"
+msgstr "Recovered 1 bone"
+
+#. scripts/demo/demo.gd
+msgid "将渡魂币放上天平"
+msgstr "Place Fare Coins on the scales"
+
+#. scripts/demo/demo.gd
+msgid "真名已解放 · 可直接放行"
+msgstr "True name revealed · Ready to admit"
+
+#. scripts/demo/demo.gd
+msgid "按 Shift 继续"
+msgstr "Shift to continue"
+
+#. scripts/demo/demo.gd
+msgid "点击可疑处调查"
+msgstr "Investigate anything unusual"
+
+#. scripts/demo/demo.gd
+msgid "F / 点击对话继续"
+msgstr "F / Click to continue"
+
+#. scripts/demo/demo.gd
+msgid "真名已解放"
+msgstr "True name revealed"
+
+#. scripts/demo/demo.gd
+msgid "用天平完成称心"
+msgstr "Weigh Your Heart"
+
+#. scripts/demo/demo.gd
+msgid "结果记入账本"
+msgstr "Recorded in the ledger"
+
+#. scripts/demo/demo.gd
+msgid "Shift  结束接待"
+msgstr "Shift  End Service"
+
+#. scripts/demo/demo.gd
+msgid "Shift  继续"
+msgstr "Shift  Continue"
+
+#. scripts/demo/demo.gd
+msgid "取消（Esc）"
+msgstr "Cancel (Esc)"
+
+#. scripts/demo/demo.gd
+msgid "拒绝入境"
+msgstr "Deny Entry"
+
+#. scripts/demo/demo.gd
+msgid "达到要求 · 可以放行"
+msgstr "Requirements met · Ready to admit"
+
+#. scripts/demo/demo.gd
+msgid "窗口空闲"
+msgstr "Window Idle"
+
+#. scripts/demo/demo.gd
+msgid "等待调配药剂"
+msgstr "Waiting for a Potion"
+
+#. scripts/demo/demo.gd
+msgid "基础服务费 %d 枚"
+msgstr "Base fee: %d coins"
+
+#. scripts/demo/demo.gd
+msgid "　首次 +%d 枚"
+msgstr "   First visit: +%d"
+
+#. scripts/demo/demo.gd
+msgid "\n个人委托：意志达到 %d　+%d 枚"
+msgstr "\nPersonal request: Will %d   +%d coins"
+
+#. scripts/demo/demo.gd
+msgid "已用 %d 剂　放行奖金 %d 枚"
+msgstr "Doses %d   Payout %d coins"
+
+#. scripts/demo/demo.gd
+msgid "\n已用 %d 剂　再次用药奖金减半"
+msgstr "\nDoses %d   Another dose halves pay"
+
+#. scripts/demo/demo.gd
+msgid "称心结束　天平归位"
+msgstr "Weighing complete · Scales balanced"
+
+#. scripts/demo/demo.gd
+msgid "未放行　账本已记"
+msgstr "Entry denied · Ledger updated"
+
+#. scripts/demo/demo.gd
+msgid "放行成功　渡魂币 +%d"
+msgstr "Admitted · Fare Coins +%d"
+
+#. scripts/demo/demo.gd
+msgid "第三天的接待已结束。"
+msgstr "Day three's shift is over."
+
+#. scripts/demo/demo.gd
+msgid "还没有来客，可以先去冥河备料。"
+msgstr "No guests yet. You can fish while you wait."
+
+#. scripts/demo/demo.gd
+msgid "我现在好多了，谢谢你"
+msgstr "I feel much better now. Thank you."
+
+#. scripts/demo/demo.gd
+msgid "门前等候  %d / %d"
+msgstr "Queue   %d/%d"
+
+#. scripts/demo/demo.gd
+msgid "预览饮后：%d / %d / %d"
+msgstr "After drinking: %d / %d / %d"
+
+#. scripts/demo/demo.gd
+msgid "已恢复真名，可以直接放行"
+msgstr "True name restored. Ready to admit."
+
+#. scripts/demo/demo.gd
+msgid "接待补给已入库：泪纹原液可炼制减情感药。"
+msgstr "Tearstripe Essence added"
+
+#. scripts/demo/demo.gd
+msgid "按 W / S 选择药剂，预览属性变化"
+msgstr "W/S  Preview a potion"
+
+#. scripts/demo/demo.gd
+msgid "正在称量……"
+msgstr "Weighing…"
+
+#. scripts/demo/demo.gd
+msgid "正在输入真名……"
+msgstr "Calling the true name…"
+
+#. scripts/demo/demo.gd
+msgid "按 W / S 选择药剂，再按空格给药"
+msgstr "W/S  Select   Space  Serve"
+
+#. scripts/demo/demo.gd
+msgid "按空格端上所选药剂"
+msgstr "Space to serve the selected potion"
+
+#. scripts/demo/demo.gd
+msgid "他喝过了：%s　%s %+d"
+msgstr "Drank %s   %s %+d"
+
+#. scripts/demo/demo.gd
+msgid "审查结束"
+msgstr "Review Complete"
+
+#. scripts/demo/demo.gd
+msgid "预览饮后：%d / %d / %d　%s"
+msgstr "After drinking: %d / %d / %d   %s"
+
+#. scripts/demo/demo.gd
+msgid "放行 %d 枚"
+msgstr "Admit for %d"
+
+#. scripts/demo/demo.gd
+msgid "仍需继续调整"
+msgstr "Needs more adjustment"
+
+#. scripts/demo/demo.gd
+msgid "偏大"
+msgstr "Large"
+
+#. scripts/demo/demo.gd
+msgid "正常"
+msgstr "Regular"
+
+#. scripts/demo/demo.gd
+msgid "偏小"
+msgstr "Small"
+
+#. scripts/demo/demo.gd
+msgid "抛竿中…"
+msgstr "Casting…"
+
+#. scripts/demo/demo.gd
+msgid "钓鱼中…"
+msgstr "Fishing…"
+
+#. scripts/demo/demo.gd
+msgid "耐久与鱼饵耗尽"
+msgstr "Grip and bait depleted"
+
+#. scripts/demo/demo.gd
+msgid "握柄耐久已耗尽"
+msgstr "Grip worn out"
+
+#. scripts/demo/demo.gd
+msgid "当前鱼饵 ×0"
+msgstr "Current bait ×0"
+
+#. scripts/demo/demo.gd
+msgid "握柄耐久 %d / %d　　鱼饵 ×%d"
+msgstr "Grip %d/%d   Bait ×%d"
+
+#. scripts/demo/demo.gd
+msgid "稳魂指骨自动装配 %d / %d"
+msgstr "Steadybone charms equipped %d/%d"
+
+#. scripts/demo/demo.gd
+msgid "提示：巨刺入口仅在深水开放。"
+msgstr "The Greatspine only bites in deep water."
+
+#. scripts/demo/demo.gd
+msgid "进度 %d / %d　失误 %d / %d　剩余 %.1f 秒"
+msgstr "Progress %d/%d   Misses %d/%d   %.1fs left"
+
+#. scripts/demo/demo.gd
+msgid "引导练习　%d / %d　失误可重试"
+msgstr "Practice   %d/%d   Retry on a miss"
+
+#. scripts/demo/demo.gd
+msgid "%s　　%.1f 秒"
+msgstr "%s   %.1fs"
+
+#. scripts/demo/demo.gd
+msgid "完美 +%d"
+msgstr "Perfect +%d"
+
+#. scripts/demo/demo.gd
+msgid "失误"
+msgstr "Miss"
+
+#. scripts/demo/demo.gd
+msgid "更换钓组部件"
+msgstr "Swap Rig Parts"
+
+#. scripts/demo/demo.gd
+msgid "%s 选择　空格 确认更换　C 返回槽位"
+msgstr "%s Select   Space Equip   C Back"
+
+#. scripts/demo/demo.gd
+msgid "W / S 选槽位　空格 查看可选部件　C 结束换件"
+msgstr "W/S Slot   Space Browse Parts   C Back"
+
+#. scripts/demo/demo.gd
+msgid "抛竿中　%d / 4"
+msgstr "Casting   %d/4"
+
+#. scripts/demo/demo.gd
+msgid "浮漂入水后开始候鱼。"
+msgstr "Wait for a bite once the float lands."
+
+#. scripts/demo/demo.gd
+msgid "冥河很静。"
+msgstr "The river is still."
+
+#. scripts/demo/demo.gd
+msgid "空格抛竿，捕获后原液自动入库。"
+msgstr "Space to cast. Catches yield essence."
+
+#. scripts/demo/demo.gd
+msgid "候鱼中…"
+msgstr "Waiting for a bite…"
+
+#. scripts/demo/demo.gd
+msgid "按 X 收竿。离开河岸后看到上钩气泡，请在 3 秒内按 Q 返回。"
+msgstr "X to reel in. If you get a bite while away, press Q to return within 3 seconds."
+
+#. scripts/demo/demo.gd
+msgid "四向绷线 · "
+msgstr "Line Control · "
+
+#. scripts/demo/demo.gd
+msgid "绷住后松线"
+msgstr "Hold, Then Release"
+
+#. scripts/demo/demo.gd
+msgid "读方向后逆向拉鱼：点拉 / 按住绷线 / 金环亮时松手。"
+msgstr "Pull against the fish: tap, hold, or release when the ring turns gold."
+
+#. scripts/demo/demo.gd
+msgid "重练本拍"
+msgstr "to retry this beat"
+
+#. scripts/demo/demo.gd
+msgid "准备下一轮"
+msgstr "for the next round"
+
+#. scripts/demo/demo.gd
+msgid "%s · 进度 %d / %d，松开按键%s。"
+msgstr "%s · %d/%d. Release the key %s."
+
+#. scripts/demo/demo.gd
+msgid "神秘鱼影 · 真名捕获"
+msgstr "Strange Shadow · True Name Catch"
+
+#. scripts/demo/demo.gd
+msgid "依次输入出现的字母，输错后从头开始。"
+msgstr "Type the letters in order. A mistake resets the sequence."
+
+#. scripts/demo/demo.gd
+msgid "空格抛竿，继续钓鱼。"
+msgstr "Space to cast again."
+
+#. scripts/demo/demo.gd
+msgid "原液已入库，可去炼药台制药，或再抛一竿。"
+msgstr "Essence added. Brew a potion, or cast again."
+
+#. scripts/demo/demo.gd
+msgid "可以再次抛竿。"
+msgstr "Ready to cast again."
+
+#. scripts/demo/demo.gd
+msgid "握柄耐久与当前鱼饵均已耗尽，按 Q 去市场维修并补充鱼饵。"
+msgstr "Grip and bait depleted. Press Q to repair and restock at the Market."
+
+#. scripts/demo/demo.gd
+msgid "当前握柄耐久已耗尽，按 Q 去市场维修，或按 Shift 更换备用握柄。"
+msgstr "Grip worn out. Press Q to repair it at the Market, or Shift to change grips."
+
+#. scripts/demo/demo.gd
+msgid "当前「%s」已耗尽，按 Shift 换饵，或按 Q 去市场购买。"
+msgstr "Out of %s. Press Shift to swap bait or Q to buy more."
+
+#. scripts/demo/demo.gd
+msgid "当前「%s」已耗尽，按 Q 去市场补充鱼饵。"
+msgstr "Out of %s. Press Q to restock at the Market."
+
+#. scripts/demo/demo.gd
+msgid "N / 点击：重置全部 NPC"
+msgstr "N / Click: Reset"
+
+#. scripts/demo/demo.gd
+msgid "正在接待首单"
+msgstr "Serving Your First Guest"
+
+#. scripts/demo/demo.gd
+msgid "本班来客已全部到达"
+msgstr "All guests have arrived this shift"
+
+#. scripts/demo/demo.gd
+msgid "等待来客离场"
+msgstr "Waiting for departures"
+
+#. scripts/demo/demo.gd
+msgid "%.0f 秒后有新来客"
+msgstr "Next guest in %.0fs"
+
+#. scripts/demo/ending_screen.gd
+msgid "继续"
+msgstr "Continue"
+
+#. scripts/demo/ending_screen.gd
+msgid "N 重置剧情测试"
+msgstr "N  Reset Story Lab"
+
+#. scripts/demo/ending_screen.gd
+msgid "感谢游玩"
+msgstr "Thanks for Playing"
+
+#. scripts/demo/ending_screen.gd
+msgid "返回标题"
+msgstr "Back to Title"
+
+#. scripts/demo/ending_screen.gd
+msgid "真结局"
+msgstr "True Ending"
+
+#. scripts/demo/ending_screen.gd
+msgid "输入你自己的真名"
+msgstr "Enter Your True Name"
+
+#. scripts/demo/ending_screen.gd
+msgid "得人如得鱼"
+msgstr "Fishers of Men"
+
+#. scripts/demo/ending_screen.gd
+msgid "游戏结局"
+msgstr "Ending"
+
+#. scripts/demo/judgment_panel.gd
+msgid "称心"
+msgstr "Weighing of the Heart"
+
+#. scripts/demo/judgment_panel.gd
+msgid "放入渡魂币"
+msgstr "Offer Fare Coins"
+
+#. scripts/demo/judgment_panel.gd
+msgid "放上天平"
+msgstr "Place on the Scales"
+
+#. scripts/demo/judgment_panel.gd
+msgid "可放 0 ～ %d 枚"
+msgstr "Offer 0–%d coins"
+
+#. scripts/demo/judgment_panel.gd
+msgid "放入 %d 枚"
+msgstr "Offer %d coins"
+
+#. scripts/demo/market_panel.gd
+msgid "全部商品"
+msgstr "All Goods"
+
+#. scripts/demo/market_panel.gd
+msgid "挂件"
+msgstr "Charms"
+
+#. scripts/demo/market_panel.gd
+msgid "钓具挂件"
+msgstr "Rig Charms"
+
+#. scripts/demo/market_panel.gd
+msgid "鱼饵补给"
+msgstr "Bait Supplies"
+
+#. scripts/demo/market_panel.gd
+msgid "维修"
+msgstr "Repairs"
+
+#. scripts/demo/market_panel.gd
+msgid "钓组维修"
+msgstr "Rig Repairs"
+
+#. scripts/demo/market_panel.gd
+msgid "浅水区基础骨竿 · 1 个指骨挂槽"
+msgstr "Basic bone rod for shallow water · 1 charm slot"
+
+#. scripts/demo/market_panel.gd
+msgid "深水长杆 · 2 个指骨挂槽，可钓深水鱼与异变种"
+msgstr "Deep-water rod · 2 slots · Catches variants"
+
+#. scripts/demo/market_panel.gd
+msgid "偏向钓起小型鱼获"
+msgstr "More likely to catch small fish"
+
+#. scripts/demo/market_panel.gd
+msgid "偏向钓起大型鱼获"
+msgstr "More likely to catch large fish"
+
+#. scripts/demo/market_panel.gd
+msgid "每件扩大拉鱼判定窗口 10%，按竿体槽位自动装配。"
+msgstr "Each charm widens the timing window by 10%. Fits available rod slots automatically."
+
+#. scripts/demo/market_panel.gd
+msgid "商品名称"
+msgstr "Item"
+
+#. scripts/demo/market_panel.gd
+msgid "持有 / 状态"
+msgstr "Owned / Status"
+
+#. scripts/demo/market_panel.gd
+msgid "价格"
+msgstr "Price"
+
+#. scripts/demo/market_panel.gd
+msgid "渡魂币"
+msgstr "Fare Coins"
+
+#. scripts/demo/market_panel.gd
+msgid "数量"
+msgstr "Quantity"
+
+#. scripts/demo/market_panel.gd
+msgid "当前握柄耐久"
+msgstr "Grip Durability"
+
+#. scripts/demo/market_panel.gd
+msgid "合计费用"
+msgstr "Total Cost"
+
+#. scripts/demo/market_panel.gd
+msgid "确认购买"
+msgstr "Buy"
+
+#. scripts/demo/market_panel.gd
+msgid "当前钓组状态"
+msgstr "Current Rig"
+
+#. scripts/demo/market_panel.gd
+msgid "已拥有"
+msgstr "Owned"
+
+#. scripts/demo/market_panel.gd
+msgid "已拥有 %d / %d"
+msgstr "Owned %d/%d"
+
+#. scripts/demo/market_panel.gd
+msgid "异刺工艺"
+msgstr "Greatspine Craft"
+
+#. scripts/demo/market_panel.gd
+msgid "一次性解锁异刺拟饵购买。需拥有深水长杆，无其他工艺前置。"
+msgstr "Unlocks the Greatspine Bone Lure. Requires the deep-water rod."
+
+#. scripts/demo/market_panel.gd
+msgid "已解锁"
+msgstr "Unlocked"
+
+#. scripts/demo/market_panel.gd
+msgid "需深水长杆"
+msgstr "Needs Long Rod"
+
+#. scripts/demo/market_panel.gd
+msgid "临修"
+msgstr "Quick Repair"
+
+#. scripts/demo/market_panel.gd
+msgid "耐久归零时可修至 %d / %d，消耗一次临修机会。"
+msgstr "Restores a depleted grip to %d/%d. Uses one quick repair."
+
+#. scripts/demo/market_panel.gd
+msgid "整修"
+msgstr "Full Repair"
+
+#. scripts/demo/market_panel.gd
+msgid "耐久归零时可修至 %d / %d，并恢复一次临修机会。"
+msgstr "Restores a depleted grip to %d/%d and renews one quick repair."
+
+#. scripts/demo/market_panel.gd
+msgid "当前库存 %s　｜　单价 %d"
+msgstr "Stock %s   |   Unit price %d"
+
+#. scripts/demo/market_panel.gd
+msgid "确认购买 ×%d"
+msgstr "Buy ×%d"
+
+#. scripts/demo/market_panel.gd
+msgid "解锁异刺工艺"
+msgstr "Unlock Greatspine Craft"
+
+#. scripts/demo/market_panel.gd
+msgid "状态：%s"
+msgstr "Status: %s"
+
+#. scripts/demo/market_panel.gd
+msgid "确认购买钓具"
+msgstr "Buy Tackle"
+
+#. scripts/demo/market_panel.gd
+msgid "已拥有该钓具"
+msgstr "Tackle Already Owned"
+
+#. scripts/demo/market_panel.gd
+msgid "购买 1 件稳魂指骨"
+msgstr "Buy 1 Steadybone Charm"
+
+#. scripts/demo/market_panel.gd
+msgid "稳魂指骨已购满"
+msgstr "Charm Limit Reached"
+
+#. scripts/demo/market_panel.gd
+msgid "基础握柄 · 临修剩余 %d 次"
+msgstr "Basic Grip · %d quick repairs left"
+
+#. scripts/demo/market_panel.gd
+msgid "请先回河岸收竿"
+msgstr "Reel In at the River First"
+
+#. scripts/demo/market_panel.gd
+msgid "耐久归零后可维修"
+msgstr "Repair Available at Zero Durability"
+
+#. scripts/demo/market_panel.gd
+msgid "临修机会耗尽，请选择整修"
+msgstr "No Quick Repairs Left. Choose Full Repair."
+
+#. scripts/demo/market_panel.gd
+msgid "渡魂币不足"
+msgstr "Not Enough Fare Coins"
+
+#. scripts/demo/market_panel.gd
+msgid "确认维修"
+msgstr "Confirm Repair"
+
+#. scripts/demo/market_panel.gd
+msgid "W / S 选类别　空格 确认　C 返回河岸"
+msgstr "W/S Category   Space Select   C Back to River"
+
+#. scripts/demo/market_panel.gd
+msgid "W / S 选商品　空格 购买／维修　C 返回类别"
+msgstr "W/S Item   Space Buy or Repair   C Categories"
+
+#. scripts/demo/market_panel.gd
+msgid "　A / D 数量"
+msgstr "   A/D Quantity"
+
+#. scripts/demo/market_panel.gd
+msgid "竿体：%s"
+msgstr "Rod: %s"
+
+#. scripts/demo/market_panel.gd
+msgid "鱼钩：%s"
+msgstr "Hook: %s"
+
+#. scripts/demo/market_panel.gd
+msgid "基础握柄：%d/%d"
+msgstr "Basic Grip: %d/%d"
+
+#. scripts/demo/market_panel.gd
+msgid "鱼饵：%s ×%d"
+msgstr "Bait: %s ×%d"
+
+#. scripts/demo/market_panel.gd
+msgid "已购入稳魂指骨，按竿体槽位自动装配。"
+msgstr "Steadybone Charm bought and equipped in an available rod slot."
+
+#. scripts/demo/market_panel.gd
+msgid "已购入「%s」，按 E 返回河岸即可在钓组中装备。"
+msgstr "Bought %s. Press E to return to the river and equip it."
+
+#. scripts/demo/market_panel.gd
+msgid "购入 %s ×%d，已自动装配到当前钓组。"
+msgstr "Bought %s ×%d and equipped it."
+
+#. scripts/demo/market_panel.gd
+msgid "购入 %s ×%d（可在河岸右侧「鱼饵」槽切换）。"
+msgstr "Bought %s ×%d. Change bait in the rig panel at the river."
+
+#. scripts/demo/market_panel.gd
+msgid "异刺工艺已解锁，可购买异刺拟饵。"
+msgstr "Greatspine Craft unlocked. You can now buy the Greatspine Bone Lure."
+
+#. scripts/demo/market_panel.gd
+msgid "%s完成，基础握柄当前耐久 %d / %d。"
+msgstr "%s complete. Basic Grip durability: %d/%d."
+
+#. scripts/demo/save_menu.gd
+msgid "存档 %d"
+msgstr "Save %d"
+
+#. scripts/demo/save_menu.gd
+msgid "删除"
+msgstr "Delete"
+
+#. scripts/demo/save_menu.gd
+msgid "删除存档 %d"
+msgstr "Delete Save %d"
+
+#. scripts/demo/save_menu.gd
+msgid "取消"
+msgstr "Cancel"
+
+#. scripts/demo/save_menu.gd
+msgid "选择"
+msgstr "Select"
+
+#. scripts/demo/save_menu.gd
+msgid "确认"
+msgstr "Confirm"
+
+#. scripts/demo/save_menu.gd
+msgid "返回"
+msgstr "Back"
+
+#. scripts/demo/save_menu.gd
+msgid "保存游戏"
+msgstr "Save Game"
+
+#. scripts/demo/save_menu.gd
+msgid "读取存档"
+msgstr "Load Game"
+
+#. scripts/demo/save_menu.gd
+msgid "读取存档 %d？"
+msgstr "Load Save %d?"
+
+#. scripts/demo/save_menu.gd
+msgid "读取后，当前未保存的进度将丢失。"
+msgstr "Loading will discard unsaved progress."
+
+#. scripts/demo/save_menu.gd
+msgid "存档 %d　　%s"
+msgstr "Save %d   %s"
+
+#. scripts/demo/save_menu.gd
+msgid "覆盖"
+msgstr "Overwrite"
+
+#. scripts/demo/save_menu.gd
+msgid "%s存档 %d？"
+msgstr "%s Save %d?"
+
+#. scripts/demo/save_menu.gd
+msgid "本槽存档删除后无法恢复。"
+msgstr "Deleted saves cannot be recovered."
+
+#. scripts/demo/save_menu.gd
+msgid "覆盖后将替换这个位置的存档。"
+msgstr "This will replace the save in this slot."
+
+#. scripts/demo/save_menu.gd
+msgid "存档"
+msgstr "Save"
+
+#. scripts/demo/soul_status_hud.gd
+msgid "等待来客"
+msgstr "Waiting for Guests"
+
+#. scripts/demo/soul_status_hud.gd
+msgid "第 %d 天"
+msgstr "Day %d"
+
+#. scripts/demo/soul_status_hud.gd
+msgid "预览·达标"
+msgstr "In Range"
+
+#. scripts/demo/soul_status_hud.gd
+msgid "预览中"
+msgstr "Preview"
+
+#. scripts/demo/soul_status_hud.gd
+msgid "可放行"
+msgstr "Ready to Admit"
+
+#. scripts/demo/soul_status_hud.gd
+msgid "待调配"
+msgstr "Needs Potion"
+
+#. scripts/demo/soul_status_hud.gd
+msgid "不限"
+msgstr "Any"
+
+#. scripts/demo/soul_status_hud.gd
+msgid "↓ 偏低"
+msgstr "↓ Low"
+
+#. scripts/demo/soul_status_hud.gd
+msgid "→ 偏低"
+msgstr "→ Low"
+
+#. scripts/demo/soul_status_hud.gd
+msgid "↑ 偏高"
+msgstr "↑ High"
+
+#. scripts/demo/soul_status_hud.gd
+msgid "→ 偏高"
+msgstr "→ High"
+
+#. scripts/demo/soul_status_hud.gd
+msgid "✓ 达标"
+msgstr "✓ In Range"
+
+#. scripts/demo/soul_status_hud.gd
+msgid "→ 达标"
+msgstr "→ In Range"
+
+#. scripts/demo/start_mode_modal.gd
+msgid "开始值班"
+msgstr "Start Your Shift"
+
+#. scripts/demo/start_mode_modal.gd
+msgid "阿刻戎河 · 第 1 天接待窗口"
+msgstr "Acheron · Reception · Day 1"
+
+#. scripts/demo/start_mode_modal.gd
+msgid "关闭开始值班"
+msgstr "Close Start Shift"
+
+#. scripts/demo/start_mode_modal.gd
+msgid "开启新手教程"
+msgstr "Play Tutorial"
+
+#. scripts/demo/start_mode_modal.gd
+msgid "推荐 · 约 2 分钟"
+msgstr "About 2 minutes"
+
+#. scripts/demo/start_mode_modal.gd
+msgid "在第 1 天首单中练习钓鱼、炼药和接待放行，可随时跳过。"
+msgstr "Catch, brew, and serve your first guest. Skip anytime."
+
+#. scripts/demo/start_mode_modal.gd
+msgid "直接开始！"
+msgstr "Start Now"
+
+#. scripts/demo/start_mode_modal.gd
+msgid "跳过引导"
+msgstr "Skip Tutorial"
+
+#. scripts/demo/start_mode_modal.gd
+msgid "直接进入冥河岸边，自由安排垂钓、炼药与灵魂接待。"
+msgstr "Fish, brew, and serve at your own pace."
+
+#. scripts/demo/story_hotspot_layer.gd
+msgid "（已调查）"
+msgstr " (Investigated)"
+
+#. scripts/demo/story_lab.gd
+msgid "暖心药"
+msgstr "Hearthwarm"
+
+#. scripts/demo/story_lab.gd
+msgid "明识药"
+msgstr "Clear Sight"
+
+#. scripts/demo/story_lab.gd
+msgid "启明药"
+msgstr "Dawnlight"
+
+#. scripts/demo/demo.gd
+msgid "（终审）"
+msgstr " (Final Judgment)"
+
+#. scripts/demo/story_lab.gd
+msgid "殉情的琴手（回访）"
+msgstr "The Drowned Lyrist (Return)"
+
+#. scripts/demo/story_panel.gd
+msgid "依次输入真名"
+msgstr "Type the true name in order"
+
+#. scripts/demo/story_panel.gd
+msgid "输入有误，从头再试"
+msgstr "Wrong letter. Start over."
+
+#. scripts/demo/story_panel.gd
+msgid "%s　剩余 %.1f 秒"
+msgstr "%s   %.1fs left"
+
+#. scripts/demo/title_menu.gd
+msgid "开始游戏"
+msgstr "New Game"
+
+#. scripts/demo/title_menu.gd
+msgid "游戏设置"
+msgstr "Settings"
+
+#. scripts/demo/title_menu.gd
+msgid "退出游戏"
+msgstr "Quit Game"
+
+#. scripts/demo/title_menu.gd
+msgid "无存档"
+msgstr "No Save"
+
+#. scripts/demo/title_pixel_logo.gd
+msgid "骨灰级钓手"
+msgstr "Skeletons Have Incredible Fishing Talent"
+
+#. scripts/demo/title_settings.gd
+msgid "基础设置"
+msgstr "General"
+
+#. scripts/demo/title_settings.gd
+msgid "操作菜单"
+msgstr "Controls"
+
+#. scripts/demo/title_settings.gd
+msgid "切换页签"
+msgstr "Switch Tabs"
+
+#. scripts/demo/title_settings.gd
+msgid "显示模式"
+msgstr "Display Mode"
+
+#. scripts/demo/title_settings.gd
+msgid "切出窗口自动暂停"
+msgstr "Pause on Focus Loss"
+
+#. scripts/demo/title_settings.gd
+msgid "窗口模式"
+msgstr "Windowed"
+
+#. scripts/demo/title_settings.gd
+msgid "全屏模式"
+msgstr "Fullscreen"
+
+#. scripts/demo/title_settings.gd
+msgid "开启"
+msgstr "On"
+
+#. scripts/demo/title_settings.gd
+msgid "关闭"
+msgstr "Off"
+
+#. scripts/demo/title_settings.gd
+msgid "游戏音量"
+msgstr "Master Volume"
+
+#. scripts/demo/title_settings.gd
+msgid "拖动滑条也可调节音量，0% 为静音。"
+msgstr "Drag to adjust volume. 0% mutes all audio."
+
+#. scripts/demo/title_settings.gd
+msgid "W / S 切换设置项     A / D 选择或调节     Enter 确认"
+msgstr "W/S Move     A/D Select or Adjust     Enter Apply"
+
+#. scripts/demo/title_settings.gd
+msgid "确定"
+msgstr "Done"
+
+#. scripts/demo/title_settings.gd
+msgid "通用导航"
+msgstr "Navigation"
+
+#. scripts/demo/title_settings.gd
+msgid "Q / E   切换地点（河岸、接待、炼药、市场）"
+msgstr "Q/E  Switch between River, Reception, Brew, Market"
+
+#. scripts/demo/title_settings.gd
+msgid "C   取消／返回河岸     Tab   开关冥河图鉴"
+msgstr "C  Back / River    Tab  River Codex"
+
+#. scripts/demo/title_settings.gd
+msgid "Esc   暂停／继续"
+msgstr "Esc  Pause / Resume"
+
+#. scripts/demo/title_settings.gd
+msgid "河岸钓鱼"
+msgstr "Fishing"
+
+#. scripts/demo/title_settings.gd
+msgid "Space  抛竿    X  收竿    Shift  更换钓组"
+msgstr "Space Cast    X Reel In    Shift Swap Rig Parts"
+
+#. scripts/demo/title_settings.gd
+msgid "WASD / 方向键  朝鱼拉扯的反方向操作"
+msgstr "WASD / Arrows  Pull against the fish"
+
+#. scripts/demo/title_settings.gd
+msgid "入水点到边界时点按，或按住等拖拽条耗尽。"
+msgstr "Tap at the edge, or hold until the drag bar ends."
+
+#. scripts/demo/title_settings.gd
+msgid "猛冲时，等金环亮起再松手。"
+msgstr "On a surge, release when the ring turns gold."
+
+#. scripts/demo/title_settings.gd
+msgid "A–Z  输入深水巨刺的真名"
+msgstr "A–Z  Type the Greatspine's true name"
+
+#. scripts/demo/title_settings.gd
+msgid "离岸上钩后，在 3 秒内按 Q 返回河岸。"
+msgstr "Fish on while away? Press Q within 3 seconds."
+
+#. scripts/demo/title_settings.gd
+msgid "灵魂接待"
+msgstr "Soul Reception"
+
+#. scripts/demo/title_settings.gd
+msgid "A / D   切换来客     W / S   选药并预览"
+msgstr "A/D  Browse guests    W/S  Preview potion"
+
+#. scripts/demo/title_settings.gd
+msgid "Space   端上药剂     C   取消药剂选择"
+msgstr "Space  Serve potion    C  Clear selection"
+
+#. scripts/demo/title_settings.gd
+msgid "Shift   放行／结束接待"
+msgstr "Shift  Admit / End Service"
+
+#. scripts/demo/title_settings.gd
+msgid "特殊来客可点击按钮呼唤真名，用 A–Z 输入。"
+msgstr "Use A–Z to type a special guest's true name."
+
+#. scripts/demo/title_settings.gd
+msgid "炼药台"
+msgstr "Alchemy Bench"
+
+#. scripts/demo/title_settings.gd
+msgid "Shift   切换页签（纯炼、强化）"
+msgstr "Shift  Switch between Brew and Enhance"
+
+#. scripts/demo/title_settings.gd
+msgid "WASD   选卡片     Space   炼制／强化"
+msgstr "WASD  Select    Space  Brew or Enhance"
+
+#. scripts/demo/title_settings.gd
+msgid "F   三份同种原液炼药     C   返回"
+msgstr "F  Brew with 3 matching essences    C  Back"
+
+#. scripts/demo/title_settings.gd
+msgid "X   切换强化属性     V   切换增减 1 点"
+msgstr "X  Change stat    V  Toggle +1 / −1"
+
+#. scripts/demo/title_settings.gd
+msgid "W / S   选类别或商品     A / D   选数量"
+msgstr "W/S  Browse    A/D  Set quantity"
+
+#. scripts/demo/title_settings.gd
+msgid "Space   查看商品／确认购买或维修"
+msgstr "Space  View Item / Confirm Purchase or Repair"
+
+#. scripts/demo/title_settings.gd
+msgid "C   返回类别"
+msgstr "C  Back to Categories"
+
+#. scripts/demo/title_settings.gd
+msgid "暂停与图鉴"
+msgstr "Pause and Codex"
+
+#. scripts/demo/title_settings.gd
+msgid "F   保存     R   读取     T   返回封面"
+msgstr "F  Save    R  Load    T  Title Screen"
+
+#. scripts/demo/title_settings.gd
+msgid "G   打开设置和操作菜单"
+msgstr "G  Open Settings and Controls"
+
+#. scripts/demo/title_settings.gd
+msgid "Esc / C   关闭当前菜单"
+msgstr "Esc / C  Close Menu"
+
+#. scripts/demo/title_settings.gd
+msgid "图鉴内 Q / E   换页     WASD / 方向键   选择"
+msgstr "Q/E  Turn Codex Pages    WASD / Arrows  Select"
+
+#. scripts/demo/title_settings.gd
+msgid "成品页 Shift   切换筛选"
+msgstr "Shift  Filter potions"
+
+#. scripts/demo/title_settings.gd
+msgid "静音"
+msgstr "Muted"
+
+#. scripts/demo/tutorial_overlay.gd
+msgid "跳过教程"
+msgstr "Skip Tutorial"
+
+#. scripts/demo/tutorial_overlay.gd
+msgid "Space  开始值班"
+msgstr "Space  Start Shift"
+
+#. scripts/demo/tutorial_overlay.gd
+msgid "值班提示"
+msgstr "Shift Tip"
+
+#. scripts/demo/tutorial_overlay.gd
+msgid "关闭值班提示"
+msgstr "Close Tip"
+
+#. scripts/demo/tutorial_overlay.gd
+msgid "引导 %d / %d"
+msgstr "Tutorial %d/%d"
+
+#. scripts/fishing/direction_fishing.gd
+msgid "幽鳍小鱼"
+msgstr "Ghostfin"
+
+#. scripts/fishing/direction_fishing.gd
+msgid "轻巧 · 3 点进度"
+msgstr "Light · 3 points"
+
+#. scripts/fishing/direction_fishing.gd
+msgid "冥河银鲷"
+msgstr "Acheron Silver Bream"
+
+#. scripts/fishing/direction_fishing.gd
+msgid "有力 · 5 点进度"
+msgstr "Strong · 5 points"
+
+#. scripts/fishing/direction_fishing.gd
+msgid "深渊骨鲶"
+msgstr "Abyssal Bone Catfish"
+
+#. scripts/fishing/direction_fishing.gd
+msgid "顽强 · 8 点进度"
+msgstr "Tough · 8 points"
+
+#. scripts/fishing/direction_fishing.gd
+msgid "上"
+msgstr "Up"
+
+#. scripts/fishing/direction_fishing.gd
+msgid "左"
+msgstr "Left"
+
+#. scripts/fishing/direction_fishing.gd
+msgid "下"
+msgstr "Down"
+
+#. scripts/fishing/direction_fishing.gd
+msgid "右"
+msgstr "Right"
+
+#. scripts/fishing/direction_fishing.gd
+msgid "成功"
+msgstr "Hit"
+
+#. scripts/fishing/direction_fishing.gd
+msgid "完美"
+msgstr "Perfect"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "骨灰级钓手  /  阿刻戎河"
+msgstr "Skeletons Have Incredible Fishing Talent / Acheron"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "逆流而上"
+msgstr "Against the Current"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "节奏拉鱼 · 玩法演示"
+msgstr "Rhythm Fishing Practice"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "01  /  冥河钓点"
+msgstr "01  /  Riverbank"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "本次钓况"
+msgstr "Catch Log"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "鱼藏在水下，钓起后揭晓"
+msgstr "The fish is hidden until you land it"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "抛竿 · 空格"
+msgstr "Cast · Space"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "暂停 · P"
+msgstr "Pause · P"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "未知鱼种"
+msgstr "Unknown Fish"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "%d 条"
+msgstr "%d fish"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "未发现"
+msgstr "Undiscovered"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "拉回进度    %d 点"
+msgstr "Reel Progress   %d pts"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "完美 %d 次    ·    失误 %d / %d"
+msgstr "Perfect %d   ·   Misses %d/%d"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "鱼篓    %d 条"
+msgstr "Fish Basket   %d"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "继续 · P"
+msgstr "Resume · P"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "继续 · 空格"
+msgstr "Continue · Space"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "拉鱼中…"
+msgstr "Reeling…"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "再抛一竿 · 空格"
+msgstr "Cast Again · Space"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "按空格抛竿。"
+msgstr "Press Space to cast."
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "钓到了！"
+msgstr "Fish caught!"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "拉回完成    %d / %d"
+msgstr "Reeled In   %d/%d"
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "%s，收入鱼篓。"
+msgstr "%s added to the basket."
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "%d 次拉鱼 · %d 次完美    空格再抛一竿。"
+msgstr "%d pulls · %d perfect. Space to cast again."
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "鱼脱钩了。"
+msgstr "The fish shook free."
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "这次溜走了，再试一次。"
+msgstr "It got away. Try again."
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "按空格重新抛竿。"
+msgstr "Press Space to cast again."
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "按 Esc、空格或点击继续，回到当前这一步。"
+msgstr "Press Esc, Space, or Continue to resume this beat."
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "慢慢来，鱼也在等你。"
+msgstr "Take your time. The fish can wait."
+
+#. scripts/fishing/direction_fishing_screen.gd
+msgid "节奏已暂停。"
+msgstr "Rhythm paused."
+
+#. scripts/fishing/fishing_screen.gd
+msgid "%d / %d 字母"
+msgstr "%d / %d letters"
+
+#. scripts/fishing/fishing_screen.gd
+msgid "输入有误 · 当前单词从第一个字母重来"
+msgstr "Wrong letter · Start the word again"
+
+#. scripts/fishing/fishing_screen.gd
+msgid "钓获成功！%s 完成 · +1 分"
+msgstr "Caught! %s complete · +1 point"
+
+#. scripts/main.gd
+msgid "Q 冥河岸    E 冥府大门    Esc 暂停"
+msgstr "Q Riverbank    E Gate    Esc Pause"
+
+#. scripts/main.gd
+msgid "已暂停    Esc / 空格继续    Q 冥河岸    E 冥府大门"
+msgstr "Paused    Esc / Space Resume    Q Riverbank    E Gate"
+
+#. scripts/main.gd
+msgid "第 %d 天    等候 %d 魂    鱼篓 %d 条    已放行 %d 魂    金币 %d"
+msgstr "Day %d    Queue %d    Basket %d    Admitted %d    Coins %d"
+
+#. scripts/rod/rod_qte.gd
+msgid "握把 — 竿体"
+msgstr "Grip — Rod"
+
+#. scripts/rod/rod_qte.gd
+msgid "竿体 — 鱼线"
+msgstr "Rod — Line"
+
+#. scripts/rod/rod_qte.gd
+msgid "鱼线 — 鱼钩"
+msgstr "Line — Hook"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "待判定"
+msgstr "Pending"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "完美 −1 秒"
+msgstr "Perfect −1s"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "失败 +1 秒"
+msgstr "Miss +1s"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "骨灰级钓手   /   骨质钓组工作台"
+msgstr "Skeletons Have Incredible Fishing Talent / Bone Tackle Bench"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "每一节，都接稳。"
+msgstr "Make every joint count."
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "盯住游标，在绿色区域按 Shift；命中金色中心，回收再快一秒。"
+msgstr "Press Shift in the green zone. Hit the gold center to save a second."
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "组装鱼竿"
+msgstr "Assemble Rod"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "拆解鱼竿"
+msgstr "Dismantle Rod"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "三处连接 · 一次扫条 · 每点判定一次"
+msgstr "Three joints · One sweep · One attempt each"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "预计回收"
+msgstr "Estimated Retrieval"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "3.0 秒"
+msgstr "3.0s"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "3 − 0 完美 + 0 失败"
+msgstr "3 − 0 perfect + 0 misses"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "灵魂丝为固定配件"
+msgstr "Soul Silk is fixed"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "判定轨道"
+msgstr "Timing Track"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "绿色：成功    金色：完美"
+msgstr "Green: Hit   Gold: Perfect"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "开始组装"
+msgstr "Start Assembly"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "正常成功不改变时间；提前按下或漏按 +1 秒。长按只判定一次。"
+msgstr "A regular hit keeps the time. Early or missed: +1s. Holding counts once."
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "组装"
+msgstr "Assembly"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "拆解"
+msgstr "Dismantling"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "%.1f 秒"
+msgstr "%.1fs"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "3 − %d 完美 + %d 失败"
+msgstr "3 − %d perfect + %d misses"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "准备%s鱼竿"
+msgstr "Ready for rod %s"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "按 Shift 或点击开始。游标从左向右，依次完成三处连接。"
+msgstr "Press Shift or Start. The cursor moves across all three joints."
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "开始"
+msgstr "Start"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "进入绿色区域按 Shift，金色中心为完美。"
+msgstr "Press Shift in green. Gold is perfect."
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "判定中…"
+msgstr "Timing…"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "回收中 · %.1f 秒"
+msgstr "Retrieving · %.1fs"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "完美 %d 次，成功 %d 次，失败 %d 次。回收结束后完成%s。"
+msgstr "Perfect %d, hits %d, misses %d. %s finishes after retrieval."
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "回收中…"
+msgstr "Retrieving…"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "%s完成%s"
+msgstr "%s complete%s"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid " · 零秒回收！"
+msgstr " · Instant Retrieval!"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "完美 %d 次 · 成功 %d 次 · 失败 %d 次 · 本次回收 %.1f 秒"
+msgstr "Perfect %d · Hits %d · Misses %d · Retrieval %.1fs"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "再练一次"
+msgstr "Practice Again"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "等待回收结束，即可完成操作"
+msgstr "Wait for retrieval to finish"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "骨节握把"
+msgstr "Vertebra Grip"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "手臂骨竿体"
+msgstr "Arm-Bone Rod"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "灵魂丝鱼线"
+msgstr "Soul Silk Line"
+
+#. scripts/rod/rod_qte_screen.gd
+msgid "骨钩与拟饵"
+msgstr "Bone Hook and Lure"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "骨灰级钓手  /  冥府值班室"
+msgstr "Skeletons Have Incredible Fishing Talent / Gatehouse"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "让灵魂完整地离开。"
+msgstr "Send each soul through whole."
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "上一页"
+msgstr "Previous Page"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "下一页"
+msgstr "Next Page"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "灵魂档案"
+msgstr "Soul Record"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "等待灵魂"
+msgstr "Awaiting Souls"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "先选灵魂，再选择一条鱼喂食"
+msgstr "Choose a soul, then feed them a fish"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "喂食 · %d"
+msgstr "Feed · %d"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "1 / 2 / 3 喂鱼    ·    空格放行"
+msgstr "1 / 2 / 3 Feed Fish   ·   Space Admit"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "距下一天 %d 秒 · 每天重新审定标准"
+msgstr "Next day in %ds · Requirements change daily"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "%.1f 秒后有新灵魂到来"
+msgstr "Next soul arrives in %.1fs"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "已暂停 · 按 Esc 或空格继续"
+msgstr "Paused · Esc or Space to resume"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "第 %d 天 · 今日入门标准"
+msgstr "Day %d · Entry Requirements"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "放行  +%d 金币"
+msgstr "Admit  +%d coins"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "门前等候    %d 魂"
+msgstr "Queue   %d souls"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "%d / %d 页"
+msgstr "Page %d / %d"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "缺%d项"
+msgstr "%d short"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "到来时：第 %d 天"
+msgstr "Arrived: Day %d"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "已达标"
+msgstr "In Range"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "还缺 %d"
+msgstr "Needs %d more"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "三项都达标了，可以进入冥府。"
+msgstr "All three stats meet the requirements. Ready to admit."
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "用鱼补全属性，再放行灵魂。"
+msgstr "Feed fish to restore stats, then admit the soul."
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "可以先去冥河岸钓鱼。"
+msgstr "You can fish at the river while you wait."
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "放行灵魂 · +%d 金币"
+msgstr "Admit Soul · +%d coins"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "属性未达标"
+msgstr "Requirements Not Met"
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "%s已喂食，属性已补充。"
+msgstr "%s fed. Stats restored."
+
+#. scripts/souls/soul_gate_screen.gd
+msgid "+%d 金币 · 灵魂已进入冥府"
+msgstr "+%d coins · Soul admitted"
+
+#. scripts/souls/soul_session.gd
+msgid "智慧"
+msgstr "Wisdom"
+
+#. scripts/souls/soul_session.gd
+msgid "情感"
+msgstr "Emotion"
+
+#. scripts/souls/soul_session.gd
+msgid "意志"
+msgstr "Will"
+
+#. scripts/souls/soul_session.gd
+msgid "迷路的旅人"
+msgstr "Lost Traveler"
+
+#. scripts/souls/soul_session.gd
+msgid "沉默的诗人"
+msgstr "Silent Poet"
+
+#. scripts/souls/soul_session.gd
+msgid "疲惫的守卫"
+msgstr "Weary Guard"
+
+#. scripts/souls/soul_session.gd
+msgid "年轻的学徒"
+msgstr "Young Apprentice"
+
+#. scripts/souls/soul_session.gd
+msgid "漂泊的歌者"
+msgstr "Wandering Singer"
+
+#. scripts/souls/soul_session.gd
+msgid "胆怯的骑士"
+msgstr "Timid Knight"
+
+#. scripts/souls/soul_session.gd
+msgid "每 %s～%s 秒有一位灵魂来到门前"
+msgstr "A soul arrives every %s–%s seconds"
+
+#. scripts/story/story_runtime.gd
+msgid "真名解放"
+msgstr "Call True Name"
+
+#. scripts/story/story_runtime.gd
+msgid "药性"
+msgstr "Potion Effect"
+
+#. scripts/story/story_text.gd
+msgid "【缺失 %s】"
+msgstr "[Missing %s]"
+
+#. scripts/systems/playtest_fishing.gd
+msgid "已收竿，鱼饵和耐久未消耗。"
+msgstr "Reeled in. No bait or durability used."
+
+#. scripts/systems/playtest_fishing.gd
+msgid "已中断，上钩时已消耗鱼饵和耐久。"
+msgstr "Stopped. The bite already used bait and durability."
+
+#. scripts/systems/playtest_fishing.gd
+msgid "拉鱼超时。"
+msgstr "Time ran out."
+
+#. scripts/systems/playtest_fishing.gd
+msgid "未及时返回河岸，鱼脱钩了。"
+msgstr "The fish got away before you returned."
+
+#. scripts/systems/playtest_fishing.gd
+msgid "漏按"
+msgstr "Missed"
+
+#. scripts/systems/playtest_fishing.gd
+msgid "绷线成功"
+msgstr "Hold Successful"
+
+#. scripts/systems/playtest_fishing.gd
+msgid "松线太晚"
+msgstr "Released Too Late"
+
+#. scripts/systems/playtest_fishing.gd
+msgid "真名捕获超时。"
+msgstr "True name attempt timed out."
+
+#. scripts/systems/playtest_fishing.gd
+msgid "方向错误"
+msgstr "Wrong Direction"
+
+#. scripts/systems/playtest_fishing.gd
+msgid "过早"
+msgstr "Too Early"
+
+#. scripts/systems/playtest_fishing.gd
+msgid "点拉成功"
+msgstr "Quick Pull Successful"
+
+#. scripts/systems/playtest_fishing.gd
+msgid "松线过早，等金环亮起"
+msgstr "Released too early. Wait for the gold ring."
+
+#. scripts/systems/playtest_fishing.gd
+msgid "松线成功"
+msgstr "Release Successful"
+
+#. scripts/systems/playtest_fishing.gd
+msgid "绷线松开过早"
+msgstr "Let Go Too Early"
+
+#. scripts/systems/playtest_fishing.gd
+msgid "重新按住 %s 继续"
+msgstr "Hold %s again to resume"
+
+#. scripts/systems/playtest_fishing.gd
+msgid "松开 %s · 让过猛冲！"
+msgstr "Release %s · Ride the surge!"
+
+#. scripts/systems/playtest_fishing.gd
+msgid "按住 %s · %s"
+msgstr "Hold %s · %s"
+
+#. scripts/systems/playtest_fishing.gd
+msgid "等金环亮起再松手"
+msgstr "Wait for the ring to turn gold, then release"
+
+#. scripts/systems/playtest_fishing.gd
+msgid "绷住鱼线，等拖拽条耗尽"
+msgstr "Hold the line until the drag bar runs out"
+
+#. scripts/systems/playtest_fishing.gd
+msgid "到边界点拉"
+msgstr "Tap at the edge"
+
+#. scripts/systems/playtest_fishing.gd
+msgid "到边界按住"
+msgstr "Hold at the edge"
+
+#. scripts/systems/playtest_fishing.gd
+msgid "到边界按住，金环亮起再松手"
+msgstr "Hold at the edge. Release on gold."
+
+#. scripts/systems/playtest_fishing.gd
+msgid "此处没有可上钩的鱼。"
+msgstr "No fish will bite here."
+
+#. scripts/systems/playtest_fishing.gd
+msgid "累计三次失误，鱼脱钩了。"
+msgstr "Three misses. The fish got away."
+
+#. scripts/systems/playtest_fishing.gd
+msgid "已自动回收遗骨 ×1。"
+msgstr "Recovered 1 bone automatically."
+
+#. scripts/systems/playtest_fishing.gd
+msgid "%s　%s，%s ×%d 已入库。"
+msgstr "%s · %s. Added %s ×%d."
+
+#. scripts/systems/playtest_fishing.gd
+msgid " 指骨 +%d"
+msgstr " Fingerbones +%d"
+
+#. scripts/systems/playtest_session.gd
+msgid "剧情来客"
+msgstr "Story Guest"
+
+#. scripts/systems/playtest_session.gd
+msgid "请帮我补全灵魂，让我能通过冥府之门。"
+msgstr "Please restore my soul so I can pass through the gates of the Underworld."
+
+#. scripts/systems/playtest_session.gd
+msgid "殉情的琴手"
+msgstr "The Drowned Lyrist"
+
+#. scripts/systems/playtest_session.gd
+msgid "已放行"
+msgstr "Admitted"
+
+#. scripts/systems/soul_planner.gd
+msgid "我还是放不下她。可这回，连再往前走一步的力气也没有了。"
+msgstr "I still can't let her go. This time, I haven't even the strength to take another step."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "智慧增加"
+msgstr "Raises Wisdom"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "情感增加"
+msgstr "Raises Emotion"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "定志药"
+msgstr "Resolve"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "意志增加"
+msgstr "Raises Will"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "寂念药"
+msgstr "Still Mind"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "智慧抑制"
+msgstr "Lowers Wisdom"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "忘情药"
+msgstr "Detachment"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "情感抑制"
+msgstr "Lowers Emotion"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "息执药"
+msgstr "Release"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "意志抑制"
+msgstr "Lowers Will"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "通情药"
+msgstr "Empathy"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "明志药"
+msgstr "Purpose"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "镇魂药"
+msgstr "Soulrest"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "洞识药"
+msgstr "Insight"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "灰鳞鱼"
+msgstr "Grayscale Fish"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "灰鳞原液"
+msgstr "Grayscale Essence"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "冥河鲫"
+msgstr "Acheron Carp"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "冥河原液"
+msgstr "Acheron Essence"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "幽灯鱼"
+msgstr "Ghostlantern Fish"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "幽灯原液"
+msgstr "Ghostlantern Essence"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "墨眼鳉"
+msgstr "Inkeye Killifish"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "墨眼原液"
+msgstr "Inkeye Essence"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "泪纹鲦"
+msgstr "Tearstripe Dace"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "泪纹原液"
+msgstr "Tearstripe Essence"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "回声鳊"
+msgstr "Echo Bream"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "回声原液"
+msgstr "Echo Essence"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "镜骨鲈"
+msgstr "Mirrorbone Perch"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "镜骨原液"
+msgstr "Mirrorbone Essence"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "链颌鱼"
+msgstr "Chainjaw Fish"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "链颌原液"
+msgstr "Chainjaw Essence"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "渡魂鲶"
+msgstr "Ferryman Catfish"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "渡魂原液"
+msgstr "Ferryman Essence"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "负碑鳢"
+msgstr "Gravestone Snakehead"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "负碑原液"
+msgstr "Gravestone Essence"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "巨刺灰鳞鱼"
+msgstr "Greatspine Grayscale"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "巨刺原液"
+msgstr "Greatspine Essence"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "忘了归途的旅人"
+msgstr "Lost Traveler"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "掌柜的，打听个事……我鞋底都磨穿了，隐约记得家门口有棵歪脖子树，可出了这扇门该往左还是往右，脑子里白茫茫一片。"
+msgstr "Say, keeper… I've worn clean through my shoes. I remember a crooked tree outside my house, but whether to turn left or right at that gate, I couldn't tell you."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "弄丢钥匙的锁匠"
+msgstr "Locksmith Without a Key"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "真是见鬼了，腰上挂了一串铜钥匙，这把三簧锁还是我亲手打的——怎么愣是想不起里面的机括长啥样了？"
+msgstr "This is maddening. I've got a ring of brass keys on my belt and I made this three-spring lock myself. How can I have forgotten what goes on inside it?"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "只记得门牌号的送货人"
+msgstr "Forgetful Courier"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "……我好像一直在赶路，要赶在天黑前送到。可包里装的什么、门后住着谁，怎么都想不起来了……"
+msgstr "...I think I was hurrying to deliver this before dark. What's inside, or who lives behind that door... I just can't remember..."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "对旧信无动于衷的邮差"
+msgstr "Unmoved Postman"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "我记得这封信很重要……但我心里头冷冰冰的，半点波澜也起不来。"
+msgstr "I remember this letter mattered... Yet my heart is ice-cold. Not even a ripple."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "只差一句安慰的裁缝"
+msgstr "Tongue-Tied Tailor"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "姑娘来取丧服时哭得肩膀直抖，我手头针脚没停，嘴上却半句软话也挤不出来。不是狠心，是胸口像塞了团冷棉花。"
+msgstr "The girl came for her mourning clothes crying so hard her shoulders shook. I kept stitching. I wanted to comfort her, but it felt like my chest was stuffed with cold cotton."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "收起风筝的纸匠"
+msgstr "Kite Maker"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "刚扎了只最拿手的沙燕，风一吹就上了天。换作从前我能乐呵半宿，今儿仰着脖子瞅半天，只觉得不过是块糊了浆糊的竹骨。"
+msgstr "I made my best swallow kite and up it went. Once that would've kept me smiling all evening. Now all I see is bamboo and glue."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "迟迟不肯渡河的船工"
+msgstr "Hesitant Boatman"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "要小心暗礁……暗礁……"
+msgstr "Watch the reefs... the reefs..."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "走错站台的检票员"
+msgstr "Ticket Inspector"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "末班车早停在对面三号站台了，我也知道票早剪完了。可听着发车铃一遍遍催，身子就是懒得挪窝，干站着发呆。"
+msgstr "The last train's already across on platform three. Every ticket's punched. The bell keeps telling me to go, and all I do is stand here and stare."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "还在等开场的报幕员"
+msgstr "Waiting Announcer"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "后台灯全亮了，开场白在嘴里顺了八百遍。偏偏一掀大幕，腿肚子就发软，怎么也鼓不起劲儿往台前迈那一步。"
+msgstr "The lights are on. I've practiced the opening eight hundred times. Soon as the curtain lifts, my knees give out and I can't take a single step."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "凡事都要算到尽头的占卜师"
+msgstr "Obsessive Fortune-Teller"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "别急着倒药，让我先起一卦——你这汤药水温差了三分，今夜河风又偏北，算来算去总有七种变数，我脑子快转冒烟了。"
+msgstr "Wait, let me cast the bones before you pour. The potion's three degrees off, the river wind's turned north, and I've got seven possible outcomes spinning through my head."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "把账簿带过河的伙计"
+msgstr "Clerk with a Ledger"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "我到底是算错了哪笔账？为什么那位客人会如此生气......."
+msgstr "Which entry did I miscalculate? Why was that customer so furious..."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "听见挽歌便止不住哭的乐师"
+msgstr "Weeping Musician"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "对不住，袖子都湿透了……方才河风吹过芦苇，调子像极了当年送别的那首曲子，眼泪哗啦一下就止不住了。"
+msgstr "Forgive me. My sleeves are soaked. The wind in the reeds sounded just like the song we played at the funeral, and the tears came before I could stop them."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "舍不得拆信的抄写员"
+msgstr "Scribe with a Letter"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "火漆都没化呢，我光摸着信封上那两行熟悉的字迹，心口就酸得发紧。真怕一拆开，眼泪把墨全晕花了。"
+msgstr "The seal's still intact. Just tracing those two lines of familiar writing makes my chest ache. If I open it, I fear I'll cry the ink right off the page."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "对前任念念不忘的男人"
+msgstr "Man Hung Up on His Ex"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "燕子，没有你我怎么活啊......"
+msgstr "Yanzi, how can I go on without you..."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "绝不投降的士兵"
+msgstr "Unyielding Soldier"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "我的背后......就是国家......绝不能......后退半步......"
+msgstr "Behind me... stands my country... Not... half a step back..."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "迟迟不熄炉火的面包师"
+msgstr "Baker at the Oven"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "最后那盘黑麦早凉透了，街坊也都散了。可我发过誓不让炉膛断了火种，哪怕过了河，这股子较劲也死活放不下。"
+msgstr "The last rye loaf went cold and the neighbors all left. I swore to keep the fire alive. Even across the river, I can't let it go out."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "等不到换班的守塔人"
+msgstr "Lighthouse Keeper"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "油灯早烧干了，海面上也一艘船都没了。可规矩就是规矩，接班的人没签字画押，我哪怕站成石头也得把这班值完。"
+msgstr "The lamp's dry and there's not a ship in sight. Until my relief signs the log, I'll finish the watch even if I turn to stone."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "记不住曲调的吹笛人"
+msgstr "Forgetful Flutist"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "这支竹笛跟着我半辈子，如今起调第一个孔该按哪儿都摸不着头脑。算了吧，我连举起来试吹一口的力气都懒得费了。"
+msgstr "I've carried this bamboo flute half my life. Now I can't remember which hole starts the tune. Leave it. I can barely lift it to my lips anyway."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "找不到旧地图的测绘员"
+msgstr "Mapmaker Without a Map"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "旧地图不见了……路怎么走全忘了，算了，重画也没力气了……"
+msgstr "The old map is gone... I've forgotten the way. Never mind... I don't have the strength to draw it again..."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "不敢开口的证人"
+msgstr "Silent Witness"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "那天夜里到底是谁先动的手，我怎么想都记岔了。说来也怪，明知闹出了人命，我心里头却半点波澜也起不来。"
+msgstr "Who struck first that night? Every time I try to remember, I get it wrong. Someone died. The strange part is I can't feel a thing about it."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "抱着空盆的花匠"
+msgstr "Gardener with an Empty Pot"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "这盆里……本来种着什么来着？算了，开不开花，好像也没什么意思……"
+msgstr "What was planted in this pot again...? Forget it. Bloom or not, it hardly matters..."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "忘了把伞还回去的客人"
+msgstr "Guest with a Borrowed Umbrella"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "这把伞该还回去的……可想起那个人，心里没什么感觉，脚也不想动了……"
+msgstr "I ought to return this umbrella... Yet thinking of them leaves me hollow, and my feet won't move..."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "把每件旧事都反复推演的账房"
+msgstr "Brooding Bookkeeper"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "不对……那天如果换一步走，就不会输！再来一遍……我绝不认输！"
+msgstr "No... one different move that day, and I wouldn't have lost! Again... I refuse to lose!"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "记得每一场雨的瓦匠"
+msgstr "Roofer Who Remembers the Rain"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "哪年清明雨大、东厢房翘了第几片筒瓦，我脑子里跟过电影似的清清楚楚。一想到屋檐下淋湿的家人，眼眶立马就红了。"
+msgstr "I can see it plain: which spring it rained, which tile on the east wing lifted. Soon as I picture my family getting soaked under the eaves, my eyes well up."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "忘了自己为何守誓的人"
+msgstr "Oathkeeper Who Forgot"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "好像曾对着谁发过重誓，可誓词和那张脸早记不清了。心里空落落的，连问一嘴「我这是在哪儿」的力气都快散了。"
+msgstr "I swore something to someone once. The words and the face are gone. There's such a hollow in me I barely have the strength to ask where I am."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "仍在清点旧货的仓管"
+msgstr "Warehouse Keeper"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "库房里堆的啥货我早认不全了，丢几箱坏几担也没觉着心疼。刚点到第三排，手就沉得抬不起来，由它去吧……"
+msgstr "I can't name half the stock anymore. If a few cases vanished, I wouldn't mind. I got to the third row and my hands just stopped. Leave it…"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "害怕钟声停下的敲钟人"
+msgstr "Bell Ringer"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "钟不能停……可该敲几下来着？心里空空的，手也举不起来了……"
+msgstr "The bell can't stop... How many strikes was it? I feel so empty... I can't even lift my arms..."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "一想起冤情就慌了神的守门人"
+msgstr "Distraught Gatekeeper"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "糟了，那桩冤案一上头我心跳得要炸开！脑子嗡嗡的，连夜里大门栓没栓都记不清，腿也发软，一步都挪不动了。"
+msgstr "I think about that wrongful conviction and my heart nearly bursts. My head's buzzing. I can't remember if I barred the gate, and my legs are too weak to check."
+
+#. scripts/systems/alchemy_rules.gd
+msgid "执意守着空城的将领"
+msgstr "General of an Empty City"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "……此身尚在，城便不破！"
+msgstr "...While I still stand, this city shall not fall!"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "在桥下念判词的书记"
+msgstr "Clerk Under the Bridge"
+
+#. scripts/systems/alchemy_rules.gd
+msgid "那篇判词的法条和措辞，我这会儿还在心里逐字推敲漏洞。至于画押那人当时有多绝望？说实话，我半点体味不到。"
+msgstr "I'm still going through the verdict word by word, looking for holes in the law. How desperate was the man who signed it? Honestly, I couldn't say."
+
+#. scripts/systems/playtest_data.gd
+msgid "息执原液"
+msgstr "Release Essence"
+
+#. scripts/systems/playtest_data.gd
+msgid "静鳍鳅"
+msgstr "Stillfin Loach"
+
+#. scripts/systems/playtest_data.gd
+msgid "小型"
+msgstr "Small"
+
+#. scripts/systems/playtest_data.gd
+msgid "大型"
+msgstr "Large"
+
+#. scripts/systems/playtest_data.gd
+msgid "短杆／浅水"
+msgstr "Short Rod / Shallow"
+
+#. scripts/systems/playtest_data.gd
+msgid "长杆／深水"
+msgstr "Long Rod / Deep"
+
+#. scripts/systems/playtest_data.gd
+msgid "小号钩"
+msgstr "Small Hook"
+
+#. scripts/systems/playtest_data.gd
+msgid "大号钩"
+msgstr "Large Hook"
+
+#. scripts/systems/playtest_data.gd
+msgid "素指骨饵"
+msgstr "Plain Fingerbone Bait"
+
+#. scripts/systems/playtest_data.gd
+msgid "智慧饵"
+msgstr "Wisdom Bait"
+
+#. scripts/systems/playtest_data.gd
+msgid "情感饵"
+msgstr "Emotion Bait"
+
+#. scripts/systems/playtest_data.gd
+msgid "意志饵"
+msgstr "Will Bait"
+
+#. scripts/systems/playtest_data.gd
+msgid "异刺指骨拟饵"
+msgstr "Greatspine Bone Lure"
+
+#. scripts/systems/playtest_data.gd
+msgid "短杆"
+msgstr "Short Rod"
+
+#. scripts/systems/playtest_data.gd
+msgid "长杆"
+msgstr "Long Rod"
+
+#. scripts/systems/playtest_data.gd
+msgid "稳魂指骨"
+msgstr "Steadybone Charm"
+
+#. scripts/systems/playtest_data.gd
+msgid "浅水区 · 1 个指骨挂槽"
+msgstr "Shallow water · 1 charm slot"
+
+#. scripts/systems/playtest_data.gd
+msgid "深水区 · 2 个指骨挂槽"
+msgstr "Deep water · 2 charm slots"
+
+#. scripts/systems/playtest_data.gd
+msgid "偏向小型鱼获"
+msgstr "Favors small fish"
+
+#. scripts/systems/playtest_data.gd
+msgid "偏向大型鱼获"
+msgstr "Favors large fish"
+
+#. scripts/systems/playtest_data.gd
+msgid "凝魂幽灯鱼"
+msgstr "Soulbound Ghostlantern"
+
+#. scripts/systems/playtest_data.gd
+msgid "通用基础鱼饵"
+msgstr "Basic all-purpose bait"
+
+#. scripts/systems/playtest_data.gd
+msgid "深水巨刺出现率 %.0f%%。需先解锁异刺工艺。"
+msgstr "%.0f%% Greatspine chance in deep water. Requires Greatspine Craft."
+
+#. scripts/systems/playtest_data.gd
+msgid "%s方向的正反两类鱼，权重 ×3"
+msgstr "Triple weight for fish that raise or lower %s"
+
+#. data/story/cases/anubis.json
+msgid "阿"
+msgstr "Anubis"
+
+#. data/story/cases/anubis.json
+msgid "阿努比斯"
+msgstr "Anubis"
+
+#. data/story/cases/anubis.json
+msgid "圣地亚哥"
+msgstr "Santiago"
+
+#. data/story/cases/ash.json
+msgid "来客"
+msgstr "Guest"
+
+#. data/story/cases/ash.json
+msgid "旧称"
+msgstr "Former Name"
+
+#. data/story/cases/ash.json
+msgid "艾什"
+msgstr "Ash"
+
+#. data/story/cases/ash.json
+msgid "乐师"
+msgstr "Musician"
+
+#. data/story/cases/clara.json
+msgid "克拉拉"
+msgstr "Clara"
+
+#. data/story/cases/clara.json
+msgid "惨害的少女"
+msgstr "Murdered Girl"
+
+#. data/story/cases/luca.json
+msgid "卢卡"
+msgstr "Luca"
+
+#. data/story/cases/orpheus.json
+msgid "俄"
+msgstr "Orpheus"
+
+#. data/story/cases/orpheus.json
+msgid "已入境"
+msgstr "Admitted"
+
+#. data/story/cases/orpheus.json
+msgid "亚历克斯"
+msgstr "Alex"
+
+#. data/story/cases/orpheus.json
+msgid "俄耳甫斯"
+msgstr "Orpheus"
+
+# Older day reports store the previous spelling of the guest's name.
+msgid "俄耳普斯"
+msgstr "Orpheus"
+
+#. data/story/cases/orpheus.json
+msgid "未入境"
+msgstr "Denied Entry"
+
+#. data/story/cases/orpheus.json
+msgid "迷茫"
+msgstr "Doubt"
+
+#. data/story/cases/vera.json
+msgid "薇拉"
+msgstr "Vera"
+
+#. data/story/cases/vera.json
+msgid "占卜师"
+msgstr "Fortune-Teller"
+
+#. data/story/cases/victor.json
+msgid "维克多"
+msgstr "Victor"
+
+#. data/story/cases/victor.json
+msgid "微笑的囚犯"
+msgstr "Smiling Prisoner"
+
+#. data/story/cases/victor.json
+msgid "已放行 · 未补魂"
+msgstr "Admitted · Soul Unrestored"
+
+#. data/story/cases/ward.json
+msgid "沃德"
+msgstr "Ward"
+
+#. data/story/cases/ward.json
+msgid "守誓者"
+msgstr "Oathkeeper"
+
+#. data/story/cases/wukong.json
+msgid "孙"
+msgstr "Wukong"
+
+#. data/story/cases/wukong.json
+msgid "史密斯"
+msgstr "Smith"
+
+#. data/story/cases/wukong.json
+msgid "孙悟空"
+msgstr "Sun Wukong"
+
+#. data/story/cases/wukong.json
+msgid "自行离开"
+msgstr "Left on Their Own"
+
+#. data/story/cases/wukong.json
+msgid "火气"
+msgstr "Temper"
+
+msgid "语言"
+msgstr "Language"
+
+msgid "返回封面后可切换语言"
+msgstr "Change language from the title screen"
+
+msgid "语言设置保存失败，请重试。"
+msgstr "Couldn't save the language setting. Try again."
+
+msgid "（%s %+d）"
+msgstr " (%s %+d)"
+
+msgid "%s %d～%d"
+msgstr "%s %d–%d"
+
+msgid "简体中文"
+msgstr "简体中文"
+
+msgid "（Esc）"
+msgstr " (Esc)"
+
+msgid "%s（Esc）"
+msgstr "%s (Esc)"
+
+msgid "%s（Tab）"
+msgstr "%s (Tab)"
+
+msgid "（%s）"
+msgstr " (%s)"
+
+msgid "、"
+msgstr ", "
+
+msgid "　"
+msgstr "   "
+
+msgid "图"
+msgstr "CO"
+
+msgid "鉴"
+msgstr "DEX"
+
+msgid "开始%s"
+msgstr "Start %s"
+
+msgid "%s存档"
+msgstr "%s Save"
+
+msgid "「暖心药」或「通情药」"
+msgstr " Hearthwarm or Empathy"
+
+msgid "左上角的药剂列表"
+msgstr " the potion list"
+
+msgid "——"
+msgstr "—"
+
+#. endings
+msgid "普通结局"
+msgstr "Ordinary Ending"
+
+#. endings
+msgid "救赎之途"
+msgstr "The Path to Redemption"
+
+#. endings
+msgid "彩蛋结局 · 跳槽"
+msgstr "Secret Ending · A New Post"

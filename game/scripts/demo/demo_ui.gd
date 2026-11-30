@@ -1,7 +1,10 @@
 extends RefCounted
+
+const Language := preload("res://scripts/localization/game_language.gd")
 ## Pixel-art UI kit inspired by Stardew Valley & Soul Knight, matched to Acheron's palette.
 
 const Data := preload("res://scripts/systems/playtest_data.gd")
+const DIALOG_CHARACTERS_PER_SECOND := 30.0
 
 const INK := Color("161221")
 const CREAM := Color("f7ecd2")
@@ -254,7 +257,7 @@ static func make_effect_row(effect: Vector3i, icon_size: int = 24, font_size: in
 		var txt := Label.new()
 		txt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var sign_str := "+%d" % value if value > 0 else str(value)
-		txt.text = "%s %s" % [Data.STAT_NAMES[index], sign_str] if show_names else sign_str
+		txt.text = "%s %s" % [Language.text(Data.STAT_NAMES[index]), sign_str] if show_names else sign_str
 		txt.add_theme_font_size_override("font_size", font_size)
 		var col: Color = Data.STAT_COLORS[index] if value > 0 else (WARN if value < 0 else Color(MUTED, 0.55))
 		if highlight_stat == index:
@@ -340,7 +343,7 @@ static func key_hint(parent: Control, keys: Array[String], caption: String, orig
 		key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		x += width + 4
 	x += 4
-	var caption_width := ceilf(font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x)
+	var caption_width := ceilf(font.get_string_size(Language.text(caption), HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x)
 	label(parent, caption, Rect2(x, origin.y, caption_width, 25), 17, CREAM)
 	return x + caption_width - origin.x
 

@@ -82,8 +82,6 @@ func evaluate_ending(state) -> Dictionary:
 	)
 	var values: Dictionary = state.context({})
 	for ending in ordered:
-		if bool(ending.get("requires_all_true_names", false)) and not _all_true_names_released(state.history):
-			continue
 		var condition := str(ending.get("if", "true"))
 		var result: Variant = Expr.eval(condition, values)
 		if Expr.last_error != "":
@@ -94,12 +92,41 @@ func evaluate_ending(state) -> Dictionary:
 	return {}
 
 
-func _all_true_names_released(history: Dictionary) -> bool:
+func has_resolved_guest_stories(state) -> bool:
+	if not bool(state.world.get("world.orpheus_reunion", false)):
+		return false
 	for entry in schedule:
 		var case_id := str(entry.get("case", ""))
-		if get_case(case_id).has("callout") and not bool(history.get("case.%s.named" % case_id, false)):
+		var guest := get_case(case_id)
+		# The examiner's true name is an optional reveal of its own.
+		if case_id == "anubis" or not guest.has("callout"):
+			continue
+		if not bool(state.history.get("case.%s.named" % case_id, false)):
+			return false
+		if guest.get("outcomes", {}).has("admitted.named") and state.history.get("case.%s.outcome" % case_id) != "admitted.named":
 			return false
 	return true
+
+
+func ending_dialogue_for(ending: Dictionary, state) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var values: Dictionary = state.context({})
+	for key in ending.get("dialogue", []):
+		lines.append(text.render(text.get_text(str(key)), values))
+	if bool(state.history.get("case.anubis.named", false)):
+		for key in ending.get("invitation", []):
+			lines.append(text.render(text.get_text(str(key)), values))
+	var farewell := str(ending.get("farewell", ""))
+	if not farewell.is_empty():
+		lines.append(text.render(text.get_text(farewell), values))
+	return lines
+
+
+func ending_bonus_for(ending: Dictionary, state) -> String:
+	var key := str(ending.get("bonus_text", ""))
+	if key.is_empty() or not bool(state.history.get("case.anubis.named", false)):
+		return ""
+	return text.render(text.get_text(key), state.context({}))
 
 
 func ending_lines_for(ending: Dictionary, state) -> PackedStringArray:

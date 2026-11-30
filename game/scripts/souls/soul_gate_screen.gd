@@ -93,8 +93,8 @@ func _build_interface() -> void:
 		var data: Dictionary = DirectionFishing.FISH[fish_index]
 		var bonus: Vector3i = data["stats"]
 		for attribute in 3:
-			_label("%s +%d" % [SoulSession.ATTRIBUTE_NAMES[attribute], bonus[attribute]], Rect2(890 + attribute * 100, top + 42, 100, 22), 13, SoulSession.ATTRIBUTE_COLORS[attribute])
-		var button := _button("喂食 · %d" % (fish_index + 1), Rect2(1096, top + 5, 96, 30), func() -> void: _feed(fish_index))
+			_label("%s +%d" % [tr(SoulSession.ATTRIBUTE_NAMES[attribute]), bonus[attribute]], Rect2(890 + attribute * 100, top + 42, 100, 22), 13, SoulSession.ATTRIBUTE_COLORS[attribute])
+		var button := _button(tr("喂食 · %d") % (fish_index + 1), Rect2(1096, top + 5, 96, 30), func() -> void: _feed(fish_index))
 		button.add_theme_font_size_override("font_size", 14)
 		button.name = "Feed%d" % fish_index
 		_feed_buttons.append(button)
@@ -115,8 +115,8 @@ func _process(delta: float) -> void:
 		_notice_remaining = maxf(_notice_remaining - delta, 0.0)
 	if _notice_remaining <= 0.0:
 		_notice.text = ""
-	_day_clock.text = "距下一天 %d 秒 · 每天重新审定标准" % ceili(session.day_remaining)
-	_arrival_clock.text = "%.1f 秒后有新灵魂到来" % session.spawn_remaining
+	_day_clock.text = tr("距下一天 %d 秒 · 每天重新审定标准") % ceili(session.day_remaining)
+	_arrival_clock.text = tr("%.1f 秒后有新灵魂到来") % session.spawn_remaining
 	if session.paused:
 		_arrival_clock.text = "已暂停 · 按 Esc 或空格继续"
 	queue_redraw()
@@ -126,11 +126,11 @@ func _refresh() -> void:
 	if session == null:
 		return
 	var required := session.get_requirements()
-	_day_title.text = "第 %d 天 · 今日入门标准" % session.day
-	_reward_label.text = "放行  +%d 金币" % session.release_reward
+	_day_title.text = tr("第 %d 天 · 今日入门标准") % session.day
+	_reward_label.text = tr("放行  +%d 金币") % session.release_reward
 	for index in 3:
-		_requirements[index].text = "%s ≥ %d" % [SoulSession.ATTRIBUTE_NAMES[index], required[index]]
-	_queue_title.text = "门前等候    %d 魂" % session.souls.size()
+		_requirements[index].text = "%s ≥ %d" % [tr(SoulSession.ATTRIBUTE_NAMES[index]), required[index]]
+	_queue_title.text = tr("门前等候    %d 魂") % session.souls.size()
 	var last_page := maxi(0, ceili(session.souls.size() / float(PAGE_SIZE)) - 1)
 	page = clampi(page, 0, last_page)
 	var selected := session.get_soul(selected_id)
@@ -139,7 +139,7 @@ func _refresh() -> void:
 		selected = session.get_soul(selected_id)
 	if session.souls.is_empty():
 		selected_id = -1
-	_page_label.text = "%d / %d 页" % [page + 1, last_page + 1]
+	_page_label.text = tr("%d / %d 页") % [page + 1, last_page + 1]
 	_previous.disabled = page == 0
 	_next.disabled = page == last_page
 	for row in PAGE_SIZE:
@@ -151,26 +151,28 @@ func _refresh() -> void:
 		var soul: Dictionary = session.souls[index]
 		var missing := session.get_missing(soul["id"])
 		var deficient_count := int(missing.x > 0) + int(missing.y > 0) + int(missing.z > 0)
-		button.text = "  #%03d %s · %s" % [soul["id"], soul["name"], "可放行" if deficient_count == 0 else "缺%d项" % deficient_count]
+		var status := tr("可放行") if deficient_count == 0 else tr("缺%d项") % deficient_count
+		button.text = "  #%03d %s · %s" % [soul["id"], tr(soul["name"]), status]
 		_style_button(button, soul["id"] == selected_id)
-	_soul_name.text = "等待来客" if selected.is_empty() else "#%03d  %s" % [selected["id"], selected["name"]]
-	_soul_note.text = session.get_arrival_description() if selected.is_empty() else "到来时：第 %d 天" % selected["arrival_day"]
+	_soul_name.text = "等待来客" if selected.is_empty() else "#%03d  %s" % [selected["id"], tr(selected["name"])]
+	_soul_note.text = session.get_arrival_description() if selected.is_empty() else tr("到来时：第 %d 天") % selected["arrival_day"]
 	for index in 3:
 		if selected.is_empty():
-			_attributes[index].text = "%s    — / %d" % [SoulSession.ATTRIBUTE_NAMES[index], required[index]]
+			_attributes[index].text = "%s    — / %d" % [tr(SoulSession.ATTRIBUTE_NAMES[index]), required[index]]
 		else:
 			var stats: Vector3i = selected["stats"]
 			var deficit := maxi(required[index] - stats[index], 0)
-			_attributes[index].text = "%s    %d / %d     %s" % [SoulSession.ATTRIBUTE_NAMES[index], stats[index], required[index], "已达标" if deficit == 0 else "还缺 %d" % deficit]
+			var status := tr("已达标") if deficit == 0 else tr("还缺 %d") % deficit
+			_attributes[index].text = "%s    %d / %d     %s" % [tr(SoulSession.ATTRIBUTE_NAMES[index]), stats[index], required[index], status]
 	var ready := session.can_release(selected_id)
 	_status.text = "三项都达标了，可以进入冥府。" if ready else "用鱼补全属性，再放行灵魂。"
 	if selected.is_empty():
 		_status.text = "可以先去冥河岸钓鱼。"
 	_release.disabled = not ready or session.paused
-	_release.text = "放行灵魂 · +%d 金币" % session.release_reward if ready else ("等待灵魂" if selected.is_empty() else "属性未达标")
-	_inventory_title.text = "鱼篓    %d 条" % session.get_inventory_total()
+	_release.text = tr("放行灵魂 · +%d 金币") % session.release_reward if ready else ("等待灵魂" if selected.is_empty() else "属性未达标")
+	_inventory_title.text = tr("鱼篓    %d 条") % session.get_inventory_total()
 	for index in 3:
-		_fish_names[index].text = "%s  ×%d" % [DirectionFishing.FISH[index]["name"], session.inventory[index]]
+		_fish_names[index].text = "%s  ×%d" % [tr(DirectionFishing.FISH[index]["name"]), session.inventory[index]]
 		_feed_buttons[index].disabled = not session.can_feed(selected_id, index)
 	queue_redraw()
 
@@ -199,12 +201,12 @@ func _release_selected() -> void:
 
 
 func _on_fed(_soul_id: int, fish_index: int) -> void:
-	_notice.text = "%s已喂食，属性已补充。" % DirectionFishing.FISH[fish_index]["name"]
+	_notice.text = tr("%s已喂食，属性已补充。") % tr(DirectionFishing.FISH[fish_index]["name"])
 	_notice_remaining = 2.0
 
 
 func _on_released(_soul_id: int, reward: int) -> void:
-	_notice.text = "+%d 金币 · 灵魂已进入冥府" % reward
+	_notice.text = tr("+%d 金币 · 灵魂已进入冥府") % reward
 	_notice_remaining = 2.5
 	_release_effect = 1.0
 

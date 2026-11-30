@@ -13,6 +13,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	TranslationServer.set_locale("zh_CN")
 	var session := Session.new()
 	root.add_child(session)
 	session.active = true

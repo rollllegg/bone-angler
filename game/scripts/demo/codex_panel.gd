@@ -204,7 +204,7 @@ func _build_bookmark() -> void:
 	_bookmark.mouse_exited.connect(_set_bookmark_hover.bind(false))
 	_book_icon(_bookmark, Vector2(13, 21), UI.DARK_TEXT)
 	for line in 2:
-		var glyph := UI.label(_bookmark, "图鉴"[line], Rect2(0, 49 + line * 25, BOOKMARK_WIDTH, 25), 21, UI.DARK_TEXT, false)
+		var glyph := UI.label(_bookmark, tr("图鉴"[line]), Rect2(0, 49 + line * 25, BOOKMARK_WIDTH, 25), 21, UI.DARK_TEXT, false)
 		glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var keycap := UI.pixel_panel(_bookmark, Rect2(8, 109, 34, 24), Color("ead3a0"), Color("67422d"), Color("946744"))
 	var key := UI.label(keycap, "Tab", Rect2(0, 0, 34, 23), 14, UI.DARK_TEXT, false)
@@ -308,7 +308,7 @@ func _finish_slide() -> void:
 func _set_arrow(expanded: bool) -> void:
 	_arrow.text = "◀" if expanded else "▶"
 	_bookmark.accessibility_name = "收起图鉴" if expanded else "展开图鉴"
-	_bookmark.tooltip_text = "%s（Tab）" % _bookmark.accessibility_name
+	_bookmark.tooltip_text = tr("%s（Tab）") % tr(_bookmark.accessibility_name)
 
 
 func _set_bookmark_hover(hovered: bool) -> void:
@@ -353,7 +353,7 @@ func set_guest(soul: Dictionary, requirements: Array[Vector3i]) -> void:
 			var lower := requirements[0][axis]
 			var upper := requirements[1][axis]
 			var color := Color("8ce0ff") if value < lower else (UI.WARN if value > upper else UI.GOOD)
-			_guest_stats[axis].text = "%s %d [%d–%d]" % [Data.STAT_NAMES[axis], value, lower, upper]
+			_guest_stats[axis].text = "%s %d [%d–%d]" % [tr(Data.STAT_NAMES[axis]), value, lower, upper]
 			_guest_stats[axis].add_theme_color_override("font_color", color)
 	if layout_changed:
 		_layout_list()
@@ -508,7 +508,7 @@ func _rebuild_list(selected_id: String = "") -> void:
 	var entries := _session.codex_recipes if _recipe_page else _session.codex_fish
 	var title := "成品" if _recipe_page else "鱼类"
 	var total := Data.POTIONS.size() if _recipe_page else Data.FISH.size()
-	_progress.text = "%s %d / %d" % [title, entries.size(), total]
+	_progress.text = "%s %d / %d" % [tr(title), entries.size(), total]
 	UI.clear_cards(_grid)
 	_entry_ids.clear()
 	_entry_buttons.clear()
@@ -703,20 +703,27 @@ func _show_fish(entry_index: int) -> void:
 	picture.name = "SpecimenIcon"
 	UI.label(frame, number, Rect2(8, 3, 40, 18), 12, Color(UI.MUTED, 0.78), false)
 
-	# Title + Habitat pill
-	UI.label(_detail, fish.name, Rect2(176, 11, 248, 34), 24, UI.GOLD)
+	# Keep the habitat pill aligned with the right edge of the stats below.
 	var hab := _habitat_pill_meta(species)
-	var hab_pill := UI.pixel_panel(_detail, Rect2(432, 15, 114, 28), hab[2], hab[1], UI.INK)
-	var hab_lbl := UI.label(hab_pill, hab[0], Rect2(0, 0, 114, 26), 14, hab[1], false)
-	hab_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var hab_pill := _add_fish_detail_tag(_detail, Rect2(432, 15, 114, 28), hab[0], hab[1], hab[2])
+
+	var title_width := hab_pill.position.x - 176.0 - 8.0
+	var title := UI.label(_detail, fish.name, Rect2(176, 11, title_width, 34), 24, UI.GOLD)
+	for font_size in range(23, 17, -1):
+		if title.get_minimum_size().x <= title_width:
+			break
+		title.add_theme_font_size_override("font_size", font_size)
+	title.clip_text = true
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	title.size.x = title_width
 
 	# Catch count & max length pills
 	var length := "%.1f cm" % progress.max_cm if progress.max_cm > 0.0 else "—"
 	var count_pill := UI.pixel_panel(_detail, Rect2(176, 49, 178, 28), Color("241e33"), Color("5a4b63"), UI.INK)
-	var count_lbl := UI.label(count_pill, "累计捕获 %d 次" % progress.caught, Rect2(10, 0, 158, 26), 15, UI.CREAM)
+	var count_lbl := UI.label(count_pill, tr("累计捕获 %d 次") % progress.caught, Rect2(10, 0, 158, 26), 15, UI.CREAM)
 	count_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var len_pill := UI.pixel_panel(_detail, Rect2(362, 49, 184, 28), Color("241e33"), Color("5a4b63"), UI.INK)
-	var len_lbl := UI.label(len_pill, "最大体长 %s" % length, Rect2(10, 0, 164, 26), 15, UI.MINT)
+	var len_lbl := UI.label(len_pill, tr("最大体长 %s") % length, Rect2(10, 0, 164, 26), 15, UI.MINT)
 	len_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	# Matching attribute bait strip
@@ -728,18 +735,27 @@ func _show_fish(entry_index: int) -> void:
 	# Middle habitat & weight visualization row
 	if species == Data.VARIANT:
 		var var_card := UI.pixel_panel(_detail, Rect2(14, 118, 532, 48), Color("2b2030"), Color("c99652"), UI.INK)
-		UI.label(var_card, "深水 + %s（%.0f%% 触发）" % [Data.BAITS[Data.VARIANT_BAIT], Data.VARIANT_CHANCE * 100.0], Rect2(14, 0, 404, 46), 17, UI.GOLD)
-		var tag_pill := UI.pixel_panel(var_card, Rect2(424, 10, 96, 26), Color("1f3538"), UI.MINT, UI.INK)
-		var tag_lbl := UI.label(tag_pill, "真名捕获", Rect2(0, 0, 96, 24), 14, UI.MINT, false)
-		tag_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var tag := _add_fish_detail_tag(var_card, Rect2(424, 10, 96, 26), "真名捕获", UI.MINT, Color("1f3538"))
+		UI.label(var_card, tr("深水 + %s（%.0f%% 触发）") % [tr(Data.BAITS[Data.VARIANT_BAIT]), Data.VARIANT_CHANCE * 100.0], Rect2(14, 0, tag.position.x - 22.0, 46), 17, UI.GOLD)
 	else:
 		_add_water_card(14, 118, "浅水", int(fish.water[0]), _base_weights.x, _max_weights.x, SHALLOW_COLOR)
 		_add_water_card(286, 118, "深水", int(fish.water[1]), _base_weights.y, _max_weights.y, DEEP_COLOR)
 
 	var data: Dictionary = Data.source_data(species)
-	UI.label(_detail, "产出 %s · %d级材料" % [data.essence, data.tier], Rect2(16, 176, 530, 38), 18, UI.CREAM)
+	UI.label(_detail, tr("产出 %s · %d级材料") % [tr(data.essence), data.tier], Rect2(16, 176, 530, 38), 18, UI.CREAM)
 	var yield_text := "捕获后直接获得 3 份原液。" if species == Data.VARIANT else "小型 2 份／正常 3 份／大型 4 份，捕获后直接入库。"
 	UI.label(_detail, yield_text, Rect2(16, 216, 530, 26), 15, UI.MUTED)
+
+
+func _add_fish_detail_tag(parent: Control, rect: Rect2, text: String, color: Color, fill: Color) -> Panel:
+	var tag := UI.pixel_panel(parent, rect, fill, color, UI.INK)
+	var label := UI.label(tag, text, Rect2(8, 0, rect.size.x - 16.0, rect.size.y - 2.0), 14, color, false)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var width := maxf(rect.size.x, ceilf(label.get_minimum_size().x) + 16.0)
+	tag.position.x = rect.end.x - width
+	tag.size.x = width
+	label.size.x = width - 16.0
+	return tag
 
 
 func _show_locked_fish(species: int, number: String) -> void:
@@ -772,7 +788,7 @@ func _show_locked_fish(species: int, number: String) -> void:
 func _add_water_card(x: float, y: float, name: String, weight: int, total: int, peak: int, color: Color) -> void:
 	var active := weight > 0
 	var card := UI.pixel_panel(_detail, Rect2(x, y, 260, 48), Color("221c30") if active else Color("191525"), color.darkened(0.32) if active else Color("433952"), UI.INK)
-	var text := "%s 权重 %d（%.1f%%）" % [name, weight, 100.0 * weight / total] if active else name + " 不出"
+	var text := tr("%s 权重 %d（%.1f%%）") % [tr(name), weight, 100.0 * weight / total] if active else tr(name) + tr(" 不出")
 	var lbl := UI.label(card, text, Rect2(10, 4, 240, 22), 15, color if active else Color(UI.MUTED, 0.72), active)
 	lbl.clip_text = true
 	var bar_bg := ColorRect.new()
@@ -803,8 +819,8 @@ func _show_recipe(id: String) -> void:
 		_show_locked_recipe(_recipe_ordinal(id))
 		return
 	UI.icon_rect(_detail, UI.ICON_POTION, Rect2(18, 16, 48, 48))
-	UI.label(_detail, "%s · %d级" % [potion.name, potion.tier], Rect2(82, 12, 460, 36), 24, UI.GOLD)
-	UI.label(_detail, potion.category + " · 以下为未经强化的固定药效", Rect2(82, 52, 460, 28), 15, UI.MUTED)
+	UI.label(_detail, tr("%s · %d级") % [tr(potion.name), potion.tier], Rect2(82, 12, 460, 36), 24, UI.GOLD)
+	UI.label(_detail, tr(potion.category) + tr(" · 以下为未经强化的固定药效"), Rect2(82, 52, 460, 28), 15, UI.MUTED)
 	var effects := UI.make_effect_row(potion.effect, 30, 22, false)
 	effects.position = Vector2(24, 92)
 	_detail.add_child(effects)
@@ -814,14 +830,14 @@ func _show_recipe(id: String) -> void:
 		for outcome in Data.source_data(species).outcomes:
 			if outcome[0] == id:
 				var fish: Dictionary = Data.FISH[species]
-				var button := UI.button(_detail, fish.name + " →", Rect2(14 + (index % 3) * 181, 154 + (index / 3) * 42, 170, 34), _set_codex_page.bind(Page.FISH, fish.id))
+				var button := UI.button(_detail, tr(fish.name) + " →", Rect2(14 + (index % 3) * 181, 154 + (index / 3) * 42, 170, 34), _set_codex_page.bind(Page.FISH, fish.id))
 				button.add_theme_font_size_override("font_size", 15)
 				index += 1
 
 
 func _show_locked_recipe(ordinal: int) -> void:
 	UI.icon_rect(_detail, UI.ICON_POTION, Rect2(24, 24, 62, 62)).modulate = UI.SILHOUETTE
-	UI.label(_detail, "未发现成品 #%02d" % ordinal, Rect2(110, 24, 422, 42), 24, UI.GOLD)
+	UI.label(_detail, tr("未发现成品 #%02d") % ordinal, Rect2(110, 24, 422, 42), 24, UI.GOLD)
 	UI.label(_detail, "在炼药台消耗三份同种原液炼制。\n首次炼出后解锁固定药效和材料鱼种。", Rect2(24, 112, 510, 90), 19, UI.MUTED)
 
 
@@ -868,14 +884,14 @@ func _habitat_pill_meta(species: int) -> Array:
 
 func _bait_text(species: int) -> String:
 	if species == Data.VARIANT:
-		return "限定饵：%s" % Data.BAITS[Data.VARIANT_BAIT]
+		return tr("限定饵：%s") % tr(Data.BAITS[Data.VARIANT_BAIT])
 	var names := PackedStringArray()
 	for bait in Data.ATTRIBUTE_BAITS:
 		if Data.bait_matches_fish(bait, species):
-			names.append(Data.BAITS[bait])
+			names.append(tr(Data.BAITS[bait]))
 	if names.is_empty():
-		return "适配属性饵：无（通用 %s）" % Data.BAITS[Data.Bait.DEFAULT]
-	return "属性饵 ×%d：%s" % [int(Data.ATTRIBUTE_BAIT_MULTIPLIER), "、".join(names)]
+		return tr("适配属性饵：无（通用 %s）") % tr(Data.BAITS[Data.Bait.DEFAULT])
+	return tr("属性饵 ×%d：%s") % [int(Data.ATTRIBUTE_BAIT_MULTIPLIER), tr("、").join(names)]
 
 
 func _compact_effect_text(effect: Vector3i) -> String:
@@ -883,7 +899,7 @@ func _compact_effect_text(effect: Vector3i) -> String:
 	var short_names := ["智", "情", "意"]
 	for i in 3:
 		if effect[i] != 0:
-			tags.append("%s%+d" % [short_names[i], effect[i]])
+			tags.append("%s%+d" % [tr(short_names[i]), effect[i]])
 	return " ".join(tags) if not tags.is_empty() else "平衡"
 
 

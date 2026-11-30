@@ -133,29 +133,29 @@ func _refresh() -> void:
 	_style_button(_disassemble, _mode == RodQTE.Mode.DISASSEMBLE)
 	_action.disabled = busy
 	var verb := "组装" if _mode == RodQTE.Mode.ASSEMBLE else "拆解"
-	_time.text = "%.1f 秒" % (qte.recovery_remaining if qte.phase == RodQTE.Phase.RECOVERY else qte.get_recovery_total())
+	_time.text = tr("%.1f 秒") % (qte.recovery_remaining if qte.phase == RodQTE.Phase.RECOVERY else qte.get_recovery_total())
 	_time.add_theme_color_override("font_color", GOLD if qte.perfect_count > qte.miss_count else CREAM)
-	_formula.text = "3 − %d 完美 + %d 失败" % [qte.perfect_count, qte.miss_count]
+	_formula.text = tr("3 − %d 完美 + %d 失败") % [qte.perfect_count, qte.miss_count]
 	for index in 3:
 		var result := qte.results[index]
-		_joint_labels[index].text = "%02d  %s · %s" % [index + 1, qte.get_joint_name(index), RESULT_TEXT[result]]
+		_joint_labels[index].text = "%02d  %s · %s" % [index + 1, tr(qte.get_joint_name(index)), tr(RESULT_TEXT[result])]
 		_joint_labels[index].add_theme_color_override("font_color", _result_color(result))
 	match qte.phase:
 		RodQTE.Phase.IDLE:
-			_status.text = "准备%s鱼竿" % verb
+			_status.text = tr("准备%s鱼竿") % tr(verb)
 			_instruction.text = "按 Shift 或点击开始。游标从左向右，依次完成三处连接。"
-			_action.text = "开始" + verb
+			_action.text = tr("开始%s") % tr(verb)
 		RodQTE.Phase.SWEEP:
-			_status.text = "%02d / 03   %s" % [qte.current_index + 1, qte.get_joint_name(qte.current_index)]
+			_status.text = "%02d / 03   %s" % [qte.current_index + 1, tr(qte.get_joint_name(qte.current_index))]
 			_instruction.text = "进入绿色区域按 Shift，金色中心为完美。"
 			_action.text = "判定中…"
 		RodQTE.Phase.RECOVERY:
-			_status.text = "回收中 · %.1f 秒" % qte.recovery_remaining
-			_instruction.text = "完美 %d 次，成功 %d 次，失败 %d 次。回收结束后完成%s。" % [qte.perfect_count, qte.good_count, qte.miss_count, verb]
+			_status.text = tr("回收中 · %.1f 秒") % qte.recovery_remaining
+			_instruction.text = tr("完美 %d 次，成功 %d 次，失败 %d 次。回收结束后完成%s。") % [qte.perfect_count, qte.good_count, qte.miss_count, tr(verb)]
 			_action.text = "回收中…"
 		RodQTE.Phase.COMPLETE:
-			_status.text = "%s完成%s" % [verb, " · 零秒回收！" if qte.recovery_duration <= 0.0 else ""]
-			_instruction.text = "完美 %d 次 · 成功 %d 次 · 失败 %d 次 · 本次回收 %.1f 秒" % [qte.perfect_count, qte.good_count, qte.miss_count, qte.recovery_duration]
+			_status.text = tr("%s完成%s") % [tr(verb), tr(" · 零秒回收！") if qte.recovery_duration <= 0.0 else ""]
+			_instruction.text = tr("完美 %d 次 · 成功 %d 次 · 失败 %d 次 · 本次回收 %.1f 秒") % [qte.perfect_count, qte.good_count, qte.miss_count, qte.recovery_duration]
 			_action.text = "再练一次"
 	_track_hint.text = "绿色：成功    金色：完美" if qte.phase != RodQTE.Phase.RECOVERY else "等待回收结束，即可完成操作"
 	queue_redraw()
@@ -163,7 +163,7 @@ func _refresh() -> void:
 
 func _on_judged(index: int, result: int) -> void:
 	_feedback_remaining = 1.2
-	_feedback.text = "%s   %s" % [qte.get_joint_name(index), RESULT_TEXT[result]]
+	_feedback.text = "%s   %s" % [tr(qte.get_joint_name(index)), tr(RESULT_TEXT[result])]
 	_feedback.add_theme_color_override("font_color", _result_color(result))
 
 
