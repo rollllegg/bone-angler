@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Demo := preload("res://scripts/demo/demo.gd")
+const River := preload("res://scripts/demo/pixel_river.gd")
 const Data := preload("res://scripts/systems/playtest_data.gd")
 const Fishing := preload("res://scripts/systems/playtest_fishing.gd")
 const Session := preload("res://scripts/systems/playtest_session.gd")
@@ -131,11 +132,17 @@ func _check_first_order() -> void:
 	_start_retry()
 	fishing.advance(fishing.get_target_time() - fishing._elapsed)
 	_check(fishing.round_action == Fishing.Action.TAP, "The first successful action must be a tap")
+	_check(not demo._tutorial_overlay._callout.has_area(), "Tap tutorial does not show the hold bar callout ring")
 	await _press_pull()
 	_release_pull()
 	_check(fishing.progress == 1 and fishing.last_judgement == Fishing.Judgement.PERFECT, "A perfect tap advances one point")
 	fishing.advance(Data.ROUND_GAP)
 	_check(fishing.round_action == Fishing.Action.HOLD, "A hold follows the tap")
+	var scale_to_stage := Transform2D(0.0, Demo.BASE_SIZE / Vector2(demo._river_viewport.size), 0.0, Vector2.ZERO)
+	var hold_bar := scale_to_stage * River.HOLD_BAR
+	_check(not demo._tutorial_overlay._card.get_rect().intersects(hold_bar), "Tutorial card stays clear of the hold progress bar")
+	_check(demo._tutorial_overlay._callout.encloses(hold_bar) and demo._tutorial_overlay._opening.encloses(hold_bar),
+		"Hold tutorial circles the hold progress bar inside the spotlight opening")
 	fishing.submit_direction((fishing.get_expected_direction() + 1) % 4)
 	_check(fishing.last_message.contains("方向错误"), "Wrong directions show a correction")
 	fishing.advance(Data.ROUND_GAP + fishing.get_target_time())
@@ -149,6 +156,8 @@ func _check_first_order() -> void:
 	_check(fishing.progress == 2 and fishing.last_judgement == Fishing.Judgement.PERFECT, "A perfect hold leaves the required surge")
 	fishing.advance(Data.ROUND_GAP + fishing.get_target_time())
 	_check(fishing.round_action == Fishing.Action.SURGE, "The third round is a surge")
+	_check(not demo._tutorial_overlay._card.get_rect().intersects(hold_bar) and demo._tutorial_overlay._callout.encloses(hold_bar),
+		"Surge tutorial keeps the hold progress bar unobstructed and circled")
 	await _press_pull()
 	_release_pull()
 	_check(fishing.last_message.contains("等金环") and fishing.progress == 2, "A premature surge release teaches the ring")

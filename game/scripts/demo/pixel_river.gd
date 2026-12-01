@@ -19,6 +19,7 @@ const ROD := preload("res://assets/art/demo/rod_idle.png")
 const CAST_FRAMES := [preload("res://assets/art/demo/cast_01.png"), preload("res://assets/art/demo/cast_02.png"), preload("res://assets/art/demo/cast_03.png"), ROD]
 const FRAME_DURATION := 0.25
 const TIMING_FRAME := Rect2(125, 112, 78, 72)
+const HOLD_BAR := Rect2(TIMING_FRAME.position.x, TIMING_FRAME.end.y + 7, TIMING_FRAME.size.x, 3)
 const GRIP := Vector2(293, 243)
 const ROD_TIP := Vector2(203.5, 64.5)
 const CATCH_LINE_END := Vector2(151, 118)
@@ -211,7 +212,7 @@ func _draw_timing_frame() -> void:
 				ring.append((edge + Vector2(cos(angle), sin(angle)) * 9.0).round())
 			draw_polyline(ring, GOLD, 2.0, false)
 		if qte.round_action != Fishing.Action.TAP:
-			var track := Rect2(a.x, b.y + 7, TIMING_FRAME.size.x, 3)
+			var track := HOLD_BAR
 			draw_rect(track, Color(MINT, 0.2))
 			track.size.x *= qte.get_hold_ratio() if qte.is_holding() else 1.0
 			draw_rect(track, GOLD if qte.phase == Fishing.Phase.RELEASE_WAIT else MINT)

@@ -9,6 +9,7 @@ const Session := preload("res://scripts/systems/playtest_session.gd")
 const DIRECTIONS := [Vector2.UP, Vector2.LEFT, Vector2.DOWN, Vector2.RIGHT]
 const DIRECTION_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D]
 const ARROW_KEYS := [KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT]
+const DIRECTION_ARROWS := ["↑", "←", "↓", "→"]
 const RETURN_LIMIT := 3.0
 const TUTORIAL_WAIT := 2.0
 const VARIANT_WORD := "ACHE"
@@ -468,6 +469,10 @@ func is_line_action() -> bool:
 	return phase in [Phase.REELING, Phase.HOLDING, Phase.RELEASE_WAIT]
 
 
+func is_direction_capture() -> bool:
+	return is_line_action() or phase in [Phase.PREPARING, Phase.FEEDBACK]
+
+
 func suspend_pull() -> void:
 	# Pause/location changes clear physical input without releasing or completing a hold.
 	if is_holding():
@@ -494,8 +499,11 @@ func get_hold_ratio() -> float:
 	return clampf(1.0 - _hold_elapsed / duration, 0.0, 1.0)
 
 
-func get_action_prompt() -> String:
-	var key: String = ["W / ↑", "A / ←", "S / ↓", "D / →"][get_expected_direction()]
+func get_action_prompt(touch_directions: bool = false) -> String:
+	var direction := get_expected_direction()
+	var key: String = DIRECTION_ARROWS[direction]
+	if not touch_directions:
+		key = "%s / %s" % [OS.get_keycode_string(DIRECTION_KEYS[direction]), key]
 	if needs_rehold and is_holding():
 		return tr("重新按住 %s 继续") % key
 	if phase == Phase.RELEASE_WAIT:

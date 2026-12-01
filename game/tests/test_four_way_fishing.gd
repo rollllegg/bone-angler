@@ -4,6 +4,7 @@ extends SceneTree
 const Data := preload("res://scripts/systems/playtest_data.gd")
 const Session := preload("res://scripts/systems/playtest_session.gd")
 const Fishing := preload("res://scripts/systems/playtest_fishing.gd")
+const Settings := preload("res://scripts/demo/title_settings.gd")
 var checks := 0
 var failures := 0
 
@@ -273,12 +274,89 @@ func _live_checks() -> void:
 		demo._refresh_river()
 		await _capture("01-tap" if action == Fishing.Action.TAP else "02-hold", demo)
 		_key(KEY_W, false)
+	await _touch_checks(demo)
 	for player: AudioStreamPlayer in demo._audio._players.values():
 		var clip := player.stream as AudioStreamWAV
 		if player.playing and clip != null and clip.loop_mode == AudioStreamWAV.LOOP_DISABLED:
 			await player.finished
 	demo.queue_free()
 	await process_frame
+
+
+func _touch_checks(demo) -> void:
+	DirAccess.make_dir_recursive_absolute("res://build/validation")
+	var path := "res://build/validation/touch-settings-%d.cfg" % OS.get_process_id()
+	demo._audio.settings_path = path
+	var config := ConfigFile.new()
+	config.set_value("interface", "language", "zh_CN")
+	config.save(path)
+	demo._load_touch_directions()
+	_check(demo._touch_directions == DisplayServer.is_touchscreen_available(), "An old settings file uses the device's touch default")
+	var settings = demo._settings_modal
+	demo._set_paused(true)
+	demo._open_settings()
+	settings._buttons[Settings.Option.TOUCH_OFF].pressed.emit()
+	demo._load_touch_directions()
+	_check(not demo._touch_directions and not settings._touch_directions, "The Off option is selected and persists")
+	demo._set_paused(false)
+	_prepare(demo.qte, Fishing.Action.TAP)
+	_check(not demo._pull_pad.visible, "The disabled pad stays hidden during a catch")
+	demo._set_paused(true)
+	demo._open_settings()
+	settings._buttons[Settings.Option.TOUCH_ON].pressed.emit()
+	demo._load_touch_directions()
+	config.load(path)
+	_check(demo._touch_directions and settings._touch_directions and config.get_value("interface", "language") == "zh_CN", "Enabling touch persists alongside the saved language")
+	demo._set_paused(false)
+	_check(demo._pull_pad.visible, "Direction buttons appear while pulling at the river")
+	var up: Vector2 = demo._pull_buttons[0].get_global_rect().get_center()
+	demo.qte.advance(demo.qte.get_target_time())
+	_touch(up, true)
+	_touch(up, false)
+	await process_frame
+	_check(demo.qte.progress == 2 and demo.qte.mistakes == 0, "A quick screen tap scores one perfect pull")
+
+	_prepare(demo.qte, Fishing.Action.HOLD)
+	demo.qte.advance(demo.qte.get_target_time())
+	_touch(up, true)
+	await process_frame
+	_check(demo.qte.is_holding() and demo._pull_buttons[0].button_pressed, "Touch press starts a hold and visibly depresses the direction button")
+	demo._set_paused(true)
+	_touch(up, false)
+	_check(not demo._pull_pad.visible and demo.qte.needs_rehold and demo.qte.mistakes == 0, "Pause hides the touch pad and ignores a stale finger release")
+	demo._set_paused(false)
+	_touch(up, true)
+	await process_frame
+	demo.qte.advance(demo.qte.remaining)
+	_touch(up, false)
+	_check(demo.qte.progress == 2, "Reholding on screen continues the same pull")
+
+	_prepare(demo.qte, Fishing.Action.SURGE)
+	demo.qte.advance(demo.qte.get_target_time())
+	_touch(up, true)
+	await process_frame
+	demo.qte.advance(demo.qte.remaining)
+	demo.qte.advance(demo.qte._release_lead)
+	_touch(up, false, true)
+	_check(demo.qte.needs_rehold and demo.qte.progress == 0, "A canceled touch during the release cue does not score")
+	_touch(up, true)
+	await process_frame
+	_touch(Vector2.ZERO, false)
+	_check(demo.qte.progress == 2, "Release outside the button still completes the timed surge")
+
+	demo.qte.locked = {"species": Data.VARIANT, "size": 3, "cm": 35.0}
+	demo.qte._start_fish_capture()
+	_check(not demo._pull_pad.visible, "The direction pad is hidden during true-name capture")
+	DirAccess.remove_absolute(path)
+
+
+func _touch(point: Vector2, pressed: bool, canceled: bool = false) -> void:
+	var event := InputEventScreenTouch.new()
+	event.position = point
+	event.pressed = pressed
+	event.canceled = canceled
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
 
 
 func _key(code: Key, pressed: bool) -> void:

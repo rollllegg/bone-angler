@@ -39,6 +39,8 @@ const RESUME_ICON := preload("res://assets/art/ui/icon_resume.png")
 const PERFECT_HIT_SHADER := preload("res://assets/shaders/fishing_perfect.gdshader")
 const BONE_NOTICE_DURATION := 4.0
 const BOBBER_WAIT_INTERVAL := 1.8
+const MOUSE_PULL_ID := -1
+const FIRST_TOUCH_PULL_ID := -2
 const FONT := preload("res://assets/fonts/fusion-pixel/fusion-pixel-12px-proportional-zh_hans.otf.woff2")
 const FONT_FALLBACK := preload("res://assets/fonts/NotoSansSC.ttf")
 const CATCH_BOX_SIZES := [Vector2(184, 112), Vector2(236, 144), Vector2(288, 176), Vector2(310, 184)]
@@ -111,6 +113,7 @@ var _pending_tips: Array[String] = []
 var _current_tip := ""
 var _settings_modal: TitleSettings
 var _settings_panel: Panel
+var _touch_directions := false
 var _title_transition: ColorRect
 var _hud: Control
 var _river_ui: Control
@@ -162,6 +165,8 @@ var _rig_durability_bar: Control
 var _rig_status: Label
 var _rig_hint: Label
 var _retract_button: Button
+var _pull_pad: Control
+var _pull_buttons: Array[Button] = []
 
 # Custom pixel-art Rig Secondary Selector (the only secondary menu)
 var _rig_backdrop: Button
@@ -213,7 +218,7 @@ var _serve_button: Button
 var _release_button: Button
 var _story_action_button: Button
 
-var _held_keys: Dictionary = {}
+var _held_pulls: Dictionary[int, int] = {}
 var _pending_directions: Array[int] = []
 var _requires_release := false
 
@@ -228,6 +233,7 @@ func _ready() -> void:
 	_audio = Audio.new()
 	_audio.name = "DemoAudio"
 	add_child(_audio)
+	_load_touch_directions()
 	_stage = Control.new()
 	_stage.size = BASE_SIZE
 	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -299,6 +305,7 @@ func _ready() -> void:
 	_tutorial_overlay.skip_requested.connect(_finish_tutorial)
 	_tutorial_overlay.finish_requested.connect(_finish_tutorial)
 	_tutorial_overlay.tip_dismissed.connect(_advance_tutorial_tip)
+	_build_pull_pad()
 
 	_codex = CodexPanel.new()
 	_codex.name = "Codex"
@@ -385,7 +392,7 @@ func _build_title_modals() -> void:
 	_start_mode_modal.mode_selected.connect(_start_game)
 	_settings_modal = TitleSettings.new()
 	_stage.add_child(_settings_modal)
-	_settings_modal.setup(BASE_SIZE, _set_display_mode, _set_auto_pause, _set_language, _audio)
+	_settings_modal.setup(BASE_SIZE, _set_display_mode, _set_auto_pause, _set_language, _set_touch_directions, _audio)
 	_settings_panel = _settings_modal.panel
 	_refresh_settings_ui()
 
@@ -428,6 +435,27 @@ func _set_auto_pause(enabled: bool) -> void:
 	_refresh_settings_ui()
 
 
+func _load_touch_directions() -> void:
+	var default := DisplayServer.is_touchscreen_available()
+	var config := ConfigFile.new()
+	var saved: Variant = default
+	if config.load(_audio.settings_path) == OK:
+		saved = config.get_value("interface", "touch_directions", default)
+	_touch_directions = saved if saved is bool else default
+
+
+func _set_touch_directions(enabled: bool) -> void:
+	_touch_directions = enabled
+	var config := ConfigFile.new()
+	config.load(_audio.settings_path)
+	config.set_value("interface", "touch_directions", enabled)
+	var error := config.save(_audio.settings_path)
+	if error != OK:
+		push_warning("Could not save touch direction settings: %s" % error_string(error))
+	_refresh_settings_ui()
+	_refresh_river()
+
+
 func _set_language(locale: String) -> void:
 	if started or locale == TranslationServer.get_locale():
 		return
@@ -443,7 +471,7 @@ func _set_language(locale: String) -> void:
 
 func _refresh_settings_ui() -> void:
 	var fullscreen := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
-	_settings_modal.sync_options(fullscreen, auto_pause_on_focus_loss)
+	_settings_modal.sync_options(fullscreen, auto_pause_on_focus_loss, _touch_directions)
 
 
 func _build_hud() -> void:
@@ -614,6 +642,141 @@ func _build_river_ui() -> void:
 	_rig_popup_grid.add_theme_constant_override("h_separation", 10)
 	_rig_popup_grid.add_theme_constant_override("v_separation", 10)
 	_rig_popup_scroll.add_child(_rig_popup_grid)
+
+
+func _build_pull_pad() -> void:
+	_pull_pad = Control.new()
+	_pull_pad.name = "FishingDirectionPad"
+	_pull_pad.position = Vector2(46, 512)
+	_pull_pad.size = Vector2(252, 252)
+	_pull_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pull_pad.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_pull_pad.draw.connect(_draw_pull_pad)
+	_pull_pad.hide()
+	_stage.add_child(_pull_pad)
+	var center := Vector2(86, 86)
+	var empty := StyleBoxEmpty.new()
+	for i in Fishing.DIRECTIONS.size():
+		var button := Button.new()
+		button.text = ""
+		button.accessibility_name = Fishing.DIRECTION_ARROWS[i]
+		button.position = center + Fishing.DIRECTIONS[i] * 74.0
+		button.size = Vector2(80, 80)
+		button.toggle_mode = true
+		button.focus_mode = Control.FOCUS_NONE
+		button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+			button.add_theme_stylebox_override(state, empty)
+		_pull_pad.add_child(button)
+		_pull_buttons.append(button)
+
+
+func _draw_pull_pad() -> void:
+	var pad_center := _pull_pad.size * 0.5
+	# Octagonal dark-wood & bronze compass baseplate
+	var outer := _octagon_points(pad_center, 122.0, 34.0)
+	var trim := _octagon_points(pad_center, 118.0, 32.0)
+	var inner := _octagon_points(pad_center, 112.0, 30.0)
+	_pull_pad.draw_colored_polygon(outer, Color(UI.INK, 0.88))
+	_pull_pad.draw_colored_polygon(trim, Color("6e5948", 0.86))
+	_pull_pad.draw_colored_polygon(inner, Color("151120", 0.82))
+	var groove := _octagon_points(pad_center, 102.0, 27.0)
+	groove.append(groove[0])
+	_pull_pad.draw_polyline(groove, Color("3c344f", 0.75), 2.0, false)
+	# Corner bronze rivets on the compass base
+	for diag: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var rivet: Vector2 = (pad_center + diag * 66.0).round()
+		_pull_pad.draw_rect(Rect2(rivet - Vector2(3, 3), Vector2(6, 6)), UI.INK)
+		_pull_pad.draw_rect(Rect2(rivet - Vector2(2, 2), Vector2(4, 4)), Color("8f7356"))
+		_pull_pad.draw_rect(Rect2(rivet - Vector2(2, 2), Vector2(2, 2)), Color("d8ba8a"))
+
+	# Recessed cross housing unifying the four arms
+	var cross_h := Rect2(10, 84, 232, 84)
+	var cross_v := Rect2(84, 10, 84, 232)
+	_pull_pad.draw_rect(cross_h.grow(2.0), Color(UI.INK, 0.92))
+	_pull_pad.draw_rect(cross_v.grow(2.0), Color(UI.INK, 0.92))
+	_pull_pad.draw_rect(cross_h, Color("1f1a2d"))
+	_pull_pad.draw_rect(cross_v, Color("1f1a2d"))
+
+	# Four direction arms
+	var any_pressed := false
+	for i in _pull_buttons.size():
+		var button := _pull_buttons[i]
+		var pressed := button.button_pressed
+		any_pressed = any_pressed or pressed
+		var rect := button.get_rect().grow(-2.0)
+		var drop := 2.0 if pressed else 0.0
+		var body := Rect2(rect.position.x, rect.position.y + drop, rect.size.x, rect.size.y - drop)
+		# Outer ink border & bottom depth shadow
+		_pull_pad.draw_rect(rect.grow(1.0), UI.INK)
+		if not pressed:
+			_pull_pad.draw_rect(Rect2(body.position.x, body.end.y - 5.0, body.size.x, 5.0), Color("110d1b"))
+		var face := Rect2(body.position.x, body.position.y, body.size.x, body.size.y - (2.0 if pressed else 5.0))
+		var fill := Color("433552") if pressed else Color("2c253d")
+		_pull_pad.draw_rect(face, fill)
+		# Bevel highlight & border
+		var top_hi := Color("fff2c2", 0.35) if pressed else Color("574d73", 0.85)
+		_pull_pad.draw_rect(Rect2(face.position.x + 2.0, face.position.y + 2.0, face.size.x - 4.0, 2.0), top_hi)
+		_pull_pad.draw_rect(Rect2(face.position.x + 2.0, face.position.y + 2.0, 2.0, face.size.y - 4.0), Color(top_hi, top_hi.a * 0.65))
+		var rim := UI.GOLD if pressed else Color("6c584a", 0.85)
+		_pull_pad.draw_rect(face, rim, false, 2.0)
+		# Crisp pixel directional chevron
+		var dir: Vector2 = Fishing.DIRECTIONS[i]
+		var arrow_center := face.get_center().round()
+		_draw_pad_arrow(arrow_center + Vector2(0, 2), dir, Color(UI.INK, 0.9))
+		_draw_pad_arrow(arrow_center, dir, UI.GOLD if pressed else UI.CREAM)
+
+	# Central hub with recessed diamond jewel
+	var hub := Rect2(92, 92, 68, 68)
+	_pull_pad.draw_rect(hub.grow(1.0), UI.INK)
+	_pull_pad.draw_rect(hub, Color("231d32"))
+	_pull_pad.draw_rect(hub, Color("4a3f5c"), false, 2.0)
+	var diamond := PackedVector2Array([
+		pad_center + Vector2(0, -14),
+		pad_center + Vector2(14, 0),
+		pad_center + Vector2(0, 14),
+		pad_center + Vector2(-14, 0),
+	])
+	_pull_pad.draw_colored_polygon(diamond, Color("130f1e"))
+	var gem := PackedVector2Array([
+		pad_center + Vector2(0, -8),
+		pad_center + Vector2(8, 0),
+		pad_center + Vector2(0, 8),
+		pad_center + Vector2(-8, 0),
+	])
+	_pull_pad.draw_colored_polygon(gem, UI.GOLD if any_pressed else Color(UI.MINT, 0.72))
+	_pull_pad.draw_rect(Rect2(pad_center - Vector2(2, 4), Vector2(4, 3)), Color("fff8dc", 0.75))
+
+
+func _octagon_points(center: Vector2, radius: float, cut: float) -> PackedVector2Array:
+	var c := radius - cut
+	return PackedVector2Array([
+		center + Vector2(-c, -radius),
+		center + Vector2(c, -radius),
+		center + Vector2(radius, -c),
+		center + Vector2(radius, c),
+		center + Vector2(c, radius),
+		center + Vector2(-c, radius),
+		center + Vector2(-radius, c),
+		center + Vector2(-radius, -c),
+	])
+
+
+func _draw_pad_arrow(center: Vector2, direction: Vector2, color: Color) -> void:
+	# Bold pixel arrow pointing right, rotated to match direction
+	var shape := [
+		Vector2(-13, -5),
+		Vector2(-1, -5),
+		Vector2(-1, -13),
+		Vector2(14, 0),
+		Vector2(-1, 13),
+		Vector2(-1, 5),
+		Vector2(-13, 5),
+	]
+	var points := PackedVector2Array()
+	for pt: Vector2 in shape:
+		points.append((center + pt.rotated(direction.angle())).round())
+	_pull_pad.draw_colored_polygon(points, color)
 
 
 func _build_shop_ui() -> void:
@@ -855,7 +1018,7 @@ func _show_tutorial_step() -> void:
 
 
 func _show_tutorial_fishing() -> void:
-	var pulling := qte.phase in [Fishing.Phase.PREPARING, Fishing.Phase.REELING, Fishing.Phase.HOLDING, Fishing.Phase.RELEASE_WAIT, Fishing.Phase.FEEDBACK]
+	var pulling := qte.is_direction_capture()
 	tutorial_step = 2 if pulling else 1
 	if current_location != "River":
 		var message := "点击顶部「河岸」，回到水边抛竿。" if not qte.is_busy() else "点击顶部「河岸」，回到水边继续钓鱼。"
@@ -870,16 +1033,23 @@ func _show_tutorial_fishing() -> void:
 		]
 		var message: String = prompts[qte.round_action]
 		if qte.needs_rehold:
-			message = qte.get_action_prompt() + tr("\n重新按住后，从这一拍继续。")
+			message = qte.get_action_prompt(_touch_directions) + tr("\n重新按住后，从这一拍继续。")
 		elif qte.phase == Fishing.Phase.RELEASE_WAIT:
-			message = qte.get_action_prompt() + tr("\n金环已经亮起，鱼线变金。现在松手！")
-		elif qte.last_judgement == Fishing.Judgement.MISS and qte.phase in [Fishing.Phase.REELING, Fishing.Phase.FEEDBACK]:
-			message += "\n" + tr(qte.last_message) + tr("，松开按键后重练本拍。")
+			message = qte.get_action_prompt(_touch_directions) + tr("\n金环已经亮起，鱼线变金。现在松手！")
+		else:
+			if _touch_directions:
+				message = tr(message) + "\n" + tr("用屏幕左侧的方向键操作。")
+			if qte.last_judgement == Fishing.Judgement.MISS and qte.phase in [Fishing.Phase.REELING, Fishing.Phase.FEEDBACK]:
+				message = tr(message) + "\n" + tr(qte.last_message) + tr("，松开按键后重练本拍。")
 		var scale_to_stage := Transform2D(0.0, BASE_SIZE / Vector2(_river_viewport.size), 0.0, Vector2.ZERO)
 		var timing := scale_to_stage * River.TIMING_FRAME.grow(12).merge(Rect2(270, 120, 24, 26))
+		var callout := Rect2()
+		if qte.round_action != Fishing.Action.TAP:
+			callout = scale_to_stage * River.HOLD_BAR
+			timing = timing.merge(callout.grow_individual(28.0, 22.0, 28.0, 22.0))
 		var title: String = ["点拉", "持续绷线", "猛冲时松手"][qte.round_action]
 		var highlight := timing.merge(_tutorial_rect(_beat_panel)).merge(_tutorial_rect(_hit))
-		_tutorial_overlay.set_step(2, title, message, highlight, Vector2(530, 796))
+		_tutorial_overlay.set_step(2, title, message, highlight, Vector2(28, 188), callout)
 	elif river.casting or qte.phase == Fishing.Phase.WAITING:
 		_show_tutorial_target("等鱼上钩", "浮漂入水后稍等片刻。\n鱼咬钩后，留意河面判定框和右侧的方向箭头。", _river_status, Vector2(82, 610))
 	elif not qte.can_cast():
@@ -1667,11 +1837,20 @@ func _codex_tab() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and auto_pause_on_focus_loss and started:
-		_set_paused(true)
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and started:
+		if auto_pause_on_focus_loss:
+			_set_paused(true)
+		else:
+			_clear_pull_input()
+			_refresh_tutorial()
 
 
 func _input(event: InputEvent) -> void:
+	if event.device != InputEvent.DEVICE_ID_EMULATION:
+		if event is InputEventScreenTouch:
+			_handle_pull_pointer(FIRST_TOUCH_PULL_ID - event.index, event.position, event.is_pressed(), event.is_canceled())
+		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			_handle_pull_pointer(MOUSE_PULL_ID, event.position, event.is_pressed(), event.is_canceled())
 	if not event is InputEventKey:
 		return
 	var key := event as InputEventKey
@@ -1700,14 +1879,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	var code := key.physical_keycode if key.physical_keycode != 0 else key.keycode
 	if not key.pressed:
-		if _held_keys.erase(code) and started and current_location == "River":
-			var direction := Fishing.DIRECTION_KEYS.find(code)
-			if direction < 0:
-				direction = Fishing.ARROW_KEYS.find(code)
-			if direction >= 0 and not _is_direction_held(direction):
-				qte.release_direction(direction)
-		if _held_keys.is_empty():
-			_requires_release = false
+		_release_pull(code)
 		return
 	if key.echo or key.ctrl_pressed or key.alt_pressed or key.meta_pressed:
 		return
@@ -1947,8 +2119,28 @@ func _draw_queue_key_pill(rect: Rect2, active: bool, enabled: bool) -> void:
 	_queue_hint_bar.draw_rect(rect, border, false, 2.0)
 
 
-func _queue_pull(code: int, direction: int) -> void:
-	_held_keys[code] = true
+func _handle_pull_pointer(input_id: int, point: Vector2, pressed: bool, canceled: bool) -> void:
+	if canceled or not pressed:
+		if _held_pulls.has(input_id):
+			get_viewport().set_input_as_handled()
+			_release_pull(input_id, canceled)
+			if canceled:
+				_refresh_tutorial()
+		return
+	if not is_instance_valid(_pull_pad) or not _pull_pad.visible:
+		return
+	var local_point := _pull_pad.get_global_transform_with_canvas().affine_inverse() * point
+	for direction in _pull_buttons.size():
+		if _pull_buttons[direction].get_rect().has_point(local_point):
+			get_viewport().set_input_as_handled()
+			if not _held_pulls.has(input_id):
+				_queue_pull(input_id, direction)
+			return
+
+
+func _queue_pull(input_id: int, direction: int) -> void:
+	_held_pulls[input_id] = direction
+	_refresh_pull_buttons()
 	if (river.casting or session.is_time_suspended() or not qte.is_line_action()
 			or (qte.phase == Fishing.Phase.REELING and _requires_release)):
 		_requires_release = true
@@ -1965,23 +2157,45 @@ func _submit_pending_pull() -> void:
 		return
 	var direction := _pending_directions[0] if _pending_directions.size() == 1 else -1
 	_pending_directions.clear()
-	_requires_release = not _held_keys.is_empty()
+	_requires_release = not _held_pulls.is_empty()
 	qte.submit_direction(direction)
 	# A tap released before deferred input is delivered cannot silently hold a long note.
-	if direction >= 0 and not _is_direction_held(direction):
+	if direction >= 0 and not _held_pulls.values().has(direction):
 		qte.release_direction(direction)
 
 
-func _is_direction_held(direction: int) -> bool:
-	return _held_keys.has(Fishing.DIRECTION_KEYS[direction]) or _held_keys.has(Fishing.ARROW_KEYS[direction])
+func _release_pull(input_id: int, canceled: bool = false) -> void:
+	if not _held_pulls.has(input_id):
+		return
+	var direction: int = _held_pulls[input_id]
+	_held_pulls.erase(input_id)
+	if _held_pulls.is_empty():
+		_requires_release = false
+	_refresh_pull_buttons()
+	if not _held_pulls.values().has(direction):
+		if canceled:
+			_pending_directions.erase(direction)
+			if qte.get_expected_direction() == direction:
+				qte.suspend_pull()
+		else:
+			qte.release_direction(direction)
+
+
+func _refresh_pull_buttons() -> void:
+	var held_directions := _held_pulls.values()
+	for direction in _pull_buttons.size():
+		_pull_buttons[direction].set_pressed_no_signal(held_directions.has(direction))
+	if is_instance_valid(_pull_pad):
+		_pull_pad.queue_redraw()
 
 
 func _clear_pull_input() -> void:
 	if qte != null:
 		qte.suspend_pull()
 	_pending_directions.clear()
-	_held_keys.clear()
+	_held_pulls.clear()
 	_requires_release = false
+	_refresh_pull_buttons()
 
 
 func _refresh_summary() -> void:
@@ -2664,6 +2878,13 @@ func _refresh_river() -> void:
 	if busy and _rig_slot_cursor >= 0:
 		_close_rig_popup()
 		return
+	var show_pull_pad := (_touch_directions and river.active and not river.casting
+		and qte.is_direction_capture() and not session.is_time_suspended())
+	if not show_pull_pad and _pull_pad.visible:
+		for input_id: int in _held_pulls.keys():
+			if input_id < 0:
+				_release_pull(input_id, true)
+	_pull_pad.visible = show_pull_pad
 
 	var show_fish := not river.casting and qte.phase == Fishing.Phase.CAUGHT and qte.locked.has("species")
 	_catch_fish_rect.visible = show_fish
@@ -2739,7 +2960,7 @@ func _refresh_river() -> void:
 		Fishing.Phase.PREPARING, Fishing.Phase.REELING, Fishing.Phase.HOLDING, Fishing.Phase.RELEASE_WAIT, Fishing.Phase.FEEDBACK:
 			var action: String = ["点拉", "持续绷线", "绷住后松线"][qte.round_action]
 			_river_status.text = tr("四向绷线 · ") + tr(action)
-			_river_hint.text = qte.get_action_prompt()
+			_river_hint.text = qte.get_action_prompt(_touch_directions)
 			if qte.phase == Fishing.Phase.PREPARING:
 				_river_status.text = "有鱼上钩了！"
 				_river_hint.text = "读方向后逆向拉鱼：点拉 / 按住绷线 / 金环亮时松手。"

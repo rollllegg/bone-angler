@@ -25,6 +25,7 @@ var _guide: Control
 var _shade: Array[ColorRect] = []
 var _frame: Control
 var _opening := Rect2()
+var _callout := Rect2()
 var _pulse := 0.0
 var _step_number := 1
 var _card: Panel
@@ -117,7 +118,7 @@ func setup(stage_size: Vector2, audio: Audio) -> void:
 	_guide.hide()
 
 
-func set_step(number: int, title: String, instructions: String, target: Rect2, card_origin: Vector2) -> void:
+func set_step(number: int, title: String, instructions: String, target: Rect2, card_origin: Vector2, callout: Rect2 = Rect2()) -> void:
 	_step_number = clampi(number, 1, TOTAL_STEPS)
 	_step.text = tr("引导 %d / %d") % [_step_number, TOTAL_STEPS]
 	_step_icon.texture = STEP_ICONS[_step_number - 1]
@@ -144,6 +145,7 @@ func set_step(number: int, title: String, instructions: String, target: Rect2, c
 		clampf(card_origin.y, margin, size.y - _card.size.y - margin)
 	)
 	_opening = target.grow(8.0).intersection(Rect2(Vector2.ZERO, size)) if target.has_area() else Rect2()
+	_callout = callout.intersection(Rect2(Vector2.ZERO, size)) if callout.has_area() else Rect2()
 	_layout_shade()
 	_card_decor.queue_redraw()
 	_frame.queue_redraw()
@@ -186,7 +188,7 @@ func _dismiss_tip() -> void:
 
 
 func _process(delta: float) -> void:
-	if _guide.visible and _opening.has_area():
+	if _guide.visible and (_opening.has_area() or _callout.has_area()):
 		_pulse += delta * 4.0
 		_frame.queue_redraw()
 	if not _tip_paused and _tip_remaining > 0.0:
@@ -242,50 +244,69 @@ func _draw_tip_bar() -> void:
 
 
 func _draw_frame() -> void:
-	if not _opening.has_area():
-		return
 	var wave := (sin(_pulse) + 1.0) * 0.5
-	var tint := Color(UI.GOLD, 0.72 + 0.28 * wave)
-	var border := _opening.grow(2.0)
-	_frame.draw_rect(border.grow(2.0), Color(UI.INK, 0.85), false, 2.0)
-	_frame.draw_rect(border, tint, false, 2.0)
+	if _opening.has_area():
+		var tint := Color(UI.GOLD, 0.72 + 0.28 * wave)
+		var border := _opening.grow(2.0)
+		_frame.draw_rect(border.grow(2.0), Color(UI.INK, 0.85), false, 2.0)
+		_frame.draw_rect(border, tint, false, 2.0)
 
-	# Crisp pixel corner brackets
-	var corner := 14.0
-	var thick := 3.0
-	var glow := Color("fff8dc", 0.75 + 0.25 * wave)
-	var corners := [
-		[border.position, Vector2(1, 1)],
-		[Vector2(border.end.x, border.position.y), Vector2(-1, 1)],
-		[Vector2(border.position.x, border.end.y), Vector2(1, -1)],
-		[border.end, Vector2(-1, -1)],
-	]
-	for item in corners:
-		var pt: Vector2 = item[0]
-		var dir: Vector2 = item[1]
-		var h_rect := Rect2(pt.x if dir.x > 0 else pt.x - corner, pt.y if dir.y > 0 else pt.y - thick, corner, thick)
-		var v_rect := Rect2(pt.x if dir.x > 0 else pt.x - thick, pt.y if dir.y > 0 else pt.y - corner, thick, corner)
-		_frame.draw_rect(h_rect, glow)
-		_frame.draw_rect(v_rect, glow)
+		# Crisp pixel corner brackets
+		var corner := 14.0
+		var thick := 3.0
+		var glow := Color("fff8dc", 0.75 + 0.25 * wave)
+		var corners := [
+			[border.position, Vector2(1, 1)],
+			[Vector2(border.end.x, border.position.y), Vector2(-1, 1)],
+			[Vector2(border.position.x, border.end.y), Vector2(1, -1)],
+			[border.end, Vector2(-1, -1)],
+		]
+		for item in corners:
+			var pt: Vector2 = item[0]
+			var dir: Vector2 = item[1]
+			var h_rect := Rect2(pt.x if dir.x > 0 else pt.x - corner, pt.y if dir.y > 0 else pt.y - thick, corner, thick)
+			var v_rect := Rect2(pt.x if dir.x > 0 else pt.x - thick, pt.y if dir.y > 0 else pt.y - corner, thick, corner)
+			_frame.draw_rect(h_rect, glow)
+			_frame.draw_rect(v_rect, glow)
 
-	# Outlined pixel directional arrow
-	var center := _opening.get_center()
-	var above := _opening.position.y >= 124.0 and _card.position.y < _opening.end.y
-	var direction := 1.0 if above else -1.0
-	var edge_y := _opening.position.y if above else _opening.end.y
-	var offset := 20.0 + roundf(sin(_pulse) * 3.0)
-	var origin := Vector2(roundf(center.x), edge_y - direction * offset)
-	var sideways := _card.get_rect().grow(8.0).has_point(origin)
-	if sideways:
-		direction = 1.0
-		origin = Vector2(_opening.position.x - offset, roundf(center.y))
-	for row in 5:
-		var width := 20 - row * 4
-		var rect := Rect2(-width * 0.5, row * 3 * direction, width, 3)
+		# Outlined pixel directional arrow
+		var center := _opening.get_center()
+		var above := _opening.position.y >= 124.0 and _card.position.y < _opening.end.y
+		var direction := 1.0 if above else -1.0
+		var edge_y := _opening.position.y if above else _opening.end.y
+		var offset := 20.0 + roundf(sin(_pulse) * 3.0)
+		var origin := Vector2(roundf(center.x), edge_y - direction * offset)
+		var sideways := _card.get_rect().grow(8.0).has_point(origin)
 		if sideways:
-			rect = Rect2(rect.position.y, rect.position.x, rect.size.y, rect.size.x)
-		rect.position += origin
-		_frame.draw_rect(rect.grow(1.0), UI.INK)
-		_frame.draw_rect(rect, tint)
-		if row == 1:
-			_frame.draw_rect(Rect2(rect.position + Vector2(2, 0), Vector2(maxf(2.0, rect.size.x - 4.0), 1.0)), Color("fff8dc", 0.8))
+			direction = 1.0
+			origin = Vector2(_opening.position.x - offset, roundf(center.y))
+		for row in 5:
+			var width := 20 - row * 4
+			var rect := Rect2(-width * 0.5, row * 3 * direction, width, 3)
+			if sideways:
+				rect = Rect2(rect.position.y, rect.position.x, rect.size.y, rect.size.x)
+			rect.position += origin
+			_frame.draw_rect(rect.grow(1.0), UI.INK)
+			_frame.draw_rect(rect, tint)
+			if row == 1:
+				_frame.draw_rect(Rect2(rect.position + Vector2(2, 0), Vector2(maxf(2.0, rect.size.x - 4.0), 1.0)), Color("fff8dc", 0.8))
+
+	if _callout.has_area():
+		_draw_callout_ring(wave)
+
+
+func _draw_callout_ring(wave: float) -> void:
+	var center := _callout.get_center()
+	var expand := sin(_pulse) * 2.5
+	var rx := _callout.size.x * 0.5 + 24.0 + expand
+	var ry := _callout.size.y * 0.5 + 18.0 + expand * 0.6
+	var segments := 48
+	var points := PackedVector2Array()
+	points.resize(segments + 1)
+	for index in segments + 1:
+		var angle := float(index) * TAU / float(segments)
+		points[index] = center + Vector2(cos(angle) * rx, sin(angle) * ry)
+	_frame.draw_polyline(points, Color("ff8c66", 0.25 + 0.20 * wave), 10.0, true)
+	_frame.draw_polyline(points, Color(UI.INK, 0.90), 7.0, true)
+	_frame.draw_polyline(points, Color("ff9e5e").lerp(UI.GOLD, wave), 4.0, true)
+	_frame.draw_polyline(points, Color("fff8dc", 0.65 + 0.30 * wave), 1.5, true)

@@ -694,6 +694,10 @@ msgid "到达边界时照右侧箭头按住方向键。\n等金环亮起、鱼�
 msgstr "At the edge, hold the indicated direction.\nRelease as soon as the ring and line turn gold!"
 
 #. scripts/demo/demo.gd
+msgid "用屏幕左侧的方向键操作。"
+msgstr "Use the direction buttons on the left."
+
+#. scripts/demo/demo.gd
 msgid "\n重新按住后，从这一拍继续。"
 msgstr "\nHold the direction again to continue this beat."
 
@@ -1744,6 +1748,10 @@ msgstr "Display Mode"
 #. scripts/demo/title_settings.gd
 msgid "切出窗口自动暂停"
 msgstr "Pause on Focus Loss"
+
+#. scripts/demo/title_settings.gd
+msgid "触屏方向键"
+msgstr "Touch Direction Buttons"
 
 #. scripts/demo/title_settings.gd
 msgid "窗口模式"
