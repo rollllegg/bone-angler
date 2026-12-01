@@ -163,13 +163,6 @@ func select_bait(index: int) -> void:
 	refresh()
 
 
-func select_repair(full: bool = true) -> void:
-	selected_key = "repair:full" if full else "repair:quick"
-	if active_filter != Filter.ALL and active_filter != Filter.REPAIR:
-		active_filter = Filter.REPAIR
-	refresh()
-
-
 func _translucent_box(bg: Color, border: Color, border_w: int = 2) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
@@ -402,32 +395,17 @@ func _rebuild_catalog() -> void:
 	_catalog.append({"key": "craft:variant", "kind": "craft", "filter": Filter.BAIT, "category_name": "异刺工艺", "icon": UI.ICON_WRENCH, "preview_icon": Data.fish_texture(Data.VARIANT, 3), "name": "异刺工艺", "desc": "一次性解锁异刺拟饵购买。需拥有深水长杆，无其他工艺前置。", "stock_text": "已解锁" if fishing.variant_craft_unlocked else "需深水长杆", "unit_price": Data.VARIANT_CRAFT_COST, "available": fishing.can_unlock_variant_craft()})
 	var durability_text := "%d / %d" % [fishing.durability(), Data.GRIP_CAPACITY]
 	_catalog.append({
-		"key": "repair:quick",
-		"kind": "repair",
-		"full": false,
-		"filter": Filter.REPAIR,
-		"category_name": "钓组维修",
-		"icon": UI.ICON_WRENCH,
-		"preview_icon": UI.ICON_WRENCH,
-		"name": "临修",
-		"desc": tr("耐久归零时可修至 %d / %d，消耗一次临修机会。") % [Data.GRIP_QUICK_REPAIR_DURABILITY, Data.GRIP_CAPACITY],
-		"stock_text": durability_text,
-		"unit_price": Data.GRIP_QUICK_REPAIR_COST,
-		"available": fishing.can_repair(false),
-	})
-	_catalog.append({
 		"key": "repair:full",
 		"kind": "repair",
-		"full": true,
 		"filter": Filter.REPAIR,
 		"category_name": "钓组维修",
 		"icon": UI.ICON_WRENCH,
 		"preview_icon": UI.ICON_WRENCH,
 		"name": "整修",
-		"desc": tr("耐久归零时可修至 %d / %d，并恢复一次临修机会。") % [Data.GRIP_CAPACITY, Data.GRIP_CAPACITY],
+		"desc": "握柄耐久归零后可修至满耐久。",
 		"stock_text": durability_text,
-		"unit_price": Data.GRIP_FULL_REPAIR_COST,
-		"available": fishing.can_repair(true),
+		"unit_price": Data.GRIP_REPAIR_COST,
+		"available": fishing.can_repair(),
 	})
 
 
@@ -565,14 +543,11 @@ func refresh() -> void:
 			if int(selected["index"]) == Data.STEADY_CHARM:
 				action_button.text = "购买 1 件稳魂指骨" if bool(selected["available"]) else "稳魂指骨已购满"
 		else:
-			var quick_repairs := int(fishing.quick_repair_available)
-			_detail_meta.text = tr("基础握柄 · 临修剩余 %d 次") % quick_repairs
+			_detail_meta.text = "基础握柄"
 			if fishing.is_busy():
 				action_button.text = "请先回河岸收竿"
 			elif fishing.durability() > 0:
 				action_button.text = "耐久归零后可维修"
-			elif not bool(selected["available"]):
-				action_button.text = "临修机会耗尽，请选择整修"
 			elif money < total_cost:
 				action_button.text = "渡魂币不足"
 			else:
@@ -644,6 +619,6 @@ func _execute_selected() -> void:
 			_audio.play(Audio.Cue.PURCHASE)
 			_status.text = "异刺工艺已解锁，可购买异刺拟饵。"
 	elif kind == "repair":
-		if fishing.repair(bool(selected["full"])):
+		if fishing.repair():
 			_audio.play(Audio.Cue.PURCHASE)
 			_status.text = tr("%s完成，基础握柄当前耐久 %d / %d。") % [tr(selected["name"]), fishing.durability(), Data.GRIP_CAPACITY]

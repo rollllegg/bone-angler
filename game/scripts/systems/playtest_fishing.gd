@@ -30,7 +30,6 @@ var bait := 0
 var rods_owned: Array[bool] = [true, false]
 var hooks_owned: Array[bool] = [true, false]
 var grip_durability := Data.GRIP_CAPACITY
-var quick_repair_available := true
 var charms_owned := 0
 var variant_craft_unlocked := false
 var bait_stock: Array[int] = []
@@ -290,16 +289,14 @@ func buy_device(index: int) -> bool:
 	return true
 
 
-func can_repair(full: bool) -> bool:
-	return not is_busy() and grip_durability == 0 and (full or quick_repair_available)
+func can_repair() -> bool:
+	return not is_busy() and grip_durability == 0
 
 
-func repair(full: bool) -> bool:
-	var cost := Data.GRIP_FULL_REPAIR_COST if full else Data.GRIP_QUICK_REPAIR_COST
-	if not can_repair(full) or not session.spend(cost):
+func repair() -> bool:
+	if not can_repair() or not session.spend(Data.GRIP_REPAIR_COST):
 		return false
-	grip_durability = Data.GRIP_CAPACITY if full else Data.GRIP_QUICK_REPAIR_DURABILITY
-	quick_repair_available = full
+	grip_durability = Data.GRIP_CAPACITY
 	state_changed.emit()
 	return true
 

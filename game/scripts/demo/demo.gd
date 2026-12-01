@@ -48,7 +48,7 @@ const TUTORIAL_TIPS := {
 	"tip_mix": "捕获鱼后原液自动入库。在炼药台选一种原液，消耗三份炼成一剂固定药效的成品。",
 	"tip_off_river_bite": "离开河岸也会继续候鱼。看到红色 ! 后，3 秒内按 Q 返回河岸开拉。",
 	"tip_day2_upper": "这位来客有属性偏高。可用静鳍鳅、泪纹鲦或墨眼鳉炼出的药剂调回目标区间。",
-	"tip_market_supply": "按 Q / E 前往市场补饵或升级钓组。握柄耐久归零后，可在市场临修或整修。",
+	"tip_market_supply": "按 Q / E 前往市场补饵或升级钓组。握柄耐久归零后，可在市场整修。",
 	"tip_concentrate": "获得了「浓缩的灵魂」。到炼药台的「强化成品」，可将一剂药的任一属性微调 ±1。",
 	"tip_story_guest": "点击立绘上的可疑处调查。留意对话中的名字，可以用右下角的按钮呼唤真名。",
 	"tip_codex": "按 Tab 暂停并打开「冥河图鉴」，可查鱼种分布、已发现的成品药和对应的材料鱼种。",
@@ -1314,7 +1314,6 @@ func save_progress(slot: int) -> bool:
 		"rods_owned": qte.rods_owned,
 		"hooks_owned": qte.hooks_owned,
 		"grip_durability": qte.grip_durability,
-		"quick_repair_available": qte.quick_repair_available,
 		"charms_owned": qte.charms_owned,
 		"bait_stock": qte.bait_stock,
 		"story": session.story_state.snapshot(),
@@ -1501,7 +1500,6 @@ func load_progress(slot: int) -> bool:
 func _restore_grip(data: Dictionary) -> void:
 	var remaining := Data.GRIP_CAPACITY - int(data.get("shared_wear", 0))
 	var saved: Variant = data.get("grip_durability", remaining)
-	qte.quick_repair_available = bool(data.get("quick_repair_available", true))
 	if saved is Array:
 		if saved.is_empty():
 			saved = Data.GRIP_CAPACITY

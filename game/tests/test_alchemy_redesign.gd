@@ -161,9 +161,10 @@ func _run() -> void:
 	_check(fishing.buy_device(1) and fishing.unlock_variant_craft() and session.coins == 60, "Deep rod plus standalone craft costs 160 + 80")
 	_check(fishing.buy_bait(Data.VARIANT_BAIT, 1) and session.coins == 52, "Unlocked special bait costs 8")
 	fishing.grip_durability = 0
-	_check(fishing.repair(false) and session.coins == 46 and fishing.durability() == 5, "Quick repair costs 6 for 5 durability")
+	_check(fishing.repair() and session.coins == 42 and fishing.durability() == 10, "Full repair costs 10 for 10 durability")
+	session.coins = 9
 	fishing.grip_durability = 0
-	_check(fishing.repair(true) and session.coins == 36 and fishing.durability() == 10, "Full repair costs 10 for 10 durability")
+	_check(not fishing.repair() and session.coins == 9 and fishing.durability() == 0, "The repair cannot be bought without 10 coins")
 	fishing.restore_bait_inventory([1, 2, 3, 4, 5, 6, 7, 8, 9], 5)
 	_check(fishing.bait_stock == [10, 7, 9, 11, 8] and fishing.bait == Data.Bait.EMOTION, "Nine-slot saves remap positive/negative baits without loss")
 	fishing.restore_bait_inventory([1,2,3,4,5,6,7,8],7)

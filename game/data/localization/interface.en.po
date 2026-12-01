@@ -470,7 +470,7 @@ msgid "这位来客有属性偏高。可用静鳍鳅、泪纹鲦或墨眼鳉炼�
 msgstr "One of this guest's stats is too high. Try a potion brewed from Stillfin Loach, Tearstripe Dace, or Inkeye Killifish."
 
 #. scripts/demo/demo.gd
-msgid "按 Q / E 前往市场补饵或升级钓组。握柄耐久归零后，可在市场临修或整修。"
+msgid "按 Q / E 前往市场补饵或升级钓组。握柄耐久归零后，可在市场整修。"
 msgstr "Use Q or E to reach the Market for bait and upgrades. Repair a worn-out grip there."
 
 #. scripts/demo/demo.gd
@@ -1394,20 +1394,12 @@ msgid "需深水长杆"
 msgstr "Needs Long Rod"
 
 #. scripts/demo/market_panel.gd
-msgid "临修"
-msgstr "Quick Repair"
-
-#. scripts/demo/market_panel.gd
-msgid "耐久归零时可修至 %d / %d，消耗一次临修机会。"
-msgstr "Restores a depleted grip to %d/%d. Uses one quick repair."
-
-#. scripts/demo/market_panel.gd
 msgid "整修"
 msgstr "Full Repair"
 
 #. scripts/demo/market_panel.gd
-msgid "耐久归零时可修至 %d / %d，并恢复一次临修机会。"
-msgstr "Restores a depleted grip to %d/%d and renews one quick repair."
+msgid "握柄耐久归零后可修至满耐久。"
+msgstr "Restores a worn-out grip to full durability."
 
 #. scripts/demo/market_panel.gd
 msgid "当前库存 %s　｜　单价 %d"
@@ -1442,20 +1434,12 @@ msgid "稳魂指骨已购满"
 msgstr "Charm Limit Reached"
 
 #. scripts/demo/market_panel.gd
-msgid "基础握柄 · 临修剩余 %d 次"
-msgstr "Basic Grip · %d quick repairs left"
-
-#. scripts/demo/market_panel.gd
 msgid "请先回河岸收竿"
 msgstr "Reel In at the River First"
 
 #. scripts/demo/market_panel.gd
 msgid "耐久归零后可维修"
 msgstr "Repair Available at Zero Durability"
-
-#. scripts/demo/market_panel.gd
-msgid "临修机会耗尽，请选择整修"
-msgstr "No Quick Repairs Left. Choose Full Repair."
 
 #. scripts/demo/market_panel.gd
 msgid "渡魂币不足"

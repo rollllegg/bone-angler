@@ -310,19 +310,13 @@ func _run() -> void:
 	_check(fishing.bait_stock[Data.VARIANT_BAIT] == 1 and session.coins == 52, "The special bait costs 8 coins")
 	_click(demo.market.filter_buttons[5])
 	await process_frame
-	demo.market.select_repair(true)
+	_check(demo.market.ware_buttons.size() == 1 and demo.market._detail_name.text == "整修", "The repair category offers only full repair")
 	_check(demo.market.action_button.disabled and demo.market._cost_value.text == "10", "The full repair price is visible at positive durability, with checkout disabled")
 	fishing.grip_durability = 0
-	demo.market.select_repair(false)
+	demo.market.refresh()
 	await _capture("07d-market-repair")
 	_click(demo.market.action_button)
-	_check(fishing.durability() == 5 and session.coins == 46 and not fishing.quick_repair_available, "Quick repair costs 6 coins and spends the opportunity")
-	fishing.grip_durability = 0
-	demo.market.refresh()
-	_check(demo.market.action_button.disabled and not fishing.repair(false) and session.coins == 46, "Quick repair cannot be repeated after the restored durability runs out")
-	demo.market.select_repair(true)
-	_click(demo.market.action_button)
-	_check(fishing.durability() == 10 and session.coins == 36 and fishing.quick_repair_available, "Full repair costs 10 coins and restores the quick repair opportunity")
+	_check(fishing.durability() == 10 and session.coins == 42 and demo.market.action_button.disabled, "Repair restores all 10 durability, charges 10 coins and disables checkout")
 
 	_check_recipes(session)
 	await _check_special_cases(fishing, session)
@@ -371,9 +365,9 @@ func _check_dose_rewards() -> void:
 func _check_grip_restore() -> void:
 	demo.session.coins = 12
 	demo._restore_grip({"grip": 1, "grip_durability": [9, 3, 10]})
-	_check(demo.qte.durability() == 3 and demo.qte.quick_repair_available and demo.session.coins == 72, "Legacy saves keep the equipped grip's wear and recover the purchase price of duplicate grips")
+	_check(demo.qte.durability() == 3 and demo.session.coins == 72, "Legacy saves keep the equipped grip's wear and recover the purchase price of duplicate grips")
 	demo._restore_grip({"grip_durability": 0, "quick_repair_available": false})
-	_check(demo.qte.durability() == 0 and not demo.qte.quick_repair_available and demo.session.coins == 72, "Updated saves preserve exhausted repair opportunities without an additional refund")
+	_check(demo.qte.can_repair() and demo.session.coins == 72, "A depleted grip can be repaired even when a legacy save had spent its quick repair")
 
 
 func _check_title_river(fish: TitleMenu.RiverFish) -> void:
@@ -641,7 +635,6 @@ func _check_save_slots() -> void:
 	var interim := SaveSlots.read(third_path)
 	interim["rules_version"] = 15
 	interim.erase("grip_durability")
-	interim.erase("quick_repair_available")
 	interim["shared_wear"] = 3
 	interim["bait_stock"] = [2, 0, 0, 0, 3, 0, 0, 1]
 	interim["bait"] = 4
@@ -651,7 +644,12 @@ func _check_save_slots() -> void:
 	scheduled.guests = scheduled.guests.map(func(entry: Array) -> Dictionary: return {"case_id": entry[0]})
 	_check(SaveSlots.write(directory, 2, interim) and demo.load_progress(2), "A slot written during the v1.5 trial remains readable after rollback")
 	_check(Session.doses_used(demo.session.get_soul(guest.id)) == 2 and demo.qte.durability() == 7 and demo.qte.bait_stock[0] == 5, "Trial slots retain dose counts, accumulated wear and recovered starter bait")
-	_check(demo.load_progress(4) and demo.session.coins == 225, "The fifth save slot can restore progress")
+	var fifth_save := SaveSlots.read(fifth_path)
+	fifth_save["quick_repairs_remaining"] = 2
+	fifth_save["grip_durability"] = 2
+	_check(SaveSlots.write(directory, 4, fifth_save) and demo.load_progress(4)
+		and demo.session.coins == 225 and demo.qte.durability() == 2, "Old quick repair counters do not affect wallet or wear on load")
+	_check(demo.save_progress(4) and not SaveSlots.read(fifth_path).has("quick_repairs_remaining"), "New saves omit the retired repair counter")
 	demo.queue_free()
 	await process_frame
 
@@ -775,8 +773,10 @@ func _check_daily_rotation(session: Session) -> void:
 	reload.free()
 	_check_smaller_roster_save()
 
+	demo.qte.grip_durability = 2
 	for day_number in range(1, Session.DAY_COUNT + 1):
 		_check(session.day == day_number, "The previous day's last release opens exactly one new day")
+		_check(demo.qte.durability() == 2, "The grip keeps its wear across days")
 		session.advance(300.0)
 		var already_released := session.released_count + session.rejected_count - (day_number - 1) * Session.GUESTS_PER_DAY
 		var pending_hearing := int(session.is_anubis_next())
