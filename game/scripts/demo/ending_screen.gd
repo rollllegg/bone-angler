@@ -1,5 +1,5 @@
 extends Control
-## Shows the ending over the shop, then a thank-you screen before returning.
+## Shows the ending over the shop, then rolls the credits before returning.
 
 signal finished
 signal name_revealed
@@ -11,12 +11,24 @@ const LetterBubbleRow := preload("res://scripts/demo/letter_bubble_row.gd")
 const ANUBIS := preload("res://assets/art/story/sprites/anubis.png")
 const ANUBIS_TURN := preload("res://assets/art/story/sprites/anubis_turn.png")
 const ANUBIS_SHADOW := preload("res://assets/art/story/sprites/anubis_shadow.png")
-const THANKS_DURATION := 4.0
+const CREDITS_SCROLL_SPEED := 110.0
+const CREDITS_HOLD_DURATION := 3.0
+const CREDIT_ENTRIES := [
+	["玩法设计", "UUDanger, azhen, 1cebird, Leocat"],
+	["数值设计", "1cebird, Yybfl"],
+	["世界观与剧情", "UUDanger, azhen"],
+	["程序开发（AI辅助）", "UUDanger"],
+	["美术与画面（AI辅助）", "UUDanger"],
+	["音效与音乐", "Leocat"],
+]
 
-enum Phase { HIDDEN, DIALOGUE, NAME, REVEAL, ENDING, BONUS, THANKS, FINISHED }
+enum Phase { HIDDEN, DIALOGUE, NAME, REVEAL, ENDING, BONUS, CREDITS, FINISHED }
 
 var _ending: ColorRect
-var _thanks: ColorRect
+var _credits: ColorRect
+var _credits_list: Control
+var _credits_thanks: Label
+var _credits_scroll: Tween
 var _title: Label
 var _shadow: TextureRect
 var _anubis: TextureRect
@@ -27,7 +39,6 @@ var _text: Label
 var _continue_button: Button
 var _lab_hint: Label
 var _phase := Phase.HIDDEN
-var _return_timer: Timer
 var _turn_tween: Tween
 var _reveal_tween: Tween
 var _text_reveal: Tween
@@ -84,21 +95,36 @@ func _ready() -> void:
 	_lab_hint = UI.label(_ending, "N 重置剧情测试", Rect2(0, 916, 1620, 28), 18, UI.MUTED)
 	_lab_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	_thanks = ColorRect.new()
-	_thanks.size = size
-	_thanks.color = UI.INK
-	_thanks.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_thanks)
-	var thanks_title := UI.label(_thanks, "感谢游玩", Rect2(0, 392, 1620, 72), 54, UI.GOLD)
-	thanks_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UI.button(_thanks, "返回标题", Rect2(690, 506, 240, 52), _finish)
-	_thanks.hide()
-
-	_return_timer = Timer.new()
-	_return_timer.one_shot = true
-	_return_timer.timeout.connect(_finish)
-	add_child(_return_timer)
+	_build_credits()
 	hide()
+
+
+func _build_credits() -> void:
+	_credits = ColorRect.new()
+	_credits.size = size
+	_credits.color = UI.INK
+	_credits.clip_contents = true
+	_credits.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_credits)
+	_credits_list = Control.new()
+	_credits_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_credits.add_child(_credits_list)
+	_add_credit_line("制作人员名单", 0, 72, 48, UI.GOLD)
+	var top := 132.0
+	for entry: Array in CREDIT_ENTRIES:
+		_add_credit_line(entry[0], top, 38, 27, UI.GOLD)
+		_add_credit_line(entry[1], top + 38, 48, 34, UI.CREAM)
+		top += 124.0
+	_credits_thanks = _add_credit_line("感谢游玩！", top + 420.0, 80, 54, UI.GOLD)
+	var skip_hint := UI.label(_credits, "空格 跳过", Rect2(size.x - 352, size.y - 65, 310, 32), 22, UI.MUTED)
+	skip_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_credits.hide()
+
+
+func _add_credit_line(text: String, top: float, height: float, font_size: int, color: Color) -> Label:
+	var line := UI.label(_credits_list, text, Rect2(0, top, size.x, height), font_size, color)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return line
 
 
 func _sprite_rect(texture: Texture2D, rect: Rect2) -> TextureRect:
@@ -135,7 +161,7 @@ func show_ending(ending: Dictionary, lines: PackedStringArray, dialogue: PackedS
 	_river_art.reset()
 	_name_row.hide()
 	_ending.show()
-	_thanks.hide()
+	_credits.hide()
 	show()
 	if dialogue.is_empty():
 		_show_epilogue()
@@ -255,12 +281,18 @@ func _finish_text_reveal() -> void:
 	_continue_button.text = "继续"
 
 
-func _show_thanks() -> void:
-	_phase = Phase.THANKS
+func _show_credits() -> void:
+	_phase = Phase.CREDITS
 	_river_art.reset()
 	_ending.hide()
-	_thanks.show()
-	_return_timer.start(THANKS_DURATION)
+	_credits.show()
+	var start_y := size.y - 72.0
+	var end_y := (size.y - _credits_thanks.size.y) * 0.5 - _credits_thanks.position.y
+	_credits_list.position.y = start_y
+	_credits_scroll = create_tween()
+	_credits_scroll.tween_property(_credits_list, "position:y", end_y, (start_y - end_y) / CREDITS_SCROLL_SPEED)
+	_credits_scroll.tween_interval(CREDITS_HOLD_DURATION)
+	_credits_scroll.finished.connect(_finish)
 
 
 func is_active() -> bool:
@@ -272,7 +304,10 @@ func is_typing_name() -> bool:
 
 
 func handle_key(code: Key) -> void:
-	if is_typing_name() and code >= KEY_A and code <= KEY_Z:
+	if _phase == Phase.CREDITS:
+		if code == KEY_SPACE:
+			_finish()
+	elif is_typing_name() and code >= KEY_A and code <= KEY_Z:
 		_name_typing.submit_character(OS.get_keycode_string(code))
 	elif code in [KEY_F, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]:
 		if not is_typing_name() or code in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
@@ -284,8 +319,9 @@ func close() -> void:
 		_turn_tween.kill()
 	if _reveal_tween != null and _reveal_tween.is_valid():
 		_reveal_tween.kill()
+	if _credits_scroll != null and _credits_scroll.is_valid():
+		_credits_scroll.kill()
 	_finish_text_reveal()
-	_return_timer.stop()
 	_phase = Phase.HIDDEN
 	_name_typing.stop()
 	_river_art.reset()
@@ -309,20 +345,19 @@ func advance() -> void:
 			_name_typing.submit_character(_name_typing.target.substr(_name_typing.typed_count, 1))
 		Phase.ENDING:
 			if _bonus.is_empty():
-				_show_thanks()
+				_show_credits()
 			else:
 				_show_bonus()
 		Phase.BONUS:
-			_show_thanks()
-		Phase.THANKS:
-			_finish()
+			_show_credits()
 
 
 func _finish() -> void:
-	if _phase != Phase.THANKS:
+	if _phase != Phase.CREDITS:
 		return
 	_phase = Phase.FINISHED
-	_return_timer.stop()
+	if _credits_scroll.is_valid():
+		_credits_scroll.kill()
 	finished.emit()
 
 

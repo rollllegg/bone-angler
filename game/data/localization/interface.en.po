@@ -1246,12 +1246,40 @@ msgid "N 重置剧情测试"
 msgstr "N  Reset Story Lab"
 
 #. scripts/demo/ending_screen.gd
-msgid "感谢游玩"
-msgstr "Thanks for Playing"
+msgid "制作人员名单"
+msgstr "Credits"
 
 #. scripts/demo/ending_screen.gd
-msgid "返回标题"
-msgstr "Back to Title"
+msgid "玩法设计"
+msgstr "Gameplay Design"
+
+#. scripts/demo/ending_screen.gd
+msgid "数值设计"
+msgstr "Game Balance"
+
+#. scripts/demo/ending_screen.gd
+msgid "世界观与剧情"
+msgstr "Worldbuilding & Story"
+
+#. scripts/demo/ending_screen.gd
+msgid "程序开发（AI辅助）"
+msgstr "Programming (AI-assisted)"
+
+#. scripts/demo/ending_screen.gd
+msgid "美术与画面（AI辅助）"
+msgstr "Art & Visuals (AI-assisted)"
+
+#. scripts/demo/ending_screen.gd
+msgid "音效与音乐"
+msgstr "Sound & Music"
+
+#. scripts/demo/ending_screen.gd
+msgid "感谢游玩！"
+msgstr "Thanks for Playing!"
+
+#. scripts/demo/ending_screen.gd
+msgid "空格 跳过"
+msgstr "Space to Skip"
 
 #. scripts/demo/ending_screen.gd
 msgid "真结局"

@@ -307,10 +307,11 @@ func _check_name_chains() -> Dictionary:
 	_finish_ending_text()
 	await _capture("story-true-ending.png")
 	ending._continue_button.pressed.emit()
-	_check(ending._thanks.visible and not ending._ending.visible, "clicking continue displays the thank-you screen")
-	await _capture("story-thanks.png")
+	_check(ending._credits.visible and not ending._ending.visible, "clicking continue starts the credits")
+	_check(ending._credits_scroll.is_running(), "the credits scroll after the true ending")
 	var history: Dictionary = _demo.session.story_state.history.duplicate(true)
 	_press(KEY_N)
+	_check(not ending._credits_scroll.is_valid(), "reset cancels the credits scroll")
 	_check_reset()
 	return history
 

@@ -146,19 +146,76 @@ func _run() -> void:
 	_check(screen._phase == EndingScreen.Phase.BONUS and screen._text.visible_characters == -1, "Enter finishes the bonus text without leaving it")
 	await _capture("story-anubis-duat.png")
 	_click_ending_button(screen._continue_button)
-	_check(_demo._ending_screen._thanks.visible and not _demo._ending_screen._return_timer.is_stopped(), "Continuing after the bonus shows the thank-you screen")
+	_check(screen._phase == EndingScreen.Phase.CREDITS and screen._credits.visible, "Continuing after the bonus starts the credits")
+	_check(screen._credits.find_children("*", "Button", true, false).is_empty(), "The credits have no return button")
+	var credit_lines := PackedStringArray()
+	for line: Label in screen._credits_list.get_children():
+		credit_lines.append(line.text)
+	_check(credit_lines == PackedStringArray([
+		"制作人员名单", "玩法设计", "UUDanger, azhen, 1cebird, Leocat", "数值设计", "1cebird, Yybfl",
+		"世界观与剧情", "UUDanger, azhen", "程序开发（AI辅助）", "UUDanger", "美术与画面（AI辅助）", "UUDanger",
+		"音效与音乐", "Leocat", "感谢游玩！",
+	]), "All credits are in order and the thank-you is last")
+	screen._credits_scroll.pause()
+	var starting_y := screen._credits_list.position.y
+	screen._credits_scroll.custom_step(8.0)
+	_check(screen._credits_list.position.y < starting_y and screen._phase == EndingScreen.Phase.CREDITS, "The credits scroll up before returning")
+	await _capture("story-anubis-credits.png")
+	var center_y := screen._credits.get_global_rect().get_center().y
+	var thanks_y := screen._credits_thanks.get_global_rect().get_center().y
+	var remaining_scroll := (thanks_y - center_y) / EndingScreen.CREDITS_SCROLL_SPEED
+	screen._credits_scroll.custom_step(remaining_scroll + 2.9)
+	_check(is_equal_approx(screen._credits_thanks.get_global_rect().get_center().y, center_y), "The thank-you stops in the center")
+	var last_credit: Label = screen._credits_list.get_child(-2)
+	_check(last_credit.get_global_rect().end.y <= screen._credits.get_global_rect().position.y, "The final credit has left the screen when the thank-you stops")
+	_check(screen._phase == EndingScreen.Phase.CREDITS, "The credits stay open just before the three-second hold ends")
 	await _capture("story-anubis-thanks.png")
-	_demo._ending_screen._return_timer.start(0.01)
+	screen._credits_scroll.custom_step(0.11)
 	await create_timer(0.05).timeout
 	await process_frame
-	_check(current_scene != null and not current_scene.started and current_scene._menu.visible, "The thank-you screen returns to the actual title scene")
+	_check(current_scene != null and not current_scene.started and current_scene._menu.visible, "The credits return to the actual title scene after the hold")
 	var title_music: AudioStreamPlayer = current_scene._audio._players.get(Audio.Cue.TITLE_BGM) if current_scene != null else null
 	_check(title_music != null and title_music.playing and not is_instance_valid(music), "Returning to the title replaces the Anubis track with the title music")
-	if title_music != null:
-		title_music.stop()
-		await process_frame
+	if current_scene != null:
+		await _check_credits_skip()
+	if current_scene != null:
+		var final_title_music: AudioStreamPlayer = current_scene._audio._players.get(Audio.Cue.TITLE_BGM)
+		if final_title_music != null:
+			final_title_music.stop()
+			await process_frame
 	print("StoryAnubis: %d checks, %d failures" % [_checks, _failures])
 	quit(0 if _failures == 0 else 1)
+
+
+func _check_credits_skip() -> void:
+	var previous_scene_id := current_scene.get_instance_id()
+	current_scene.persist_save = false
+	current_scene.auto_pause_on_focus_loss = false
+	current_scene._start_game()
+	TranslationServer.set_locale("en")
+	var screen: EndingScreen = current_scene._ending_screen
+	screen.show_ending({}, PackedStringArray(), PackedStringArray(), "", false, false)
+	_press_key(KEY_SPACE)
+	_check(screen._phase == EndingScreen.Phase.CREDITS, "Space from the ending starts the credits")
+	_check(screen.tr("程序开发（AI辅助）") == "Programming (AI-assisted)" and screen.tr("感谢游玩！") == "Thanks for Playing!", "The credits translate AI assistance and the thank-you in English")
+	screen._credits_scroll.pause()
+	screen._credits_scroll.custom_step(8.0)
+	await _capture("story-anubis-credits-en.png")
+	_press_key(KEY_ENTER)
+	_check(screen._phase == EndingScreen.Phase.CREDITS, "Enter leaves the credits rolling")
+	_press_key(KEY_SPACE)
+	_check(screen._phase == EndingScreen.Phase.FINISHED and not screen._credits_scroll.is_valid(), "Space skips the credits and cancels the remaining scroll")
+	await create_timer(0.05).timeout
+	await process_frame
+	_check(current_scene != null and current_scene.get_instance_id() != previous_scene_id and not current_scene.started and current_scene._menu.visible, "Skipping reloads the actual title scene")
+
+
+func _press_key(code: Key) -> void:
+	for pressed in [true, false]:
+		var key := InputEventKey.new()
+		key.keycode = code
+		key.pressed = pressed
+		root.push_input(key, true)
 
 
 func _click_ending_button(button: Button) -> void:
