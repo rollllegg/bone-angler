@@ -49,7 +49,6 @@ const TUTORIAL_TIPS := {
 	"tip_off_river_bite": "离开河岸也会继续候鱼。看到红色 ! 后，3 秒内按 Q 返回河岸开拉。",
 	"tip_day2_upper": "这位来客有属性偏高。可用静鳍鳅、泪纹鲦或墨眼鳉炼出的药剂调回目标区间。",
 	"tip_market_supply": "按 Q / E 前往市场补饵或升级钓组。握柄耐久归零后，可在市场整修。",
-	"tip_concentrate": "获得了「浓缩的灵魂」。到炼药台的「强化成品」，可将一剂药的任一属性微调 ±1。",
 	"tip_story_guest": "点击立绘上的可疑处调查。留意对话中的名字，可以用右下角的按钮呼唤真名。",
 	"tip_codex": "按 Tab 暂停并打开「冥河图鉴」，可查鱼种分布、已发现的成品药和对应的材料鱼种。",
 }
@@ -68,7 +67,6 @@ const FISH_MOUTH_PIXELS := {
 	"fish_01_variant": Vector2(4, 114),
 	"fish_02": Vector2(3, 64),
 	"fish_03": Vector2(19, 68),
-	"fish_03_condensed": Vector2(17, 39),
 	"fish_04": Vector2(5, 54),
 	"fish_05": Vector2(11, 56),
 	"fish_06": Vector2(6, 52),
@@ -299,7 +297,6 @@ func _ready() -> void:
 	alchemy.name = "Alchemy"
 	_stage.add_child(alchemy)
 	alchemy.setup(session, _audio)
-	alchemy.tab_changed.connect(_refresh_tutorial)
 
 	market = Market.new()
 	market.name = "Market"
@@ -908,7 +905,7 @@ func _build_shop_ui() -> void:
 	_ending_screen = EndingScreen.new()
 	_ending_screen.name = "EndingScreen"
 	_ending_screen.finished.connect(_return_to_title)
-	_ending_screen.name_revealed.connect(func() -> void: _audio.play(Audio.Cue.STRENGTHEN))
+	_ending_screen.name_revealed.connect(func() -> void: _audio.play(Audio.Cue.ENDING_NAME))
 	_stage.add_child(_ending_screen)
 
 
@@ -961,7 +958,7 @@ func _restore_tutorial(saved: Dictionary, fishing: Dictionary) -> void:
 	tutorial_step = clampi(int(saved.get("step", 1)), 1, 6)
 	seen_tips.clear()
 	for tip in saved.get("seen_tips", []):
-		if tip is String and not seen_tips.has(tip):
+		if TUTORIAL_TIPS.has(tip) and not seen_tips.has(tip):
 			seen_tips.append(tip)
 	_pending_tips.clear()
 	_current_tip = ""
@@ -1057,8 +1054,6 @@ func _show_tutorial_step() -> void:
 	tutorial_step = 3
 	if current_location != "Alchemy":
 		_show_tutorial_target("去炼药台", "鱼获已自动转换为原液。\n点击顶部「炼药」，或从接待窗口按 E。", _alchemy_button, Vector2(982, 120))
-	elif alchemy.active_tab != 0:
-		_show_tutorial_target("切到纯炼制药", "按 Shift 或点击「纯炼制药」。", alchemy._tab_buttons[0], Vector2(46, 192))
 	elif alchemy.selected_source != Data.RIVER_CARP:
 		_show_tutorial_target("选择冥河原液", "选中左侧的冥河原液。三份同种原液可炼一剂。", alchemy.essence_cards[1], Vector2(350, 550))
 	else:
@@ -1173,7 +1168,6 @@ func _check_tutorial_tips() -> void:
 		"tip_off_river_bite": qte.phase == Fishing.Phase.AWAITING_RETURN,
 		"tip_day2_upper": current_location == "Shop" and stats != stats.min(upper),
 		"tip_market_supply": not river.casting and not qte.is_busy() and (qte.durability() <= 2 or qte.bait_stock[qte.bait] == 0),
-		"tip_concentrate": session.concentrate > 0,
 		"tip_codex": _can_show_codex_tip() and session.has_unseen_codex(),
 	}
 	for tip: String in conditions:
@@ -1344,7 +1338,6 @@ func save_progress(slot: int) -> bool:
 		saved_potions.append({
 			"id": int(p.id), "kind": str(p.kind), "name": str(p.name),
 			"effect": [p.effect.x, p.effect.y, p.effect.z],
-			"attribute": int(p.attribute), "adjustment": int(p.adjustment),
 		})
 	var saved_souls: Array = []
 	for s in session.souls:
@@ -1374,7 +1367,6 @@ func save_progress(slot: int) -> bool:
 		"arrived": session._arrived,
 		"next_item_id": session._next_item_id,
 		"spawn_remaining": session.spawn_remaining,
-		"concentrate": session.concentrate,
 		"recovered_bones": session.recovered_bones,
 		"finger_bones": session.finger_bones,
 		"first_services": session._first_services,
@@ -1444,7 +1436,6 @@ func load_progress(slot: int) -> bool:
 	session._arrived = int(data.get("arrived", 0))
 	session._next_item_id = int(data.get("next_item_id", 1))
 	session.spawn_remaining = float(data.get("spawn_remaining", Data.ARRIVAL_MIN))
-	session.concentrate = int(data.get("concentrate", 0))
 	session.recovered_bones = int(data.get("recovered_bones", 0))
 	session.finger_bones = int(data.get("finger_bones", 0))
 	session.restore_story(data.get("story", {}))
@@ -1462,22 +1453,30 @@ func load_progress(slot: int) -> bool:
 	var ess: Array = data.get("essences", [])
 	for i in session.essences.size():
 		session.essences[i] = int(ess[i]) if i < ess.size() else 0
+	var rules_version := int(data.get("rules_version", 0))
+	var legacy_alchemy := rules_version < Data.PURE_BREWING_RULES_VERSION
+	var shared_echo_essence := rules_version < Data.ECHO_RECIPE_VERSION
+	if shared_echo_essence:
+		# The old stock had no per-fish provenance and could only brew the suppressants.
+		session.essences[Data.STILLFIN] += session.essences[Data.ECHO_BREAM]
+		session.essences[Data.ECHO_BREAM] = 0
 	session.potions.clear()
 	for p in data.get("potions", []):
 		if p is Dictionary:
 			var e: Array = p.get("effect", [0, 0, 0])
+			var kind := str(p.get("kind", ""))
+			var effect := Vector3i(int(e[0]), int(e[1]), int(e[2]))
+			if not legacy_alchemy and Data.POTIONS.has(kind):
+				effect = Data.POTIONS[kind].effect
 			session.potions.append({
-				"id": int(p.get("id", 0)), "kind": str(p.get("kind", "")), "name": str(p.get("name", "")),
-				"effect": Vector3i(int(e[0]), int(e[1]), int(e[2])),
-				"attribute": int(p.get("attribute", -1)), "adjustment": int(p.get("adjustment", 0)),
+				"id": int(p.get("id", 0)), "kind": kind, "name": str(p.get("name", "")), "effect": effect,
 			})
-	var legacy_alchemy := int(data.get("rules_version", 0)) < Data.RULES_VERSION
 	if legacy_alchemy:
 		session.migrate_legacy_inventory()
-	session.restore_codex(data)
+	session.restore_codex(data, shared_echo_essence)
 	session.souls.clear()
 	var fees_to_recalculate: Array[Dictionary] = []
-	var from_v15 := int(data.get("rules_version", 0)) == 15
+	var from_v15 := rules_version == 15
 	for s in data.get("souls", []):
 		if s is Dictionary:
 			var st: Array = s.get("stats", [8, 8, 8])
@@ -1599,9 +1598,10 @@ func _show_location(value: String, from_input: bool = false) -> void:
 		return
 	if judgment_panel != null and judgment_panel.is_active():
 		return
-	var from_stillfin_catch := (
+	var caught_species := int(qte.locked.get("species", -1))
+	var from_essence_catch := (
 		value == "Alchemy" and current_location != "Alchemy" and qte.phase == Fishing.Phase.CAUGHT
-		and int(qte.locked.get("species", -1)) == Data.STILLFIN
+		and caught_species in [Data.STILLFIN, Data.ECHO_BREAM]
 	)
 	if from_input and current_location != value:
 		_audio.play(Audio.Cue.MARKET_OPEN if value == "Market" else Audio.Cue.PAGE_TURN)
@@ -1612,8 +1612,8 @@ func _show_location(value: String, from_input: bool = false) -> void:
 		market.reset_to_all()
 	_update_activation()
 	_refresh_shared()
-	if from_stillfin_catch:
-		alchemy._select_source(Data.STILLFIN, true)
+	if from_essence_catch:
+		alchemy._select_source(caught_species, true)
 	_refresh_river()
 
 
@@ -2969,7 +2969,7 @@ func _refresh_river() -> void:
 	_catch_fish_rect.visible = show_fish
 	if show_fish:
 		var fish_size: int = qte.locked.size
-		var texture := Data.fish_texture(qte.locked.species, fish_size)
+		var texture := Data.fish_texture(qte.locked.species)
 		var texture_size := texture.get_size()
 		var box: Vector2 = CATCH_BOX_SIZES[fish_size]
 		var fit := minf(box.x / texture_size.x, box.y / texture_size.y)

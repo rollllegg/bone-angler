@@ -726,7 +726,7 @@ func _land() -> void:
 		disturb([15.0, 20.0, 25.0, 30.0][size])
 		session.record_catch(locked)
 		last_message = tr("%s　%s，%s ×%d 已入库。") % [
-			tr(Data.fish_name(species, size)), Data.size_label(locked),
+			tr(Data.FISH[species].name), Data.size_label(locked),
 			tr(Data.FISH[species].essence), session.yield_for(locked),
 		]
 		if bone_bonus > 0:

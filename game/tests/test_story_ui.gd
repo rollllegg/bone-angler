@@ -100,7 +100,7 @@ func _run() -> void:
 	await _capture("story-hotspots-investigated.png")
 
 	# Potion reaction is shown, not skipped.
-	session._add_potion("test", "暖心药", Vector3i(0, 4, 0), -1, 0)
+	session._add_potion("test", "暖心药", Vector3i(0, 4, 0))
 	session.state_changed.emit()
 	_press(KEY_S)
 	_check(not _demo._serve_button.disabled and _demo._serve_button.text.begins_with("空格"), "The ordinary dose button is ready")
@@ -203,7 +203,7 @@ func _run() -> void:
 	_check(orpheus.is_awaiting_choice(), "The true-name line returns to the investigation")
 	_check(_demo.story_hotspots.visible and _hotspot_ids() == ["lyre"], "Revealed Orpheus keeps only his lyre hotspot")
 	await _capture("story-hotspots-orpheus-revealed.png")
-	session._add_potion("test", "极识药", Vector3i(10, 0, -4), -1, 0)
+	session._add_potion("test", "极识药", Vector3i(10, 0, -4))
 	session.state_changed.emit()
 	_press(KEY_S)
 	_press(KEY_SPACE)

@@ -820,7 +820,7 @@ func _show_recipe(id: String) -> void:
 		return
 	UI.icon_rect(_detail, UI.ICON_POTION, Rect2(18, 16, 48, 48))
 	UI.label(_detail, tr("%s · %d级") % [tr(potion.name), potion.tier], Rect2(82, 12, 460, 36), 24, UI.GOLD)
-	UI.label(_detail, tr(potion.category) + tr(" · 以下为未经强化的固定药效"), Rect2(82, 52, 460, 28), 15, UI.MUTED)
+	UI.label(_detail, tr(potion.category) + tr(" · 固定药效"), Rect2(82, 52, 460, 28), 15, UI.MUTED)
 	var effects := UI.make_effect_row(potion.effect, 30, 22, false)
 	effects.position = Vector2(24, 92)
 	_detail.add_child(effects)

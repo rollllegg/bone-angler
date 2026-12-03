@@ -6,7 +6,7 @@ signal master_volume_changed(percent: float)
 enum Cue {
 	UI_CLICK, UI_CONFIRM, PAGE_TURN, MARKET_OPEN, PURCHASE, COINS,
 	CAST, BOBBER_SPLASH, BOBBER_WAIT, REEL, FERRY, FOOTSTEPS,
-	RIG_SELECT, RIG_EQUIP, BREW, ESSENCE_SELECT, MEDICINE_SELECT, STRENGTHEN,
+	RIG_SELECT, RIG_EQUIP, BREW, ESSENCE_SELECT, MEDICINE_SELECT, ENDING_NAME,
 	TITLE_FISH_SPLASH, TITLE_BGM, ANUBIS_BGM,
 }
 
@@ -44,7 +44,7 @@ const SOUNDS := {
 		preload("res://assets/audio/essence_select_1.wav"), preload("res://assets/audio/essence_select_2.wav"),
 	]],
 	Cue.MEDICINE_SELECT: [-6.0, [preload("res://assets/audio/medicine_select.wav")]],
-	Cue.STRENGTHEN: [-4.0, [preload("res://assets/audio/strengthen.wav")]],
+	Cue.ENDING_NAME: [-4.0, [preload("res://assets/audio/ending_name.wav")]],
 	Cue.TITLE_FISH_SPLASH: [-12.0, [preload("res://assets/audio/fish_water_plip.wav")]],
 	Cue.TITLE_BGM: [-8.0, [preload("res://assets/audio/title_bgm.ogg")]],
 	Cue.ANUBIS_BGM: [-8.0, [preload("res://assets/audio/anubis_bgm.ogg")]],

@@ -14,7 +14,7 @@ const FILTER_META := [
 	{"id": Filter.ALL, "label": "全部", "watermark": "ALL", "title": "全部商品", "icon": null},
 	{"id": Filter.ROD, "label": "竿体", "watermark": "RODS", "title": "竿体", "icon": UI.ICON_ROD},
 	{"id": Filter.HOOK, "label": "鱼钩", "watermark": "HOOKS", "title": "鱼钩", "icon": UI.ICON_HOOK},
-	{"id": Filter.CHARM, "label": "挂件", "watermark": "CHARMS", "title": "钓具挂件", "icon": UI.ICON_CONCENTRATE},
+	{"id": Filter.CHARM, "label": "挂件", "watermark": "CHARMS", "title": "钓具挂件", "icon": UI.ICON_CHARM},
 	{"id": Filter.BAIT, "label": "鱼饵", "watermark": "BAITS", "title": "鱼饵补给", "icon": UI.ICON_BAIT},
 	{"id": Filter.REPAIR, "label": "维修", "watermark": "REPAIR", "title": "钓组维修", "icon": UI.ICON_WRENCH},
 ]
@@ -342,7 +342,7 @@ func _device_icon(index: int) -> Texture2D:
 		2, 3:
 			return UI.ICON_HOOK
 		_:
-			return UI.ICON_CONCENTRATE
+			return UI.ICON_CHARM
 
 
 func _bait_icon(index: int) -> Texture2D:
@@ -385,14 +385,14 @@ func _rebuild_catalog() -> void:
 			"filter": Filter.BAIT,
 			"category_name": "鱼饵",
 			"icon": icon,
-			"preview_icon": Data.fish_texture(Data.VARIANT, 3) if i == Data.VARIANT_BAIT else icon,
+			"preview_icon": Data.fish_texture(Data.VARIANT) if i == Data.VARIANT_BAIT else icon,
 			"name": Data.BAITS[i],
 			"desc": Data.bait_hint(i, true),
 			"stock_text": "×%d" % fishing.bait_stock[i],
 			"unit_price": int(Data.BAIT_PRICES[i]),
 			"available": i != Data.VARIANT_BAIT or fishing.variant_craft_unlocked,
 		})
-	_catalog.append({"key": "craft:variant", "kind": "craft", "filter": Filter.BAIT, "category_name": "异刺工艺", "icon": UI.ICON_WRENCH, "preview_icon": Data.fish_texture(Data.VARIANT, 3), "name": "异刺工艺", "desc": "一次性解锁异刺拟饵购买。需拥有深水长杆，无其他工艺前置。", "stock_text": "已解锁" if fishing.variant_craft_unlocked else "需深水长杆", "unit_price": Data.VARIANT_CRAFT_COST, "available": fishing.can_unlock_variant_craft()})
+	_catalog.append({"key": "craft:variant", "kind": "craft", "filter": Filter.BAIT, "category_name": "异刺工艺", "icon": UI.ICON_WRENCH, "preview_icon": Data.fish_texture(Data.VARIANT), "name": "异刺工艺", "desc": "一次性解锁异刺拟饵购买。需拥有深水长杆，无其他工艺前置。", "stock_text": "已解锁" if fishing.variant_craft_unlocked else "需深水长杆", "unit_price": Data.VARIANT_CRAFT_COST, "available": fishing.can_unlock_variant_craft()})
 	var durability_text := "%d / %d" % [fishing.durability(), Data.GRIP_CAPACITY]
 	_catalog.append({
 		"key": "repair:full",

@@ -19,6 +19,10 @@ def vector(value):
 
 
 def main(source):
+    target = ROOT / "data" / "alchemy" / "design.json"
+    known = json.loads(target.read_text(encoding="utf-8"))["potions"]
+    ids = {potion["name"]: potion["id"] for potion in known}
+    next_id = max(int(id.removeprefix("medicine_")) for id in ids.values()) + 1
     with zipfile.ZipFile(source) as archive:
         root = ET.fromstring(archive.read("word/document.xml"))
     tables = [
@@ -30,9 +34,12 @@ def main(source):
     fish = []
     for rows in tables:
         if rows[0] == ["等级", "药品", "智慧", "情感", "意志", "分类"]:
-            for index, row in enumerate(rows[1:]):
+            for row in rows[1:]:
+                if row[1] not in ids:
+                    ids[row[1]] = f"medicine_{next_id:02}"
+                    next_id += 1
                 potions[row[1]] = {
-                    "id": f"medicine_{index + 1:02}", "name": row[1],
+                    "id": ids[row[1]], "name": row[1],
                     "tier": {"一级": 1, "二级": 2, "三级": 3}[row[0]],
                     "effect": [int(number) for number in row[2:5]], "category": row[5],
                 }
@@ -49,14 +56,14 @@ def main(source):
                     if match:
                         outcomes.append({"name": match[2], "weight": int(match[1])})
                 fish.append({"name": row[0], "essence": row[1], "tier": {"一级": 1, "二级": 2, "三级": 3}[row[2]], "outcomes": outcomes})
-    assert len(potions) == 11 and len(templates) == 30 and len(fish) == 11
-    data = {"potions": list(potions.values()), "sources": fish, "guests": templates}
-    target = ROOT / "data" / "alchemy" / "design.json"
+    assert len(potions) == 12 and len(templates) == 30 and len(fish) == 12
+    stable_order = sorted(potions.values(), key=lambda potion: potion["id"])
+    data = {"potions": stable_order, "sources": fish, "guests": templates}
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     lines = ["extends RefCounted", "## Approved fixed medicines, brewing distributions and guest templates.", ""]
     lines.append("const POTIONS := {")
-    for drug in potions.values():
+    for drug in stable_order:
         lines.append('\t%s: {"id": %s, "name": %s, "tier": %d, "effect": Vector3i(%s), "category": %s, "reaction": ""},' % (
             json.dumps(drug["id"]), json.dumps(drug["id"]), json.dumps(drug["name"], ensure_ascii=False), drug["tier"],
             ", ".join(map(str, drug["effect"])), json.dumps(drug["category"], ensure_ascii=False)))

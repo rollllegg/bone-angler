@@ -74,72 +74,8 @@ msgid "纯炼制药"
 msgstr "Brew Potions"
 
 #. scripts/demo/alchemy_panel.gd
-msgid "强化成品"
-msgstr "Enhance Potions"
-
-#. scripts/demo/alchemy_panel.gd
-msgid "浓缩的灵魂 ×0"
-msgstr "Soul Concentrate ×0"
-
-#. scripts/demo/alchemy_panel.gd
-msgid "每炉 3 份 → 1 剂"
-msgstr "3 essences → 1 potion"
-
-#. scripts/demo/alchemy_panel.gd
-msgid "可强化药剂 · 每剂仅可强化一次"
-msgstr "Enhance each potion once"
-
-#. scripts/demo/alchemy_panel.gd
-msgid "暂无可强化的成品药。"
-msgstr "No potions available to enhance."
-
-#. scripts/demo/alchemy_panel.gd
-msgid "强化预览"
-msgstr "Enhancement Preview"
-
-#. scripts/demo/alchemy_panel.gd
-msgid "请从左侧选择一剂药"
-msgstr "Choose a potion on the left"
-
-#. scripts/demo/alchemy_panel.gd
-msgid "选择调整属性"
-msgstr "Choose a stat"
-
-#. scripts/demo/alchemy_panel.gd
-msgid "选择增减方向"
-msgstr "Choose an adjustment"
-
-#. scripts/demo/alchemy_panel.gd
-msgid "+1  提升"
-msgstr "+1  Increase"
-
-#. scripts/demo/alchemy_panel.gd
-msgid "-1  降低"
-msgstr "-1  Decrease"
-
-#. scripts/demo/alchemy_panel.gd
-msgid "强化前"
-msgstr "Before"
-
-#. scripts/demo/alchemy_panel.gd
-msgid "强化后"
-msgstr "After"
-
-#. scripts/demo/alchemy_panel.gd
-msgid "消耗 1 份浓缩的灵魂 · 确认强化"
-msgstr "Enhance · Costs 1 Soul Concentrate"
-
-#. scripts/demo/alchemy_panel.gd
-msgid "WASD 选原液　空格／F 炼制　Shift 切换页签　C 返回河岸"
-msgstr "WASD Select  ·  Space/F Brew  ·  Shift Switch  ·  C Back"
-
-#. scripts/demo/alchemy_panel.gd
-msgid "WASD 选药　X 切属性　V 切增减　空格 强化　Shift 切换页签　C 返回"
-msgstr "WASD Select  ·  X Stat  ·  V ±1  ·  Space Enhance  ·  Shift Switch  ·  C Back"
-
-#. scripts/demo/alchemy_panel.gd
-msgid "浓缩的灵魂 ×%d"
-msgstr "Soul Concentrate ×%d"
+msgid "WASD 选原液　空格／F 炼制　C 返回河岸"
+msgstr "WASD Select  ·  Space/F Brew  ·  C Back"
 
 #. scripts/demo/alchemy_panel.gd
 msgid "原液 %d 份　成品 %d 剂"
@@ -152,10 +88,6 @@ msgstr "Tier %d · Makes %d"
 #. scripts/demo/alchemy_panel.gd
 msgid "尚未捕获 · 可炼 %d 剂"
 msgstr "Undiscovered · Makes %d"
-
-#. scripts/demo/alchemy_panel.gd
-msgid "暂无可强化成品"
-msgstr "No potions to enhance"
 
 #. scripts/demo/alchemy_panel.gd
 msgid "%s · %d级材料"
@@ -176,10 +108,6 @@ msgstr "%s · Tier %d"
 #. scripts/demo/alchemy_panel.gd
 msgid "概率待发现"
 msgstr "Odds unknown"
-
-#. scripts/demo/alchemy_panel.gd
-msgid "强化完成，已更新一剂药效。"
-msgstr "The potion has been enhanced."
 
 #. scripts/demo/alchemy_panel.gd
 msgid "原液库存 · 鱼获捕获后自动入库"
@@ -362,8 +290,8 @@ msgid " 不出"
 msgstr ": absent"
 
 #. scripts/demo/codex_panel.gd
-msgid " · 以下为未经强化的固定药效"
-msgstr " · Base potion effects"
+msgid " · 固定药效"
+msgstr " · Fixed effects"
 
 #. scripts/demo/codex_panel.gd
 msgid "材料鱼种"
@@ -472,10 +400,6 @@ msgstr "One of this guest's stats is too high. Try a potion brewed from Stillfin
 #. scripts/demo/demo.gd
 msgid "按 Q / E 前往市场补饵或升级钓组。握柄耐久归零后，可在市场整修。"
 msgstr "Use Q or E to reach the Market for bait and upgrades. Repair a worn-out grip there."
-
-#. scripts/demo/demo.gd
-msgid "获得了「浓缩的灵魂」。到炼药台的「强化成品」，可将一剂药的任一属性微调 ±1。"
-msgstr "You found Soul Concentrate. Under Enhance Potions, use it to change one effect by ±1."
 
 #. scripts/demo/demo.gd
 msgid "点击立绘上的可疑处调查。留意对话中的名字，可以用右下角的按钮呼唤真名。"
@@ -640,14 +564,6 @@ msgstr "Go to the Alchemy Bench"
 #. scripts/demo/demo.gd
 msgid "鱼获已自动转换为原液。\n点击顶部「炼药」，或从接待窗口按 E。"
 msgstr "Your catch was converted to essence.\nClick Brew at the top or press E from Reception."
-
-#. scripts/demo/demo.gd
-msgid "切到纯炼制药"
-msgstr "Open Brew Potions"
-
-#. scripts/demo/demo.gd
-msgid "按 Shift 或点击「纯炼制药」。"
-msgstr "Press Shift or click Brew Potions."
 
 #. scripts/demo/demo.gd
 msgid "选择冥河原液"
@@ -1954,20 +1870,12 @@ msgid "炼药台"
 msgstr "Alchemy Bench"
 
 #. scripts/demo/title_settings.gd
-msgid "Shift   切换页签（纯炼、强化）"
-msgstr "Shift  Switch between Brew and Enhance"
-
-#. scripts/demo/title_settings.gd
-msgid "WASD   选卡片     Space   炼制／强化"
-msgstr "WASD  Select    Space  Brew or Enhance"
+msgid "WASD   选原液     Space   炼制"
+msgstr "WASD  Select    Space  Brew"
 
 #. scripts/demo/title_settings.gd
 msgid "F   三份同种原液炼药     C   返回"
 msgstr "F  Brew with 3 matching essences    C  Back"
-
-#. scripts/demo/title_settings.gd
-msgid "X   切换强化属性     V   切换增减 1 点"
-msgstr "X  Change stat    V  Toggle +1 / −1"
 
 #. scripts/demo/title_settings.gd
 msgid "W / S   选类别或商品     A / D   选数量"
@@ -2773,6 +2681,9 @@ msgstr "Echo Bream"
 msgid "回声原液"
 msgstr "Echo Essence"
 
+msgid "回响药"
+msgstr "Reverberation Draught"
+
 #. scripts/systems/alchemy_rules.gd
 msgid "镜骨鲈"
 msgstr "Mirrorbone Perch"
@@ -3134,10 +3045,6 @@ msgid "偏向大型鱼获"
 msgstr "Favors large fish"
 
 #. scripts/systems/playtest_data.gd
-msgid "凝魂幽灯鱼"
-msgstr "Soulbound Ghostlantern"
-
-#. scripts/systems/playtest_data.gd
 msgid "通用基础鱼饵"
 msgstr "Basic all-purpose bait"
 
@@ -3273,9 +3180,6 @@ msgstr "Change language from the title screen"
 
 msgid "语言设置保存失败，请重试。"
 msgstr "Couldn't save the language setting. Try again."
-
-msgid "（%s %+d）"
-msgstr " (%s %+d)"
 
 msgid "%s %d～%d"
 msgstr "%s %d–%d"

@@ -13,6 +13,7 @@ const POTIONS := {
 	"medicine_09": {"id": "medicine_09", "name": "明志药", "tier": 2, "effect": Vector3i(0, 1, 4), "category": "意志增加", "reaction": ""},
 	"medicine_10": {"id": "medicine_10", "name": "镇魂药", "tier": 2, "effect": Vector3i(-2, -1, -1), "category": "智慧抑制", "reaction": ""},
 	"medicine_11": {"id": "medicine_11", "name": "洞识药", "tier": 3, "effect": Vector3i(5, 4, 4), "category": "智慧增加", "reaction": ""},
+	"medicine_12": {"id": "medicine_12", "name": "回响药", "tier": 2, "effect": Vector3i(0, 2, -2), "category": "意志抑制", "reaction": ""},
 }
 
 const SOURCES := {
@@ -21,12 +22,13 @@ const SOURCES := {
 	"幽灯鱼": {"essence": "幽灯原液", "tier": 1, "outcomes": [["medicine_03", 70], ["medicine_09", 30]]},
 	"墨眼鳉": {"essence": "墨眼原液", "tier": 1, "outcomes": [["medicine_04", 70], ["medicine_10", 30]]},
 	"泪纹鲦": {"essence": "泪纹原液", "tier": 1, "outcomes": [["medicine_05", 70], ["medicine_10", 30]]},
-	"回声鳊": {"essence": "回声原液", "tier": 1, "outcomes": [["medicine_06", 70], ["medicine_10", 30]]},
+	"回声鳊": {"essence": "回声原液", "tier": 2, "outcomes": [["medicine_12", 80], ["medicine_11", 20]]},
 	"镜骨鲈": {"essence": "镜骨原液", "tier": 2, "outcomes": [["medicine_07", 80], ["medicine_11", 20]]},
 	"链颌鱼": {"essence": "链颌原液", "tier": 2, "outcomes": [["medicine_09", 80], ["medicine_11", 20]]},
 	"渡魂鲶": {"essence": "渡魂原液", "tier": 2, "outcomes": [["medicine_08", 80], ["medicine_11", 20]]},
 	"负碑鳢": {"essence": "负碑原液", "tier": 2, "outcomes": [["medicine_10", 80], ["medicine_11", 20]]},
 	"巨刺灰鳞鱼": {"essence": "巨刺原液", "tier": 3, "outcomes": [["medicine_11", 100]]},
+	"静鳍鳅": {"essence": "息执原液", "tier": 1, "outcomes": [["medicine_06", 70], ["medicine_10", 30]]},
 }
 
 const GUESTS := [
@@ -58,6 +60,6 @@ const GUESTS := [
 	{"name": "仍在清点旧货的仓管", "defect": Vector3i(-1, -1, -1), "sample": Vector3i(2, 4, 3), "greeting": "库房里堆的啥货我早认不全了，丢几箱坏几担也没觉着心疼。刚点到第三排，手就沉得抬不起来，由它去吧……", "route": ["medicine_11"]},
 	{"name": "害怕钟声停下的敲钟人", "defect": Vector3i(-1, -1, -1), "sample": Vector3i(3, 4, 2), "greeting": "钟不能停……可该敲几下来着？心里空空的，手也举不起来了……", "route": ["medicine_11"]},
 	{"name": "一想起冤情就慌了神的守门人", "defect": Vector3i(-1, 1, -1), "sample": Vector3i(3, 10, 5), "greeting": "糟了，那桩冤案一上头我心跳得要炸开！脑子嗡嗡的，连夜里大门栓没栓都记不清，腿也发软，一步都挪不动了。", "route": ["medicine_07", "medicine_05"]},
-	{"name": "执意守着空城的将领", "defect": Vector3i(0, -1, 1), "sample": Vector3i(7, 5, 9), "greeting": "……此身尚在，城便不破！", "route": ["medicine_02", "medicine_06"]},
+	{"name": "执意守着空城的将领", "defect": Vector3i(0, -1, 1), "sample": Vector3i(7, 5, 9), "greeting": "……此身尚在，城便不破！", "route": ["medicine_12"]},
 	{"name": "在桥下念判词的书记", "defect": Vector3i(1, -1, 0), "sample": Vector3i(9, 5, 7), "greeting": "那篇判词的法条和措辞，我这会儿还在心里逐字推敲漏洞。至于画押那人当时有多绝望？说实话，我半点体味不到。", "route": ["medicine_04", "medicine_02"]},
 ]

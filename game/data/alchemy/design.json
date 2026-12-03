@@ -120,6 +120,17 @@
         4
       ],
       "category": "智慧增加"
+    },
+    {
+      "id": "medicine_12",
+      "name": "回响药",
+      "tier": 2,
+      "effect": [
+        0,
+        2,
+        -2
+      ],
+      "category": "意志抑制"
     }
   ],
   "sources": [
@@ -201,15 +212,15 @@
     {
       "name": "回声鳊",
       "essence": "回声原液",
-      "tier": 1,
+      "tier": 2,
       "outcomes": [
         {
-          "name": "息执药",
-          "weight": 70
+          "name": "回响药",
+          "weight": 80
         },
         {
-          "name": "镇魂药",
-          "weight": 30
+          "name": "洞识药",
+          "weight": 20
         }
       ]
     },
@@ -281,6 +292,21 @@
         {
           "name": "洞识药",
           "weight": 100
+        }
+      ]
+    },
+    {
+      "name": "静鳍鳅",
+      "essence": "息执原液",
+      "tier": 1,
+      "outcomes": [
+        {
+          "name": "息执药",
+          "weight": 70
+        },
+        {
+          "name": "镇魂药",
+          "weight": 30
         }
       ]
     }
@@ -748,8 +774,7 @@
         9
       ],
       "route": [
-        "暖心药",
-        "息执药"
+        "回响药"
       ]
     },
     {

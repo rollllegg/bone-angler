@@ -30,7 +30,7 @@ func _run() -> void:
 	_check(StoryTest.guest_id(session, "clara") > 0 and StoryTest.guest_id(session, "vera") > 0, "The two story lines both start on day one")
 	var ordinary: Dictionary = session.souls[2]
 	_check(not session.can_release(int(ordinary.id)), "The third guest must meet ordinary stat requirements")
-	session._add_potion("test", "劣药", Vector3i(-5, -5, -5), -1, 0)
+	session._add_potion("test", "劣药", Vector3i(-5, -5, -5))
 	var bad_dose := int(session.potions[0]["id"])
 	var before: Vector3i = ordinary.stats
 	var expected := (before + Vector3i(-5, -5, -5)).clamp(Vector3i.ZERO, Session.STAT_CEILING)
@@ -54,7 +54,7 @@ func _run() -> void:
 	_check(runtime.choose("photo"), "inspection choice works")
 	_settle(runtime)
 
-	session._add_potion("test", "暖心药", Vector3i(0, 4, 0), -1, 0)
+	session._add_potion("test", "暖心药", Vector3i(0, 4, 0))
 	var potion_id := int(session.potions[0]["id"])
 	_check(session.feed_story_potion(soul_id, false, potion_id), "story potion is consumed")
 	_check(session.potions.is_empty(), "potion leaves the inventory")
@@ -110,7 +110,7 @@ func _run() -> void:
 	var orpheus = session.get_story_runtime(orpheus_id)
 	_check(orpheus != null, "orpheus runtime is created")
 	_settle(orpheus)
-	session._add_potion("test", "极识药", Vector3i(10, 0, -4), -1, 0)
+	session._add_potion("test", "极识药", Vector3i(10, 0, -4))
 	var orpheus_potion := int(session.potions[0]["id"])
 	_check(session.feed_story_potion(orpheus_id, false, orpheus_potion), "orpheus potion is consumed")
 	_settle(orpheus)
@@ -202,7 +202,7 @@ func _check_orpheus_loss(choice: String, clear_head: bool, outcome: String, iden
 	var runtime = session.get_story_runtime(int(soul.id))
 	_settle(runtime)
 	if clear_head:
-		session._add_potion("test", "极识药", Vector3i(10, 0, -4), -1, 0)
+		session._add_potion("test", "极识药", Vector3i(10, 0, -4))
 		_check(session.feed_story_potion(int(soul.id), false, int(session.potions[0].id)), "Orpheus takes the clearing dose")
 		_settle(runtime)
 	if identify:
@@ -248,7 +248,7 @@ func _check_lyre_echo(session: Session) -> void:
 	var route: Array = session.save_day().plans["2"].route
 	for kind in route:
 		var medicine: Dictionary = Data.POTIONS[kind]
-		session._add_potion(kind, medicine.name, medicine.effect, -1, 0)
+		session._add_potion(kind, medicine.name, medicine.effect)
 		_check(session.serve(int(guest.id), false, int(session.potions.back().id)), "The returning lyre player takes the planned medicine")
 	_check(session.release_soul(int(guest.id)), "The planned medicines meet the day three requirements")
 	_check(str(session.story_state.world.get("world.orpheus_echo", "")) == "", "The deferred epilogue is consumed once")

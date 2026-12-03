@@ -135,7 +135,7 @@ func _check_discoveries() -> void:
 	_tap(KEY_S)
 	_check(codex._selection == 4, "WASD moves through the three-column fish grid")
 	_tap(KEY_E)
-	_check(codex._tabs.size() == 2 and codex._recipe_page and codex._entry_ids.size() == 11 and codex._progress.text == "成品 0 / 11", "E goes directly from fish to the eleven medicines")
+	_check(codex._tabs.size() == 2 and codex._recipe_page and codex._entry_ids.size() == 12 and codex._progress.text == "成品 0 / 12", "E goes directly from fish to the twelve medicines")
 	_tap(KEY_Q)
 	_check(not codex._recipe_page and codex._entry_ids == fish_order, "Q goes directly from medicines back to fish")
 	_tap(KEY_Q)
@@ -149,7 +149,7 @@ func _check_discoveries() -> void:
 	session.record_catch({"species": 0, "size": 0, "cm": 1.2})
 	session.record_catch({"species": Data.LANTERN, "size": 0, "cm": 17.0})
 	session.record_catch({"species": Data.STILLFIN, "size": 1, "cm": 14.0})
-	_check(session.concentrate == 1 and session.catches.is_empty(), "Fish automatically bank materials and the lantern bonus")
+	_check(session.essences[Data.LANTERN] == 3 and session.catches.is_empty(), "Small lanternfish automatically bank two units of essence")
 	_check(session.brew(0), "Three materials produce a fixed medicine")
 	var id: String = session.potions[-1].kind
 	_tap(KEY_TAB)
@@ -173,12 +173,14 @@ func _check_discoveries() -> void:
 	codex._set_codex_page(codex.Page.MEDICINES, "medicine_06")
 	var stillfin_link := _fish_link("静鳍鳅")
 	var echo_link := _fish_link("回声鳊")
-	_check(stillfin_link != null and echo_link != null, "A shared essence lists its two fish separately")
+	_check(stillfin_link != null and echo_link == null, "The original suppressant now points only at Stillfin")
 	if stillfin_link != null:
 		_click(stillfin_link)
 	_check(not codex._recipe_page and codex._entry_ids[codex._selection] == "fish_11" and _detail_text().contains("#03"), "Stillfin links to its own entry in the reordered fish grid")
-	codex._set_codex_page(codex.Page.MEDICINES, "medicine_06")
+	session.codex_recipes["medicine_12"] = {"is_new": true}
+	codex._set_codex_page(codex.Page.MEDICINES, "medicine_12")
 	echo_link = _fish_link("回声鳊")
+	_check(echo_link != null and _fish_link("静鳍鳅") == null, "The new medicine points only at Echo Bream")
 	if echo_link != null:
 		_click(echo_link)
 	_check(not codex._recipe_page and codex._entry_ids[codex._selection] == "fish_08" and _detail_text().contains("未捕获"), "An uncaught ingredient opens its locked fish entry without unlocking it")
@@ -231,7 +233,7 @@ func _check_save_compatibility() -> void:
 	_check(session.codex_fish == history and session.codex_sources == known, "Catch history and per-source probabilities survive material consumption")
 	var old_save := {"coins": 40, "released_count": 0, "essences": [0,0,0,0,0,0,0,1,0,0,0,2], "catches": [{"species": Data.LANTERN, "size": 0, "cm": 16.4}], "potions": [{"id": 30, "kind": "potion_08", "name": "暖心药", "effect": [0,4,0], "attribute": -1, "adjustment": 0}]}
 	_check(SaveSlots.write(_demo.save_directory, 1, old_save) and _demo.load_progress(1), "A pre-redesign save migrates")
-	_check(session.catches.is_empty() and session.essences[7] == 3 and session.essences[Data.STILLFIN] == 0, "Old fish and shared tails convert once")
+	_check(session.catches.is_empty() and session.essences[Data.ECHO_BREAM] == 0 and session.essences[Data.STILLFIN] == 3, "Old fish and shared tails convert once")
 	_check(session.potions[0].kind == "medicine_02" and session.potions[0].effect == Vector3i(0,2,0), "Old same-name medicines adopt the approved fixed values")
 	_check(session.starter_supply_claimed and session.upper_supply_claimed, "Old saves cannot re-claim the new one-time grants")
 	old_save.potions = [{"kind": "potion_08", "effect": [0,4,0]}, {"kind": "potion_14", "effect": [0,0,4]}]

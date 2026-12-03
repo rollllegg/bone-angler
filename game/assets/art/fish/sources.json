@@ -55,20 +55,6 @@
     ],
     "sha256": "f978ef4d8c3988d73e1e054e3e27e61c1e055dd69e99be697d9df6346e41ea81"
   },
-  "fish_03_condensed": {
-    "file": "fish_03_condensed.png",
-    "source": "art/source/fish/fish_03_condensed.perfect.png",
-    "size": [
-      123,
-      68
-    ],
-    "mode": "RGBA",
-    "alpha_values": [
-      0,
-      255
-    ],
-    "sha256": "6f11ed6943019328a39c5677dc76190270f14a30829c7a03cb6442f69ac5ccb1"
-  },
   "fish_04": {
     "file": "fish_04.png",
     "source": "art/source/fish/fish_04.perfect.png",

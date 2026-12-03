@@ -135,10 +135,8 @@ func _build_controls() -> void:
 		"V   真名解放（A–Z 输入，Esc 取消）",
 	])
 	_control_card("炼药台", Rect2(540, 130, 494, 174), [
-		"Shift   切换页签（纯炼、强化）",
-		"WASD   选卡片     Space   炼制／强化",
+		"WASD   选原液     Space   炼制",
 		"F   三份同种原液炼药     C   返回",
-		"X   切换强化属性     V   切换增减 1 点",
 	])
 	_control_card("市场", Rect2(540, 312, 494, 135), [
 		"W / S   选类别或商品     A / D   选数量",

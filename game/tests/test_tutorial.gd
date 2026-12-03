@@ -194,8 +194,7 @@ func _check_first_order() -> void:
 	_click(demo._alchemy_button)
 	_check(demo._tutorial_overlay._opening.has_point(demo.alchemy.mix_button.get_rect().get_center()), "The brewing spotlight exposes the real action button")
 	_key(KEY_SHIFT)
-	_check(demo._tutorial_overlay._heading.text.contains("纯炼制药"), "The guide can recover from a different alchemy tab")
-	_click(demo.alchemy._tab_buttons[0])
+	_check(demo._tutorial_overlay._opening.has_point(demo.alchemy.mix_button.get_rect().get_center()), "The retired tab shortcut keeps the tutorial on the brewing action")
 	_click(demo.alchemy.mix_button)
 	_check(demo.tutorial_step == 4 and session.essences[Data.RIVER_CARP] == 1 and session.souls.size() == 1, "Brewing one dose leaves one unit of essence and guides reception")
 	_key(KEY_Q)
@@ -305,10 +304,6 @@ func _check_tips() -> void:
 	demo.qte.state_changed.emit()
 	_expect_tip("tip_market_supply")
 	_close_tip()
-	session.concentrate = 1
-	session.state_changed.emit()
-	_expect_tip("tip_concentrate")
-	_close_tip()
 	session.advance(5 * Data.ARRIVAL_MAX)
 	demo._show_location("Shop")
 	var story_soul: Dictionary = {}
@@ -337,8 +332,8 @@ func _check_tips() -> void:
 	demo._show_location("Alchemy")
 	session.state_changed.emit()
 	demo.qte.state_changed.emit()
-	_check(demo.seen_tips.size() == 7 and demo._pending_tips.is_empty() and demo._current_tip.is_empty(), "All seven tips are unique and repeated triggers stay silent")
-	_check(demo.save_progress(3) and demo.load_progress(3) and demo.seen_tips.size() == 7 and demo._current_tip.is_empty(),
+	_check(demo.seen_tips.size() == 6 and demo._pending_tips.is_empty() and demo._current_tip.is_empty(), "All six tips are unique and repeated triggers stay silent")
+	_check(demo.save_progress(3) and demo.load_progress(3) and demo.seen_tips.size() == 6 and demo._current_tip.is_empty(),
 		"Tips remain deduplicated across a real save and load")
 
 

@@ -9,7 +9,9 @@ enum Hook { SMALL, LARGE }
 
 const Alchemy := preload("res://scripts/systems/alchemy_rules.gd")
 const POTIONS := Alchemy.POTIONS
-const RULES_VERSION := 20
+const PURE_BREWING_RULES_VERSION := 20
+const ECHO_RECIPE_VERSION := 22
+const RULES_VERSION := ECHO_RECIPE_VERSION
 
 const FISH := [
 	{"id": "fish_01", "name": "灰鳞鱼", "essence": "灰鳞原液", "primary_stat": Attribute.WISDOM, "cm": Vector2(2, 6), "water": [15, 0], "tier": 0},
@@ -19,7 +21,7 @@ const FISH := [
 	{"id": "fish_05", "name": "渡魂鲶", "essence": "渡魂原液", "primary_stat": Attribute.EMOTION, "cm": Vector2(90, 120), "water": [0, 17], "tier": 2},
 	{"id": "fish_06", "name": "墨眼鳉", "essence": "墨眼原液", "primary_stat": Attribute.WISDOM, "cm": Vector2(3, 7), "water": [15, 0], "tier": 0},
 	{"id": "fish_07", "name": "泪纹鲦", "essence": "泪纹原液", "primary_stat": Attribute.EMOTION, "cm": Vector2(9, 15), "water": [15, 5], "tier": 0},
-	{"id": "fish_08", "name": "回声鳊", "essence": "息执原液", "primary_stat": Attribute.WILL, "cm": Vector2(22, 34), "water": [0, 17], "tier": 1},
+	{"id": "fish_08", "name": "回声鳊", "essence": "回声原液", "primary_stat": Attribute.WILL, "cm": Vector2(22, 34), "water": [0, 17], "tier": 1},
 	{"id": "fish_09", "name": "镜骨鲈", "essence": "镜骨原液", "primary_stat": Attribute.WISDOM, "cm": Vector2(45, 65), "water": [0, 17], "tier": 1},
 	{"id": "fish_10", "name": "负碑鳢", "essence": "负碑原液", "primary_stat": Attribute.WISDOM, "cm": Vector2(95, 130), "water": [0, 17], "tier": 2},
 	# Fish indices are saved in catches and essence inventories.
@@ -29,6 +31,7 @@ const FISH := [
 const VARIANT := 10
 const RIVER_CARP := 1
 const TEAR_MINNOW := 6
+const ECHO_BREAM := 7
 const STILLFIN := 11
 const LANTERN := 2
 const CHAIN := 3
@@ -74,7 +77,6 @@ const FISH_TEXTURES := {
 	"fish_01_variant": preload("res://assets/art/fish/fish_01_variant.png"),
 	"fish_02": preload("res://assets/art/fish/fish_02.png"),
 	"fish_03": preload("res://assets/art/fish/fish_03.png"),
-	"fish_03_condensed": preload("res://assets/art/fish/fish_03_condensed.png"),
 	"fish_04": preload("res://assets/art/fish/fish_04.png"),
 	"fish_05": preload("res://assets/art/fish/fish_05.png"),
 	"fish_06": preload("res://assets/art/fish/fish_06.png"),
@@ -118,6 +120,7 @@ const SURGE_DURATIONS := [0.95, 1.10, 1.20]
 const RELEASE_HALF_WINDOW := [0.25, 0.22, 0.20]
 const RELEASE_CUE_LEAD := 0.16
 const DROWNED_LYRE_PLAYER := 30
+const EMPTY_CITY_GENERAL := 7
 const SOULS := [
 	["忘了归途的旅人", Vector3i(5, 9, 7)],
 	["对旧信无动于衷的邮差", Vector3i(8, 5, 7)],
@@ -159,17 +162,9 @@ const SOUL_ORDER := [
 const LEGACY_POTION_NAMES := {"potion_01": "启明药", "potion_02": "通情药", "potion_03": "明志药", "potion_04": "锐志药", "potion_05": "澄心药", "potion_07": "锐思药", "potion_29": "清执药", "potion_30": "淡情药", "potion_31": "回情药", "potion_32": "明识药", "potion_33": "碑铭药", "potion_08": "暖心药", "potion_09": "共鸣药", "potion_10": "柔韧药", "potion_11": "感性药", "potion_13": "博识药", "potion_34": "忘忧药", "potion_35": "平情药", "potion_36": "忆情药", "potion_37": "知情药", "potion_38": "怀识药", "potion_14": "定志药", "potion_15": "决心药", "potion_16": "归心药", "potion_18": "稳识药", "potion_39": "息念药", "potion_40": "静志药", "potion_41": "余响药", "potion_42": "坚识药", "potion_43": "守碑药", "potion_19": "铁志药", "potion_20": "渡厄药", "potion_22": "明断药", "potion_44": "冷志药", "potion_45": "断情药", "potion_46": "残志药", "potion_47": "砺志药", "potion_48": "刻志药", "potion_23": "浓情药", "potion_25": "慧情药", "potion_49": "释念药", "potion_50": "缓情药", "potion_51": "返情药", "potion_52": "通魂药", "potion_53": "渡忆药", "potion_28": "极识药", "potion_54": "寒识药", "potion_55": "绝情药", "potion_56": "离执药", "potion_57": "洞识药", "potion_58": "碑悟药", "potion_59": "寂念药", "potion_60": "淡念药", "potion_61": "空响药", "potion_62": "澄识药", "potion_63": "卸执药", "potion_64": "忘情药", "potion_65": "息响药", "potion_66": "冷思药", "potion_67": "淡铭药", "potion_68": "叠响药", "potion_69": "映响药", "potion_70": "碑响药", "potion_71": "明镜药", "potion_72": "照铭药", "potion_73": "双碑药", "potion_74": "清识药", "potion_75": "温情药", "potion_76": "缓志药", "potion_77": "敛锋药", "potion_78": "栖情药", "potion_79": "三息药", "potion_80": "宁情药", "potion_81": "寂响药", "potion_82": "静识药", "potion_83": "息碑药", "potion_84": "澄骨药", "potion_85": "息志药"}
 
 
-static func fish_name(species: int, size: int) -> String:
-	if species == LANTERN and size == 0:
-		return "凝魂幽灯鱼"
-	return FISH[species]["name"]
-
-
-static func fish_texture(species: int, size: int = 1) -> Texture2D:
+static func fish_texture(species: int) -> Texture2D:
 	if species < 0 or species >= FISH.size():
 		return FISH_TEXTURES["fish_01"]
-	if species == LANTERN and size == 0:
-		return FISH_TEXTURES["fish_03_condensed"]
 	var id: String = FISH[species]["id"]
 	return FISH_TEXTURES.get(id, FISH_TEXTURES["fish_01"])
 
@@ -238,25 +233,10 @@ static func effect_text(effect: Vector3i) -> String:
 	return Language.text("　").join(values)
 
 
-static func essence_source(species: int) -> int:
-	return 7 if species == STILLFIN else species
-
-
-static func essence_indices() -> Array[int]:
-	var result: Array[int] = []
-	for species in FISH.size():
-		if species != STILLFIN:
-			result.append(species)
-	return result
-
-
 static func source_data(species: int) -> Dictionary:
 	if species < 0 or species >= FISH.size():
 		return {}
-	var source: Dictionary = Alchemy.SOURCES.get(FISH[essence_source(species)].name, {}).duplicate(true)
-	if not source.is_empty():
-		source.essence = FISH[essence_source(species)].essence
-	return source
+	return Alchemy.SOURCES.get(FISH[species].name, {}).duplicate(true)
 
 
 static func potion_by_name(title: String) -> Dictionary:

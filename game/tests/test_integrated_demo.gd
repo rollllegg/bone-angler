@@ -214,7 +214,7 @@ func _run() -> void:
 	_pull(fishing.get_expected_direction())
 	_check(fishing.phase == Fishing.Phase.CAUGHT and session.catches.is_empty() and session.codex_fish["fish_02"].caught == 1, "Capture completes and adds the fish once")
 	_check(reel != null and reel.playing, "The final pull plays the reel cue again")
-	_check(demo._catch_fish_rect.visible and demo._catch_fish_rect.texture == Data.fish_texture(1, 1), "Caught fish displays the Feishu fish sprite instead of the temporary placeholder")
+	_check(demo._catch_fish_rect.visible and demo._catch_fish_rect.texture == Data.fish_texture(1), "Caught fish displays the Feishu fish sprite instead of the temporary placeholder")
 	var sprite: TextureRect = demo._catch_fish_rect
 	var mouth := Vector2(3, 64) * (sprite.size / sprite.texture.get_size())
 	_check(is_equal_approx(sprite.rotation_degrees, 90.0), "The caught fish hangs head up and tail down")
@@ -225,18 +225,14 @@ func _run() -> void:
 	_key(KEY_E)
 	_key(KEY_E)
 	_check(demo.alchemy.visible and not demo._shop_ui.visible, "Cycling forward twice from the river opens the alchemy station")
-	_check(demo.alchemy.essence_cards.size() == 11 and session.catches.is_empty(), "Alchemy displays the caught fish sprite and previews its potion")
+	_check(demo.alchemy.essence_cards.size() == 12 and session.catches.is_empty(), "Alchemy displays the caught fish sprite and previews its potion")
 	await _capture("04-alchemy")
 	_key(KEY_SPACE)
 	_check(session.catches.is_empty() and session.essences[1] == 1 and session.potions.size() == 1, "The captured fish supplies three materials and one pure brew consumes exactly three")
-	_click(demo.alchemy._tab_buttons[1])
 	await process_frame
-	if not demo.alchemy.essence_cards.is_empty():
-		_click(demo.alchemy.essence_cards[0])
-		await process_frame
-		_click(demo.alchemy.essence_cards[0])
-	await _capture("04b-alchemy-mix")
-	_click(demo.alchemy._tab_buttons[0])
+	_click(demo.alchemy.essence_cards[0])
+	_check(demo.alchemy.selected_source == 0, "Clicking another raw material updates the brewing selection")
+	await _capture("04b-alchemy-material")
 	_key(KEY_Q)
 	_check(demo.soul_hud.soul.stats.y == 4 and demo._dose_buttons.size() == 1, "Reception shows soul stats in the top-left HUD and lists potions directly below")
 	_check(demo._serve_button.disabled and demo.soul_hud.preview.is_empty(), "No potion preview is active before clicking a potion in the list")
@@ -354,7 +350,7 @@ func _check_dose_rewards() -> void:
 		model.souls.assign([soul])
 		model._first_services.clear()
 		for index in count:
-			model._add_potion("medicine_03", "定志药", Vector3i(0,0,2), -1, 0)
+			model._add_potion("medicine_03", "定志药", Vector3i(0,0,2))
 			_check(model.serve(1,false,model.potions[-1].id), "Each finished medicine is consumed and counted")
 		var expected := floori(27.0 * pow(0.5,count-1))
 		var balance := model.coins
@@ -623,9 +619,9 @@ func _check_save_slots() -> void:
 	guest.case_id = 0
 	guest.stats = Vector3i(6, 5, 7)
 	guest.fee = 40
-	demo.session._add_potion("medicine_01", "启明药", Vector3i(2,0,0), -1, 0)
+	demo.session._add_potion("medicine_01", "启明药", Vector3i(2,0,0))
 	var first_dose: int = demo.session.potions[-1].id
-	demo.session._add_potion("medicine_02", "暖心药", Vector3i(0,2,0), -1, 0)
+	demo.session._add_potion("medicine_02", "暖心药", Vector3i(0,2,0))
 	var second_dose: int = demo.session.potions[-1].id
 	var served: bool = demo.session.serve(guest.id, false, first_dose) and demo.session.serve(guest.id, false, second_dose)
 	_check(served and demo.save_progress(2) and demo.load_progress(2), "A visitor can be saved after taking two doses")
@@ -735,16 +731,16 @@ func _check_keyboard_workflows() -> void:
 		session.record_catch({"species": species, "size": 0 if species != Data.VARIANT else 3, "cm": 5.0})
 	_key(KEY_E)
 	_key(KEY_E)
-	for code in [KEY_D,KEY_S,KEY_S,KEY_S]:
+	for code in [KEY_S, KEY_S, KEY_S]:
 		_key(code)
-	_check(demo.alchemy.selected_source == Data.VARIANT, "Keyboard selects the final material row")
+	_check(demo.alchemy.selected_source == Data.VARIANT, "Keyboard selects the giant material in the final row")
 	_key(KEY_SPACE)
 	_check(session.potions.size() == 1 and session.potions[0].kind == "medicine_11", "Space brews three giant materials")
 	_key(KEY_SHIFT)
 	_key(KEY_X)
 	_key(KEY_V)
 	_key(KEY_SPACE)
-	_check(session.potions[0].attribute == 1 and session.potions[0].adjustment == -1, "Keyboard adjusts one finished dose")
+	_check(session.potions.size() == 1 and session.potions[0].effect == Data.POTIONS["medicine_11"].effect, "Retired alchemy shortcuts leave the finished dose unchanged")
 	await _capture("09-keyboard-brewing")
 	demo.queue_free()
 	await process_frame
@@ -752,10 +748,12 @@ func _check_keyboard_workflows() -> void:
 
 func _check_stillfin() -> void:
 	var session: Session = demo.session
-	var before := session.essences[7]
+	var before := session.essences[Data.STILLFIN]
 	session.record_catch({"species": Data.STILLFIN, "size": 1, "cm": 14.0})
-	_check(session.essences[7] == before + 3 and session.essences[Data.STILLFIN] == 0, "Stillfin banks the shared suppression material")
-	_check(Data.source_data(Data.STILLFIN).outcomes == Data.source_data(7).outcomes, "Stillfin and echo brew the same medicines")
+	_check(session.essences[Data.STILLFIN] == before + 3, "Stillfin banks its own suppression material")
+	_check(Data.source_data(Data.STILLFIN).outcomes == [["medicine_06", 70], ["medicine_10", 30]], "Stillfin brews its two suppressants")
+	var echo_source := Data.source_data(Data.ECHO_BREAM)
+	_check(echo_source.tier == 2 and echo_source.outcomes == [["medicine_12", 80], ["medicine_11", 20]], "Echo Bream follows the tier-two brewing distribution")
 
 
 func _check_daily_rotation(session: Session) -> void:
@@ -976,14 +974,12 @@ func _check_rig_picker() -> void:
 
 
 func _check_recipes(session: Session) -> void:
-	_check(Data.POTIONS.size() == 11, "The complete fixed medicine table has eleven entries")
+	_check(Data.POTIONS.size() == 12, "The complete fixed medicine table has twelve entries")
 	var before := session.potions.size()
 	session.essences[0] += 3
 	_check(session.brew(0) and session.potions.size() == before + 1, "One pure brew always produces a medicine")
 	var medicine := session.potions[-1]
 	_check(medicine.effect == Data.POTIONS[medicine.kind].effect, "Finished effects are fixed by product identity")
-	session.concentrate += 1
-	_check(session.strengthen(false, medicine.id, 1, 1) and not session.strengthen(false, medicine.id, 1, 1), "A finished dose supports one adjustment")
 	_check(not session.mix(0, 1) and session.dose(true, 0).is_empty(), "Mixed brewing and direct material serving are unavailable")
 
 

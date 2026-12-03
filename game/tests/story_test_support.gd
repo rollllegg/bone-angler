@@ -23,7 +23,7 @@ static func apply_reference_treatment(session, id: int) -> bool:
 	for medicine_id in runtime.case_data.treatment.reference_route:
 		runtime.skip_dialogue()
 		var medicine: Dictionary = Data.POTIONS[medicine_id]
-		session._add_potion(medicine_id, medicine.name, medicine.effect, -1, 0)
+		session._add_potion(medicine_id, medicine.name, medicine.effect)
 		var potion: Dictionary = session.potions.back()
 		if not session.serve(id, false, int(potion.id)):
 			return false

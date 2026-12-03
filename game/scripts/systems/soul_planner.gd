@@ -102,7 +102,7 @@ static func generate(case_id: int, bounds: Array[Vector3i], rng: RandomNumberGen
 
 static func source_for(potion_id: String) -> int:
 	var best := -1
-	for species in Data.essence_indices():
+	for species in Data.FISH.size():
 		var source := Data.source_data(species)
 		if not source.is_empty() and source.outcomes[0][0] == potion_id:
 			best = species
@@ -118,7 +118,7 @@ static func _starter(case_id: int, template: Dictionary, bounds: Array[Vector3i]
 			axis = index
 	if axis < 0:
 		return {}
-	var source: int = [0, 1, 2][axis] if template.defect[axis] < 0 else [5, 6, 7][axis]
+	var source: int = [0, 1, 2][axis] if template.defect[axis] < 0 else [5, 6, Data.STILLFIN][axis]
 	var initial_values: Array = [bounds[0][axis] - 1, bounds[0][axis] - 2] if template.defect[axis] < 0 else [bounds[1][axis] + 1]
 	var outcomes: Array = Data.source_data(source).outcomes
 	var candidates: Array[Vector3i] = []

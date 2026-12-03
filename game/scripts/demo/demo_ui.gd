@@ -55,7 +55,7 @@ const ICON_ESSENCE := preload("res://assets/art/ui/icon_essence.png")
 const ICON_COIN := preload("res://assets/art/ui/icon_coin.png")
 const ICON_BASKET := preload("res://assets/art/ui/icon_basket.png")
 const ICON_SOUL := preload("res://assets/art/ui/icon_soul.png")
-const ICON_CONCENTRATE := preload("res://assets/art/ui/icon_concentrate.png")
+const ICON_CHARM := preload("res://assets/art/ui/icon_charm.png")
 const ICON_WRENCH := preload("res://assets/art/ui/icon_wrench.png")
 const ICON_EXIT := preload("res://assets/art/ui/icon_exit.png")
 

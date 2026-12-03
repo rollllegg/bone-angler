@@ -37,7 +37,6 @@ var starter_supply_claimed := false
 var upper_supply_claimed := false
 var _guest_plans: Dictionary = {}
 var souls: Array[Dictionary] = []
-var concentrate := 0
 var recovered_bones := 0
 var finger_bones := 0
 var released_count := 0
@@ -304,7 +303,7 @@ func _fill_day_roster() -> void:
 						var defect: Vector3i = template.defect
 						if (defect[defect.max_axis_index()] == 1) != (slot == 1):
 							continue
-					if day == 3 and slot == 0 and (route.size() != 2 or route.any(func(id: String) -> bool: return Data.POTIONS[id].tier != 1)):
+					if day == 3 and slot == 0 and case_id != Data.EMPTY_CITY_GENERAL:
 						continue
 				elif day <= 2:
 					var axis := 1 if slot % 2 == 0 else 2
@@ -594,9 +593,7 @@ func record_catch(result: Dictionary) -> void:
 	if species < 0 or species >= Data.FISH.size():
 		return
 	_record_codex_catch(result)
-	essences[Data.essence_source(species)] += yield_for(result)
-	if species == Data.LANTERN and int(result.size) == 0:
-		concentrate += 1
+	essences[species] += yield_for(result)
 	finger_bones += int(result.get("finger_bones", 0))
 	state_changed.emit()
 
@@ -608,14 +605,11 @@ func _record_codex_catch(catch: Dictionary) -> void:
 	var progress := _codex_fish_entry(Data.FISH[species].id)
 	progress.caught += 1
 	progress.max_cm = maxf(progress.max_cm, float(catch.cm))
-	if species == Data.LANTERN and int(catch.size) == 0:
-		progress.is_new = progress.is_new or not progress.condensed
-		progress.condensed = true
 
 
 func _codex_fish_entry(id: String) -> Dictionary:
 	if not codex_fish.has(id):
-		codex_fish[id] = {"caught": 0, "max_cm": 0.0, "condensed": false, "is_new": true}
+		codex_fish[id] = {"caught": 0, "max_cm": 0.0, "is_new": true}
 	return codex_fish[id]
 
 
@@ -627,14 +621,14 @@ func has_unseen_codex() -> bool:
 	return false
 
 
-func restore_codex(saved: Dictionary) -> void:
+func restore_codex(saved: Dictionary, shared_echo_essence: bool = false) -> void:
 	codex_fish.clear()
 	codex_recipes.clear()
 	codex_sources.clear()
 	for fish in Data.FISH:
 		var entry: Variant = saved.get("codex_fish", {}).get(fish.id)
 		if entry is Dictionary and int(entry.get("caught", 0)) > 0:
-			codex_fish[fish.id] = {"caught": int(entry.caught), "max_cm": maxf(0.0, float(entry.get("max_cm", 0.0))), "condensed": bool(entry.get("condensed", false)), "is_new": bool(entry.get("is_new", false))}
+			codex_fish[fish.id] = {"caught": int(entry.caught), "max_cm": maxf(0.0, float(entry.get("max_cm", 0.0))), "is_new": bool(entry.get("is_new", false))}
 	for id in Data.POTIONS:
 		if saved.get("codex_recipes", {}).has(id):
 			codex_recipes[id] = {"is_new": bool(saved.codex_recipes[id].get("is_new", false))}
@@ -642,11 +636,14 @@ func restore_codex(saved: Dictionary) -> void:
 		var species := Data.fish_index(source)
 		if species < 0:
 			continue
-		var known := {}
+		if shared_echo_essence and species == Data.ECHO_BREAM:
+			species = Data.STILLFIN
+		var source_id: String = Data.FISH[species].id
+		var known: Dictionary = codex_sources.get(source_id, {})
 		for outcome in Data.source_data(species).outcomes:
 			if saved.codex_sources[source].get(outcome[0], false):
 				known[outcome[0]] = true
-		codex_sources[source] = known
+		codex_sources[source_id] = known
 	if not saved.has("codex_fish"):
 		for catch in saved.get("catches", []):
 			if int(catch.get("species", -1)) >= 0 and int(catch.species) < Data.FISH.size():
@@ -656,9 +653,7 @@ func restore_codex(saved: Dictionary) -> void:
 
 func _backfill_codex(restore_fish: bool, restore_recipes: bool) -> void:
 	if restore_fish:
-		for species in Data.essence_indices():
-			if species == 7 and codex_fish.has(Data.FISH[Data.STILLFIN].id):
-				continue
+		for species in Data.FISH.size():
 			if essences[species] > 0 and not codex_fish.has(Data.FISH[species].id):
 				_codex_fish_entry(Data.FISH[species].id).caught = 1
 	for potion in potions:
@@ -680,7 +675,7 @@ static func yield_for(catch: Dictionary) -> int:
 
 
 func can_mix(first: int, second: int = -1) -> bool:
-	return (second == -1 or Data.essence_source(first) == Data.essence_source(second)) and can_brew(first)
+	return (second == -1 or first == second) and can_brew(first)
 
 
 func mix(first: int, second: int = -1) -> bool:
@@ -739,26 +734,6 @@ func serve(id: int, essence: bool, item: int) -> bool:
 	soul.served = true
 	soul["doses_used"] = change.doses_used
 	soul_served.emit(id)
-	state_changed.emit()
-	return true
-
-
-func strengthen(essence: bool, item: int, attribute: int, amount: int) -> bool:
-	if essence or not active or paused or concentrate <= 0 or attribute < 0 or attribute >= 3 or absi(amount) != 1:
-		return false
-	var medicine := dose(essence, item)
-	if medicine.is_empty() or medicine.attribute >= 0:
-		return false
-	var effect: Vector3i = medicine.effect
-	effect[attribute] += amount
-	concentrate -= 1
-	if essence:
-		essences[item] -= 1
-		_add_potion(medicine.kind, medicine.name, effect, attribute, amount)
-	else:
-		medicine.effect = effect
-		medicine.attribute = attribute
-		medicine.adjustment = amount
 	state_changed.emit()
 	return true
 
@@ -998,8 +973,8 @@ func _sync_story_snapshot(id: int, emit_change: bool) -> void:
 		state_changed.emit()
 
 
-func _add_potion(kind: String, title: String, effect: Vector3i, attribute: int, adjustment: int) -> void:
-	potions.append({"id": _allocate_item(), "kind": kind, "name": title, "effect": effect, "attribute": attribute, "adjustment": adjustment})
+func _add_potion(kind: String, title: String, effect: Vector3i) -> void:
+	potions.append({"id": _allocate_item(), "kind": kind, "name": title, "effect": effect})
 
 
 func _allocate_item() -> int:
@@ -1009,13 +984,12 @@ func _allocate_item() -> int:
 
 
 func can_brew(species: int) -> bool:
-	return species >= 0 and species < essences.size() and not Data.source_data(species).is_empty() and essences[Data.essence_source(species)] >= 3
+	return species >= 0 and species < essences.size() and not Data.source_data(species).is_empty() and essences[species] >= 3
 
 
 func brew(species: int) -> bool:
 	if not active or paused or not can_brew(species):
 		return false
-	species = Data.essence_source(species)
 	var outcomes: Array = Data.source_data(species).outcomes
 	var roll := _rng.randi_range(1, 100)
 	var result: String = outcomes[-1][0]
@@ -1026,7 +1000,7 @@ func brew(species: int) -> bool:
 			break
 	essences[species] -= 3
 	var potion: Dictionary = Data.POTIONS[result]
-	_add_potion(result, potion.name, potion.effect, -1, 0)
+	_add_potion(result, potion.name, potion.effect)
 	if not codex_recipes.has(result):
 		codex_recipes[result] = {"is_new": true}
 	var source_id: String = Data.FISH[species].id
@@ -1073,13 +1047,9 @@ func restore_rules(saved: Dictionary, legacy: bool = false) -> void:
 
 
 func migrate_legacy_inventory() -> void:
-	essences[7] += essences[Data.STILLFIN]
-	essences[Data.STILLFIN] = 0
 	for catch in catches:
 		if int(catch.species) >= 0 and int(catch.species) < Data.FISH.size():
-			essences[Data.essence_source(int(catch.species))] += yield_for(catch)
-			if int(catch.species) == Data.LANTERN and int(catch.size) == 0:
-				concentrate += 1
+			essences[int(catch.species)] += yield_for(catch)
 	catches.clear()
 	var converted: Array[Dictionary] = []
 	for potion in potions:
@@ -1096,7 +1066,7 @@ func migrate_legacy_inventory() -> void:
 				if total < best_distance:
 					standard = candidate
 					best_distance = total
-		converted.append({"id": potion.id, "kind": standard.id, "name": standard.name, "effect": standard.effect, "attribute": -1, "adjustment": 0})
+		converted.append({"id": potion.id, "kind": standard.id, "name": standard.name, "effect": standard.effect})
 	potions = converted
 	var used := {}
 	for potion in potions:
