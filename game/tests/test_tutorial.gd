@@ -126,9 +126,20 @@ func _check_first_order() -> void:
 	_check(demo.tutorial_step == 2 and fishing.target == 3 and fishing.locked.get("species") == Data.RIVER_CARP and fishing.locked.get("size") == 1,
 		"The hook starts step 2 with a normal-size river carp")
 	fishing.advance(Data.PREPARATION)
+	fishing.advance(5.0)
+	_check(fishing.phase == Fishing.Phase.PREPARING and fishing.is_awaiting_tutorial_start() and demo._tutorial_overlay.has_action()
+		and demo._tutorial_overlay._heading.text.contains("点拉"), "The first pull waits on the briefing card until the player confirms")
+	var card: Rect2 = demo._tutorial_overlay._card.get_rect()
+	_check(not card.intersects(demo._tutorial_overlay._opening) and not card.intersects(demo._pull_pad.get_rect())
+		and demo._tutorial_overlay._instructions.get_theme_font_size("font_size") >= 22,
+		"The briefing card uses large text and stays clear of both spotlight and direction pad")
+	_key(KEY_F)
+	_check(fishing.phase == Fishing.Phase.REELING and not demo._tutorial_overlay.has_action(), "F starts the line moving")
 	fishing.advance(Data.FISH_TIME * 2.0)
-	_check(fishing.is_busy() and fishing.round_action == Fishing.Action.TAP and fishing.progress == 0 and fishing.mistakes == 0,
-		"The tutorial can miss repeatedly past the normal capture deadline")
+	_check(fishing.is_busy() and fishing.round_action == Fishing.Action.TAP and fishing.progress == 0 and fishing.mistakes == 0
+		and fishing.is_awaiting_tutorial_start() and demo._tutorial_overlay._note.visible
+		and not demo._tutorial_overlay._card.get_rect().intersects(demo._pull_pad.get_rect()),
+		"A tutorial miss waits for another confirmation, shows the correction, and stays clear of the direction pad")
 	_start_retry()
 	fishing.advance(fishing.get_target_time() - fishing._elapsed)
 	_check(fishing.round_action == Fishing.Action.TAP, "The first successful action must be a tap")
@@ -137,6 +148,9 @@ func _check_first_order() -> void:
 	_release_pull()
 	_check(fishing.progress == 1 and fishing.last_judgement == Fishing.Judgement.PERFECT, "A perfect tap advances one point")
 	fishing.advance(Data.ROUND_GAP)
+	_check(fishing.is_awaiting_tutorial_start() and fishing.upcoming_action() == Fishing.Action.HOLD
+		and demo._tutorial_overlay._heading.text.contains("持续绷线"), "The hold briefing appears before the next round")
+	_key(KEY_F)
 	_check(fishing.round_action == Fishing.Action.HOLD, "A hold follows the tap")
 	var scale_to_stage := Transform2D(0.0, Demo.BASE_SIZE / Vector2(demo._river_viewport.size), 0.0, Vector2.ZERO)
 	var hold_bar := scale_to_stage * River.HOLD_BAR
@@ -145,27 +159,32 @@ func _check_first_order() -> void:
 		"Hold tutorial circles the hold progress bar inside the spotlight opening")
 	fishing.submit_direction((fishing.get_expected_direction() + 1) % 4)
 	_check(fishing.last_message.contains("方向错误"), "Wrong directions show a correction")
-	fishing.advance(Data.ROUND_GAP + fishing.get_target_time())
+	_next_round()
+	fishing.advance(fishing.get_target_time())
 	await _press_pull()
 	_release_pull()
 	_check(fishing.phase == Fishing.Phase.FEEDBACK and fishing.last_message.contains("过早") and fishing.progress == 1, "Releasing the hold early preserves progress")
-	fishing.advance(Data.ROUND_GAP + fishing.get_target_time())
+	_next_round()
+	fishing.advance(fishing.get_target_time())
 	await _press_pull()
 	fishing.advance(fishing._hold_duration)
 	_release_pull()
 	_check(fishing.progress == 2 and fishing.last_judgement == Fishing.Judgement.PERFECT, "A perfect hold leaves the required surge")
-	fishing.advance(Data.ROUND_GAP + fishing.get_target_time())
+	_next_round()
+	fishing.advance(fishing.get_target_time())
 	_check(fishing.round_action == Fishing.Action.SURGE, "The third round is a surge")
 	_check(not demo._tutorial_overlay._card.get_rect().intersects(hold_bar) and demo._tutorial_overlay._callout.encloses(hold_bar),
 		"Surge tutorial keeps the hold progress bar unobstructed and circled")
 	await _press_pull()
 	_release_pull()
 	_check(fishing.last_message.contains("等金环") and fishing.progress == 2, "A premature surge release teaches the ring")
-	fishing.advance(Data.ROUND_GAP + fishing.get_target_time())
+	_next_round()
+	fishing.advance(fishing.get_target_time())
 	fishing.submit_direction(fishing.get_expected_direction())
 	fishing.advance(fishing._surge_duration + fishing._release_half + 0.01)
 	_check(fishing.last_message.contains("太晚") and fishing.progress == 2, "A late surge release gives its own correction")
-	fishing.advance(Data.ROUND_GAP + fishing.get_target_time())
+	_next_round()
+	fishing.advance(fishing.get_target_time())
 	await _press_pull()
 	fishing.advance(fishing._surge_duration - fishing._release_lead)
 	_check(fishing.phase == Fishing.Phase.RELEASE_WAIT and demo._tutorial_overlay._instructions.text.contains("松开"), "The gold ring updates the guide with the release prompt")
@@ -279,6 +298,8 @@ func _check_tips() -> void:
 	_check(not demo.seen_tips.has("tip_codex"), "The codex tip waits while fish capture is in progress")
 	demo.qte.retract()
 	_expect_tip("tip_codex")
+	_check(not demo._tutorial_overlay._tip.get_rect().intersects(demo._pull_pad.get_rect()),
+		"River microtips stay clear of the direction pad")
 	_close_tip()
 	demo.qte.bait_stock[demo.qte.bait] = 0
 	demo.qte.state_changed.emit()
@@ -296,9 +317,21 @@ func _check_tips() -> void:
 			story_soul = soul
 			break
 	demo.shop.select_guest(int(story_soul.id))
-	_expect_tip("tip_story_guest")
-	_close_tip()
+	_check(demo._story_guide_active and demo._tutorial_overlay._guide.visible
+		and demo._tutorial_overlay._heading.text == Demo.STORY_TRUE_NAME_TITLE
+		and demo._tutorial_overlay._rich_instructions.visible
+		and demo._tutorial_overlay._opening.has_point(demo._story_action_button.get_rect().get_center())
+		and demo._story_action_button.text.begins_with("V  "),
+		"First story guest opens the true-name guide card highlighting the V button")
+	_key(KEY_F)
+	_check(not demo._story_guide_active and not demo._tutorial_overlay._guide.visible and demo.seen_tips.has("tip_story_guest"),
+		"F dismisses the true-name guide and marks it seen")
+	_key(KEY_V)
+	_check(demo.story_panel.is_typing(), "V starts the true-name callout in reception")
+	_key(KEY_ESCAPE)
+	_check(not demo.story_panel.is_typing(), "Esc cancels the true-name callout")
 	demo.shop.select_guest(StoryTest.guest_id(session, "clara"))
+	_check(not demo._story_guide_active, "Subsequent story guests do not reopen the true-name guide")
 	_expect_tip("tip_day2_upper")
 	_close_tip()
 	demo._show_location("Alchemy")
@@ -315,9 +348,12 @@ func _check_saves() -> void:
 	var fishing := demo.qte
 	var session := demo.session
 	demo.qte.cast()
-	fishing.advance(2.0 + Data.PREPARATION + fishing.get_target_time())
+	fishing.advance(2.0 + Data.PREPARATION)
+	_next_round()
+	fishing.advance(fishing.get_target_time())
 	fishing.submit_direction(fishing.get_expected_direction())
-	fishing.advance(Data.ROUND_GAP + fishing.get_target_time())
+	_next_round()
+	fishing.advance(fishing.get_target_time())
 	fishing.submit_direction(fishing.get_expected_direction())
 	_check(fishing.phase == Fishing.Phase.HOLDING and demo.save_progress(0), "A tutorial hold can be saved in progress")
 	demo._finish_tutorial()
@@ -326,7 +362,8 @@ func _check_saves() -> void:
 		"Reloading restores the held tutorial action and its protection")
 	fishing.submit_direction(fishing.get_expected_direction())
 	fishing.advance(fishing._hold_duration)
-	fishing.advance(Data.ROUND_GAP + fishing.get_target_time())
+	_next_round()
+	fishing.advance(fishing.get_target_time())
 	fishing.submit_direction(fishing.get_expected_direction())
 	fishing.advance(fishing._surge_duration - fishing._release_lead)
 	fishing.release_direction(fishing.get_expected_direction())
@@ -350,8 +387,13 @@ func _check_saves() -> void:
 func _start_retry() -> void:
 	if demo.qte.phase == Fishing.Phase.REELING:
 		demo.qte.advance(demo.qte.remaining)
+	_next_round()
+
+
+func _next_round() -> void:
 	if demo.qte.phase == Fishing.Phase.FEEDBACK:
 		demo.qte.advance(Data.ROUND_GAP)
+	_check(demo.qte.start_tutorial_round(), "The tutorial round starts after confirmation")
 
 
 func _press_pull() -> void:

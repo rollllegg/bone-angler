@@ -66,6 +66,7 @@ var _hold_elapsed := 0.0
 var _head_judgement := Judgement.NORMAL
 var needs_rehold := false
 var _tutorial_catch := Vector2i(-1, 0)
+var _tutorial_round_ready := false
 
 
 func _ready() -> void:
@@ -110,6 +111,7 @@ func clear_tutorial_catch() -> void:
 	if not has_tutorial_catch():
 		return
 	_tutorial_catch.x = -1
+	_tutorial_round_ready = false
 	if phase == Phase.WAITING:
 		remaining = _roll_wait() + wait_extension
 	elif is_line_action() or phase in [Phase.PREPARING, Phase.FEEDBACK]:
@@ -120,6 +122,28 @@ func clear_tutorial_catch() -> void:
 
 func durability() -> int:
 	return grip_durability
+
+
+## Tutorial pulls hold between rounds until the player has read the card and confirmed.
+func is_awaiting_tutorial_start() -> bool:
+	return has_tutorial_catch() and not _tutorial_round_ready and phase in [Phase.PREPARING, Phase.FEEDBACK]
+
+
+func start_tutorial_round() -> bool:
+	if not is_awaiting_tutorial_start() or session.is_time_suspended() or not _at_river:
+		return false
+	_tutorial_round_ready = true
+	if phase == Phase.PREPARING:
+		_capture_remaining = Data.FISH_TIME
+	_start_round()
+	return true
+
+
+## The action the next (or current) tutorial round will teach.
+func upcoming_action() -> Action:
+	if has_tutorial_catch() and phase in [Phase.PREPARING, Phase.FEEDBACK]:
+		return TUTORIAL_ACTIONS[mini(progress, TUTORIAL_ACTIONS.size() - 1)]
+	return round_action
 
 
 func equipped_charms() -> int:
@@ -317,6 +341,7 @@ func cast() -> bool:
 	_direction_run = 0
 	_round_index = 0
 	needs_rehold = false
+	_tutorial_round_ready = false
 	last_judgement = Judgement.NONE
 	last_message = ""
 	phase = Phase.WAITING
@@ -369,6 +394,8 @@ func advance(delta: float) -> void:
 			break
 		if is_holding() and needs_rehold:
 			break
+		if is_awaiting_tutorial_start() and remaining <= 0.000001:
+			break
 		var timed := not has_tutorial_catch() and phase in [Phase.REELING, Phase.HOLDING, Phase.RELEASE_WAIT, Phase.FEEDBACK]
 		var step := minf(delta, minf(remaining, _capture_remaining) if timed else remaining)
 		delta -= step
@@ -384,6 +411,8 @@ func advance(delta: float) -> void:
 			_typing.advance_hint(step)
 		if timed and _capture_remaining <= 0.000001:
 			_fail("拉鱼超时。")
+		elif remaining <= 0.000001 and is_awaiting_tutorial_start():
+			remaining = 0.0
 		elif remaining <= 0.000001:
 			match phase:
 				Phase.WAITING:
@@ -637,6 +666,7 @@ func _start_round() -> void:
 	fish_direction = next
 	if has_tutorial_catch():
 		round_action = TUTORIAL_ACTIONS[progress]
+		_tutorial_round_ready = false
 	else:
 		var pattern: Array = Data.FISHING_ACTION_PATTERNS[locked.species]
 		round_action = pattern[_round_index % pattern.size()]

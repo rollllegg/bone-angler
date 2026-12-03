@@ -722,6 +722,94 @@ msgid "猛冲时松手"
 msgstr "Release on Surge"
 
 #. scripts/demo/demo.gd
+msgid "鱼会把入水点拖向虚线框边缘。\n碰到边界的瞬间，按右侧箭头所指的方向键一次。"
+msgstr "The fish drags the entry point toward the dashed edge.\nTap the direction shown on the right the moment it hits the border."
+
+#. scripts/demo/demo.gd
+msgid "碰到边界时，按住箭头所指的方向键。\n等框下的拖拽条耗尽，再松手。"
+msgstr "Hold the direction shown on the right at the border.\nKeep holding until the bar below drains, then release."
+
+#. scripts/demo/demo.gd
+msgid "碰到边界时先按住方向键。\n等金环亮起、鱼线变金，立刻松手！"
+msgstr "Hold the direction key at the border.\nRelease the instant the gold ring lights up and the line turns gold!"
+
+#. scripts/demo/demo.gd
+msgid "第 %d 拍 · %s"
+msgstr "Beat %d · %s"
+
+#. scripts/demo/demo.gd
+msgid "点击这里开始练习"
+msgstr "Tap Here to Start"
+
+#. scripts/demo/demo.gd
+msgid "F　开始练习"
+msgstr "F   Start Practice"
+
+#. scripts/demo/demo.gd
+msgid "，本拍重练"
+msgstr " — retry this beat"
+
+#. scripts/demo/demo.gd
+msgid "！进入下一拍"
+msgstr "! Next beat"
+
+#. scripts/demo/demo.gd
+msgid "重新按住后，从这一拍继续。"
+msgstr "Hold again to resume this beat."
+
+#. scripts/demo/demo.gd
+msgid "松开方向键！金环已亮起，鱼线已变金。"
+msgstr "Release now! The gold ring is lit and the line is gold."
+
+#. scripts/demo/demo.gd
+msgid "引导练习　第 %d / %d 拍　"
+msgstr "Practice   Beat %d/%d   "
+
+#. scripts/demo/demo.gd
+msgid "读完按 F 开始"
+msgstr "Press F when ready"
+
+#. scripts/demo/demo.gd
+msgid "点击左侧开始"
+msgstr "Tap left to start"
+
+#. scripts/demo/demo.gd
+msgid "特殊来客 · 真名解放"
+msgstr "Special Guest · True Name"
+
+#. scripts/demo/demo.gd
+msgid "剧情引导"
+msgstr "Story Guide"
+
+#. scripts/demo/demo.gd
+msgid "F　知道了"
+msgstr "F   Got It"
+
+#. scripts/demo/demo.gd
+msgid "现在还不知道真名很正常，不少名字会在后面两天的对话里提到。"
+msgstr "Not knowing their True Name yet is normal—many names come up over the next two days."
+
+#. scripts/demo/demo.gd
+msgid "这位来客带着未解的执念。先点击立绘上的可疑处调查、照常调药招待即可。\n现在还不知道真名很正常，不少名字会在后面两天的对话里提到。\n得知真名后，再回来输入真名即可。"
+msgstr "This guest carries an unresolved obsession. Click suspicious spots on their portrait to investigate, and serve potions as usual.\nNot knowing their True Name yet is normal—many names come up over the next two days.\nOnce you learn their True Name, come back and enter it."
+
+#. scripts/demo/title_settings.gd
+msgid "V   真名解放（A–Z 输入，Esc 取消）"
+msgstr "V   True Name (type A–Z, Esc to cancel)"
+
+#. scripts/demo/demo.gd
+msgid "引导练习 · "
+msgstr "Practice · "
+
+#. scripts/demo/demo.gd
+msgid "读完左侧说明后点击按钮开始，鱼线才会开始动。"
+msgstr "Read the guide on the left, then tap Start to move the line."
+
+#. scripts/demo/demo.gd
+msgid "读完左侧说明后按 F 开始，鱼线才会开始动。"
+msgstr "Read the guide on the left, then press F to move the line."
+
+#. scripts/demo/demo.gd
 msgid "等鱼上钩"
 msgstr "Wait for a Bite"
 

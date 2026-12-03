@@ -53,6 +53,15 @@ const TUTORIAL_TIPS := {
 	"tip_story_guest": "点击立绘上的可疑处调查。留意对话中的名字，可以用右下角的按钮呼唤真名。",
 	"tip_codex": "按 Tab 暂停并打开「冥河图鉴」，可查鱼种分布、已发现的成品药和对应的材料鱼种。",
 }
+const TUTORIAL_PULL_TITLES := ["点拉", "持续绷线", "猛冲时松手"]
+const TUTORIAL_PULL_BRIEFS := [
+	"鱼会把入水点拖向虚线框边缘。\n碰到边界的瞬间，按右侧箭头所指的方向键一次。",
+	"碰到边界时，按住箭头所指的方向键。\n等框下的拖拽条耗尽，再松手。",
+	"碰到边界时先按住方向键。\n等金环亮起、鱼线变金，立刻松手！",
+]
+const STORY_TRUE_NAME_TITLE := "特殊来客 · 真名解放"
+const STORY_TRUE_NAME_HIGHLIGHT := "现在还不知道真名很正常，不少名字会在后面两天的对话里提到。"
+const STORY_TRUE_NAME_BODY := "这位来客带着未解的执念。先点击立绘上的可疑处调查、照常调药招待即可。\n现在还不知道真名很正常，不少名字会在后面两天的对话里提到。\n得知真名后，再回来输入真名即可。"
 # Mouth positions measured in each original texture before rotation.
 const FISH_MOUTH_PIXELS := {
 	"fish_01": Vector2(3, 21),
@@ -109,6 +118,7 @@ var _menu_buttons: Array[Button] = []
 var _start_mode_modal: StartMode
 var _tutorial_overlay: TutorialOverlay
 var _tutorial_tips_enabled := false
+var _story_guide_active := false
 var _pending_tips: Array[String] = []
 var _current_tip := ""
 var _settings_modal: TitleSettings
@@ -305,6 +315,7 @@ func _ready() -> void:
 	_tutorial_overlay.skip_requested.connect(_finish_tutorial)
 	_tutorial_overlay.finish_requested.connect(_finish_tutorial)
 	_tutorial_overlay.tip_dismissed.connect(_advance_tutorial_tip)
+	_tutorial_overlay.action_requested.connect(_on_tutorial_action)
 	_build_pull_pad()
 
 	_codex = CodexPanel.new()
@@ -930,6 +941,7 @@ func _start_game(with_tutorial: bool = false) -> void:
 	_start_mode_modal.dismiss()
 	tutorial_active = with_tutorial
 	_tutorial_tips_enabled = with_tutorial
+	_story_guide_active = false
 	started = true
 	if with_tutorial:
 		qte.enable_tutorial_catch(Data.RIVER_CARP, 1)
@@ -954,6 +966,7 @@ func _restore_tutorial(saved: Dictionary, fishing: Dictionary) -> void:
 	_pending_tips.clear()
 	_current_tip = ""
 	_tutorial_overlay.clear_tip()
+	_story_guide_active = false
 	session.tutorial_pause_arrivals = tutorial_active
 	if not tutorial_active:
 		return
@@ -983,11 +996,46 @@ func _refresh_tutorial() -> void:
 	var suspended := session.is_time_suspended()
 	_tutorial_overlay.set_tip_context(current_location, suspended or qte.phase == Fishing.Phase.TRUE_NAME)
 	if tutorial_active and not suspended:
+		_story_guide_active = false
 		_show_tutorial_step()
+	elif _should_show_story_true_name_guide(suspended):
+		_show_story_true_name_guide()
 	else:
+		_story_guide_active = false
 		_tutorial_overlay.hide_guide()
-	if tutorial_completed and _tutorial_tips_enabled and not suspended:
+	if tutorial_completed and _tutorial_tips_enabled and not suspended and not _story_guide_active:
 		_check_tutorial_tips()
+
+
+func _should_show_story_true_name_guide(suspended: bool) -> bool:
+	return (
+		not suspended
+		and tutorial_completed
+		and _tutorial_tips_enabled
+		and current_location == "Shop"
+		and session.has_story_case(shop.selected_id)
+		and _story_action_button.visible
+		and not story_panel.is_typing()
+		and not seen_tips.has("tip_story_guest")
+	)
+
+
+func _show_story_true_name_guide() -> void:
+	_story_guide_active = true
+	_tutorial_overlay.set_step(
+		4,
+		STORY_TRUE_NAME_TITLE,
+		STORY_TRUE_NAME_BODY,
+		_tutorial_rect(_story_action_button),
+		Vector2(474, 340),
+		Rect2(),
+		{
+			"badge": "剧情引导",
+			"icon": UI.ICON_SOUL,
+			"highlight": STORY_TRUE_NAME_HIGHLIGHT,
+			"action": "F　知道了",
+		}
+	)
 
 
 func _show_tutorial_step() -> void:
@@ -1026,36 +1074,65 @@ func _show_tutorial_fishing() -> void:
 			message = "鱼已上钩！看到红色 ! 后，3 秒内按 Q 返回河岸。"
 		_show_tutorial_target("回到河岸", message, _river_button, Vector2(982, 120))
 	elif pulling:
-		var prompts := [
-			"入水点到达虚线边界时，照右侧箭头点按一次，与鱼的拉扯方向相反。",
-			"入水点到达边界时，照右侧箭头按住方向键。\n等框下的拖拽条耗尽再松手。",
-			"到达边界时照右侧箭头按住方向键。\n等金环亮起、鱼线变金时，立刻松手！",
-		]
-		var message: String = prompts[qte.round_action]
-		if qte.needs_rehold:
-			message = qte.get_action_prompt(_touch_directions) + tr("\n重新按住后，从这一拍继续。")
-		elif qte.phase == Fishing.Phase.RELEASE_WAIT:
-			message = qte.get_action_prompt(_touch_directions) + tr("\n金环已经亮起，鱼线变金。现在松手！")
-		else:
-			if _touch_directions:
-				message = tr(message) + "\n" + tr("用屏幕左侧的方向键操作。")
-			if qte.last_judgement == Fishing.Judgement.MISS and qte.phase in [Fishing.Phase.REELING, Fishing.Phase.FEEDBACK]:
-				message = tr(message) + "\n" + tr(qte.last_message) + tr("，松开按键后重练本拍。")
-		var scale_to_stage := Transform2D(0.0, BASE_SIZE / Vector2(_river_viewport.size), 0.0, Vector2.ZERO)
-		var timing := scale_to_stage * River.TIMING_FRAME.grow(12).merge(Rect2(270, 120, 24, 26))
-		var callout := Rect2()
-		if qte.round_action != Fishing.Action.TAP:
-			callout = scale_to_stage * River.HOLD_BAR
-			timing = timing.merge(callout.grow_individual(28.0, 22.0, 28.0, 22.0))
-		var title: String = ["点拉", "持续绷线", "猛冲时松手"][qte.round_action]
-		var highlight := timing.merge(_tutorial_rect(_beat_panel)).merge(_tutorial_rect(_hit))
-		_tutorial_overlay.set_step(2, title, message, highlight, Vector2(28, 188), callout)
+		_show_tutorial_pull()
 	elif river.casting or qte.phase == Fishing.Phase.WAITING:
 		_show_tutorial_target("等鱼上钩", "浮漂入水后稍等片刻。\n鱼咬钩后，留意河面判定框和右侧的方向箭头。", _river_status, Vector2(82, 610))
 	elif not qte.can_cast():
 		_show_tutorial_target("补齐钓鱼用品", "握柄没有耐久或当前鱼饵用尽时，可到市场维修或补饵。\n准备好后回河岸继续。", _market_button, Vector2(982, 120))
 	else:
 		_show_tutorial_target("在河岸抛竿", "你是冥河的骷髅引渡者，要钓鱼炼药，为来客补全灵魂。\n按 Space 或点击「抛竿」。", _cast_button, Vector2(978, 620))
+
+
+func _show_tutorial_pull() -> void:
+	var action: int = qte.upcoming_action()
+	var round_number := mini(qte.progress + 1, qte.target)
+	var title := tr("第 %d 拍 · %s") % [round_number, tr(TUTORIAL_PULL_TITLES[action])]
+	var message: String = TUTORIAL_PULL_BRIEFS[action]
+	var options := {"width": 0.0}
+	if qte.is_awaiting_tutorial_start():
+		options["action"] = tr("点击这里开始练习") if _touch_directions else tr("F　开始练习")
+		if qte.last_judgement == Fishing.Judgement.MISS:
+			options["note"] = tr(qte.last_message) + tr("，本拍重练")
+		elif qte.last_judgement != Fishing.Judgement.NONE:
+			options["note"] = tr(qte.last_message) + tr("！进入下一拍")
+			options["note_color"] = UI.GOOD
+	elif qte.needs_rehold:
+		options["note"] = qte.get_action_prompt(_touch_directions)
+		message = "重新按住后，从这一拍继续。"
+	elif qte.phase == Fishing.Phase.RELEASE_WAIT:
+		options["note"] = qte.get_action_prompt(_touch_directions)
+		options["note_color"] = UI.GOLD
+		message = "松开方向键！金环已亮起，鱼线已变金。"
+	else:
+		options["note"] = qte.get_action_prompt(_touch_directions)
+		options["note_color"] = UI.MINT
+	var scale_to_stage := Transform2D(0.0, BASE_SIZE / Vector2(_river_viewport.size), 0.0, Vector2.ZERO)
+	var timing := scale_to_stage * River.TIMING_FRAME.grow(8).merge(Rect2(270, 120, 24, 26))
+	var callout := Rect2()
+	if action != Fishing.Action.TAP:
+		callout = scale_to_stage * River.HOLD_BAR
+		timing = timing.merge(callout.grow_individual(28.0, 22.0, 28.0, 22.0))
+	var highlight := timing.merge(_tutorial_rect(_beat_panel))
+	var card_origin := Vector2(16, 104)
+	# Fill the dark column left of the river so the card never covers the timing frame or pull pad.
+	options["width"] = highlight.position.x - 8.0 - 16.0 - card_origin.x
+	options["max_bottom"] = _pull_pad.position.y - 12.0
+	_tutorial_overlay.set_step(2, title, message, highlight, card_origin, callout, options)
+
+
+func _on_tutorial_action() -> void:
+	if _story_guide_active:
+		_story_guide_active = false
+		if not seen_tips.has("tip_story_guest"):
+			seen_tips.append("tip_story_guest")
+		_refresh_tutorial()
+		return
+	_start_tutorial_pull()
+
+
+func _start_tutorial_pull() -> void:
+	if tutorial_active and qte.start_tutorial_round():
+		_refresh_tutorial()
 
 
 func _show_tutorial_reception(ready_to_release: bool) -> void:
@@ -1097,7 +1174,6 @@ func _check_tutorial_tips() -> void:
 		"tip_day2_upper": current_location == "Shop" and stats != stats.min(upper),
 		"tip_market_supply": not river.casting and not qte.is_busy() and (qte.durability() <= 2 or qte.bait_stock[qte.bait] == 0),
 		"tip_concentrate": session.concentrate > 0,
-		"tip_story_guest": current_location == "Shop" and session.has_story_case(shop.selected_id),
 		"tip_codex": _can_show_codex_tip() and session.has_unseen_codex(),
 	}
 	for tip: String in conditions:
@@ -1929,7 +2005,7 @@ func _handle_game_key(code: Key) -> bool:
 		return true
 	if current_location == "River" and qte.phase == Fishing.Phase.TRUE_NAME and code >= KEY_A and code <= KEY_Z and code != KEY_Q:
 		return _river_key(code)
-	if tutorial_active and _tutorial_overlay.handle_key(code):
+	if (tutorial_active or _story_guide_active) and _tutorial_overlay.handle_key(code):
 		return true
 	if _rig_slot_cursor >= 0:
 		return _rig_key(code)
@@ -2015,6 +2091,11 @@ func _reception_key(code: Key) -> bool:
 			UI.activate(_serve_button)
 		KEY_SHIFT:
 			UI.activate(_release_button)
+		KEY_V:
+			if story != null and story.can_callout() and _story_action_button.visible and not _story_action_button.disabled:
+				UI.activate(_story_action_button)
+			else:
+				return false
 		KEY_C:
 			if _selected_dose == null:
 				return false
@@ -2332,7 +2413,7 @@ func _refresh_shared() -> void:
 		_release_button.disabled = session.paused or typing or judging or waiting_for_guests
 		if treatment and not story.is_closed():
 			_release_button.disabled = _release_button.disabled or not story.can_operate() or not story.meets_treatment_requirements(story.stats)
-		_story_action_button.text = "取消（Esc）" if typing else ("拒绝入境" if revealed and not linear else story.get_callout_button_text())
+		_story_action_button.text = "取消（Esc）" if typing else ("拒绝入境" if revealed and not linear else "V  " + tr(story.get_callout_button_text()))
 	else:
 		shop.clear_story_sprite()
 		var ready := session.can_release(shop.selected_id)
@@ -2923,7 +3004,7 @@ func _refresh_river() -> void:
 		_rig_hint.add_theme_color_override("font_color", UI.WARN)
 
 	var naming := qte.phase == Fishing.Phase.TRUE_NAME
-	_beat_panel.visible = qte.phase in [Fishing.Phase.REELING, Fishing.Phase.HOLDING, Fishing.Phase.RELEASE_WAIT, Fishing.Phase.FEEDBACK, Fishing.Phase.TRUE_NAME] and not river.casting
+	_beat_panel.visible = (qte.phase in [Fishing.Phase.REELING, Fishing.Phase.HOLDING, Fishing.Phase.RELEASE_WAIT, Fishing.Phase.FEEDBACK, Fishing.Phase.TRUE_NAME] or qte.is_awaiting_tutorial_start()) and not river.casting
 	_beat_info.visible = _beat_panel.visible and not naming
 	_fish_name_bubbles.visible = naming
 	_fish_name_timer.visible = naming
@@ -2931,6 +3012,9 @@ func _refresh_river() -> void:
 		var letters := qte.true_name_progress()
 		_fish_name_bubbles.render(Fishing.VARIANT_WORD, letters.x, letters.y)
 		_fish_name_timer.text = tr("%.1f 秒") % qte.remaining
+	elif qte.is_awaiting_tutorial_start():
+		var start_hint := "点击左侧开始" if _touch_directions else "读完按 F 开始"
+		_beat_info.text = tr("引导练习　第 %d / %d 拍　") % [mini(qte.progress + 1, qte.target), qte.target] + tr(start_hint)
 	elif qte.has_tutorial_catch():
 		_beat_info.text = tr("引导练习　%d / %d　失误可重试") % [qte.progress, qte.target]
 	else:
@@ -2959,7 +3043,10 @@ func _refresh_river() -> void:
 			var action: String = ["点拉", "持续绷线", "绷住后松线"][qte.round_action]
 			_river_status.text = tr("四向绷线 · ") + tr(action)
 			_river_hint.text = qte.get_action_prompt(_touch_directions)
-			if qte.phase == Fishing.Phase.PREPARING:
+			if qte.is_awaiting_tutorial_start():
+				_river_status.text = tr("引导练习 · ") + tr(TUTORIAL_PULL_TITLES[qte.upcoming_action()])
+				_river_hint.text = "读完左侧说明后点击按钮开始，鱼线才会开始动。" if _touch_directions else "读完左侧说明后按 F 开始，鱼线才会开始动。"
+			elif qte.phase == Fishing.Phase.PREPARING:
 				_river_status.text = "有鱼上钩了！"
 				_river_hint.text = "读方向后逆向拉鱼：点拉 / 按住绷线 / 金环亮时松手。"
 			elif qte.phase == Fishing.Phase.FEEDBACK:

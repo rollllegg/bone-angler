@@ -132,7 +132,7 @@ func _build_controls() -> void:
 		"A / D   切换来客     W / S   选药并预览",
 		"Space   端上药剂     C   取消药剂选择",
 		"Shift   放行／结束接待",
-		"特殊来客可点击按钮呼唤真名，用 A–Z 输入。",
+		"V   真名解放（A–Z 输入，Esc 取消）",
 	])
 	_control_card("炼药台", Rect2(540, 130, 494, 174), [
 		"Shift   切换页签（纯炼、强化）",
